@@ -65,11 +65,20 @@ import PucFormat11GuidelinesSection from '../screens/form-sections/pucFormat11/G
 import PucFormat11PersonalSection from '../screens/form-sections/pucFormat11/PersonalSection';
 import PucFormat11ReviewSection from '../screens/form-sections/pucFormat11/ReviewSection';
 
+// Import Professional Format 1.1 form section components (after login)
+import ProfessionalFormat11AcademicSection from '../screens/form-sections/professionalFormat11/AcademicSection';
+import ProfessionalFormat11BankSection from '../screens/form-sections/professionalFormat11/BankSection';
+import ProfessionalFormat11DocumentSection from '../screens/form-sections/professionalFormat11/DocumentSection';
+import ProfessionalFormat11FamilySection from '../screens/form-sections/professionalFormat11/FamilySection';
+import ProfessionalFormat11GuidelinesSection from '../screens/form-sections/professionalFormat11/GuidelinesSection';
+import ProfessionalFormat11PersonalSection from '../screens/form-sections/professionalFormat11/PersonalSection';
+import ProfessionalFormat11ReviewSection from '../screens/form-sections/professionalFormat11/ReviewSection';
+
 interface FormRendererProps {
   navigation: any;
   route: {
     params?: {
-      formType?: 'professional' | 'puc' | 'payana' | 'semiProfessional' | 'newStudent' | 'pucFormat11';
+      formType?: 'professional' | 'puc' | 'payana' | 'semiProfessional' | 'newStudent' | 'pucFormat11' | 'professionalFormat11';
     };
   };
 }
@@ -144,6 +153,17 @@ const pucFormat11ComponentMap: Record<string, React.ComponentType<any>> = {
   success: SuccessSection,
 };
 
+const professionalFormat11ComponentMap: Record<string, React.ComponentType<any>> = {
+  guidelines: ProfessionalFormat11GuidelinesSection,
+  personal: ProfessionalFormat11PersonalSection,
+  family: ProfessionalFormat11FamilySection,
+  academic: ProfessionalFormat11AcademicSection,
+  bank: ProfessionalFormat11BankSection,
+  documents: ProfessionalFormat11DocumentSection,
+  review: ProfessionalFormat11ReviewSection,
+  success: SuccessSection,
+};
+
 export default function FormRenderer({ navigation, route }: FormRendererProps) {
   const router = useRouter();
   // All hooks must run unconditionally (rules-of-hooks): never add hook calls
@@ -212,6 +232,7 @@ export default function FormRenderer({ navigation, route }: FormRendererProps) {
   const getActiveComponentMap = () => {
     if (formType === 'puc') return pucComponentMap;
     if (formType === 'pucFormat11') return pucFormat11ComponentMap;
+    if (formType === 'professionalFormat11') return professionalFormat11ComponentMap;
     if (formType === 'payana') return payanaComponentMap;
     if (formType === 'semiProfessional') return semiProfessionalComponentMap;
     if (formType === 'newStudent') return newStudentComponentMap;

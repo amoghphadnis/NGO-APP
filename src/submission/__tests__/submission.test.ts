@@ -14,9 +14,11 @@ jest.mock('@/api/professionalApi');
 jest.mock('@/api/pucApi');
 jest.mock('@/api/semiProfessionalApi');
 jest.mock('@/api/payanaApi');
+jest.mock('@/api/professionalFormat11Api');
 
 import { createPayanaStudent } from '@/api/payanaApi';
 import { createPUCStudent } from '@/api/pucApi';
+import { createProfessionalFormat11Student } from '@/api/professionalFormat11Api';
 
 function formDataKeys(payload: FormData): string[] {
   const anyFd = payload as any;
@@ -175,6 +177,54 @@ function buildValidPucFormat11(overrides: Partial<PucFormValues> = {}): PucFormV
       CollegeName: 'Test College',
       CollegeType: 1,
       CollegeFees: 25000,
+    },
+    documents: {},
+    ...overrides,
+  };
+}
+
+function buildValidProfessionalFormat11(overrides: any = {}): any {
+  return {
+    guidelines: {
+      guidelinesAccepted: true,
+    },
+    personal: {
+      StudentName: 'Professional Student',
+      Email: 'prof@test.com',
+      DateOfBirth: '2004-05-10',
+      ContactNumber: '9876543210',
+      AlternateNumber: '9876543211',
+      Gender: 1,
+      Caste: 2,
+      District: 1,
+      Taluk: 'Dharwad',
+      Place: 1,
+      Pincode: '580001',
+      ResidentialAddress: 'Line 1, Dharwad',
+    },
+    family: {
+      FatherOccupation: 1,
+      MotherOccupation: 2,
+      TotalFamilyMembers: 4,
+      FamilyAnnualIncome: 60000,
+      ParentsBankBalance: 5000,
+    },
+    academic: {
+      SecuredPercentage: 92.5,
+      CetNeetRank: '12345',
+      CourseJoined: 1,
+      CourseStream: 'Computer Science',
+      CollegeName: 'BVB Hubli',
+      CollegeType: 1,
+      CollegeFees: 80000,
+      CollegeContactNumber: '0836-2378123',
+    },
+    bank: {
+      AccountHolderName: 'Professional Student',
+      AccountNumber: '123456789012',
+      IFSCCode: 'SBIN0001234',
+      BankName: 'State Bank of India',
+      BranchName: 'Hubli Main',
     },
     documents: {},
     ...overrides,
@@ -551,6 +601,77 @@ describe('Form Submission', () => {
       expect(keys).toContain('BankPassbook');
       expect(keys).toContain('AadhaarCard');
     });
+
+    it('should emit Professional Format 1.1 multipart fields for internal form', () => {
+      const mockFormData = buildValidProfessionalFormat11({
+        documents: {
+          PucMarksCard: { file: { uri: 'file://puc.jpg', name: 'puc.jpg', type: 'image/jpeg' } },
+          IncomeCertificate: { file: { uri: 'file://income.jpg', name: 'income.jpg', type: 'image/jpeg' } },
+          RationCard: { file: { uri: 'file://ration.jpg', name: 'ration.jpg', type: 'image/jpeg' } },
+          ElectricityBill: { file: { uri: 'file://elec.jpg', name: 'elec.jpg', type: 'image/jpeg' } },
+          CollegeID: { file: { uri: 'file://cid.jpg', name: 'cid.jpg', type: 'image/jpeg' } },
+          AdmissionProof: { file: { uri: 'file://adm.jpg', name: 'adm.jpg', type: 'image/jpeg' } },
+          FeeReceipts: { file: { uri: 'file://fees.jpg', name: 'fees.jpg', type: 'image/jpeg' } },
+          ExpenditureCertificate: { file: { uri: 'file://exp.jpg', name: 'exp.jpg', type: 'image/jpeg' } },
+          StudentPhoto: { file: { uri: 'file://photo.jpg', name: 'photo.jpg', type: 'image/jpeg' } },
+          PhotoInFrontOfCollege: { file: { uri: 'file://front.jpg', name: 'front.jpg', type: 'image/jpeg' } },
+          DwellingUnitPhoto: { file: { uri: 'file://house.jpg', name: 'house.jpg', type: 'image/jpeg' } },
+          CetNeetRankSheet: { file: { uri: 'file://rank.jpg', name: 'rank.jpg', type: 'image/jpeg' } },
+          BankPassbook: { file: { uri: 'file://passbook.jpg', name: 'passbook.jpg', type: 'image/jpeg' } },
+          AadhaarCard: { file: { uri: 'file://aadhaar.jpg', name: 'aadhaar.jpg', type: 'image/jpeg' } },
+          SelfDeclarationLetter: { file: { uri: 'file://decl.jpg', name: 'decl.jpg', type: 'image/jpeg' } },
+        },
+      });
+
+      const payload = preparePayload('professionalFormat11', mockFormData);
+      expect(payload).toBeInstanceOf(FormData);
+
+      const keys = formDataKeys(payload);
+      expect(keys).toContain('StudentName');
+      expect(keys).toContain('Email');
+      expect(keys).toContain('ContactNumber');
+      expect(keys).toContain('AlternateNumber');
+      expect(keys).toContain('Gender');
+      expect(keys).toContain('Caste');
+      expect(keys).toContain('District');
+      expect(keys).toContain('Taluk');
+      expect(keys).toContain('Place');
+      expect(keys).toContain('Pincode');
+      expect(keys).toContain('ResidentialAddress');
+      expect(keys).toContain('FatherOccupation');
+      expect(keys).toContain('MotherOccupation');
+      expect(keys).toContain('TotalFamilyMembers');
+      expect(keys).toContain('FamilyAnnualIncome');
+      expect(keys).toContain('ParentsBankBalance');
+      expect(keys).toContain('SecuredPercentage');
+      expect(keys).toContain('CetNeetRank');
+      expect(keys).toContain('CourseJoined');
+      expect(keys).toContain('CourseStream');
+      expect(keys).toContain('CollegeName');
+      expect(keys).toContain('CollegeType');
+      expect(keys).toContain('CollegeFees');
+      expect(keys).toContain('CollegeContactNumber');
+      expect(keys).toContain('AccountHolderName');
+      expect(keys).toContain('AccountNumber');
+      expect(keys).toContain('IFSCCode');
+      expect(keys).toContain('BankName');
+      expect(keys).toContain('BranchName');
+      expect(keys).toContain('PucMarksCard');
+      expect(keys).toContain('IncomeCertificate');
+      expect(keys).toContain('RationCard');
+      expect(keys).toContain('ElectricityBill');
+      expect(keys).toContain('CollegeID');
+      expect(keys).toContain('AdmissionProof');
+      expect(keys).toContain('FeeReceipts');
+      expect(keys).toContain('ExpenditureCertificate');
+      expect(keys).toContain('StudentPhoto');
+      expect(keys).toContain('PhotoInFrontOfCollege');
+      expect(keys).toContain('DwellingUnitPhoto');
+      expect(keys).toContain('CetNeetRankSheet');
+      expect(keys).toContain('BankPassbook');
+      expect(keys).toContain('AadhaarCard');
+      expect(keys).toContain('SelfDeclarationLetter');
+    });
   });
 
   describe('validatePayload', () => {
@@ -665,6 +786,19 @@ describe('Form Submission', () => {
       const result = await submitApplication('puc', mockPayload);
 
       expect(createPUCStudent).toHaveBeenCalledWith(mockPayload);
+      expect(result.success).toBe(true);
+    });
+
+    it('should route professionalFormat11 form to createProfessionalFormat11Student', async () => {
+      const mockPayload = new FormData();
+      (createProfessionalFormat11Student as jest.Mock).mockResolvedValue({
+        success: true,
+        message: 'Professional student saved successfully.',
+      });
+
+      const result = await submitApplication('professionalFormat11', mockPayload);
+
+      expect(createProfessionalFormat11Student).toHaveBeenCalledWith(mockPayload);
       expect(result.success).toBe(true);
     });
 

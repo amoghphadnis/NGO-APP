@@ -5,6 +5,7 @@ import { payanaFormConfig } from '../payana/config';
 import { semiProfessionalFormConfig } from '../semiProfessional/config';
 import { newStudentFormConfig } from '../newStudent/config';
 import { pucFormat11FormConfig } from '../pucFormat11/config';
+import { professionalFormat11FormConfig } from '../professionalFormat11/config';
 
 export const formConfigs: Record<FormType, FormConfig> = {
   professional: professionalFormConfig,
@@ -13,6 +14,7 @@ export const formConfigs: Record<FormType, FormConfig> = {
   semiProfessional: semiProfessionalFormConfig,
   newStudent: newStudentFormConfig,
   pucFormat11: pucFormat11FormConfig,
+  professionalFormat11: professionalFormat11FormConfig,
 };
 
 export function getFormConfig(type: FormType): FormConfig {
