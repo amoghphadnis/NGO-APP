@@ -307,6 +307,66 @@ export const useFormEngineStore = create<FormEngineStore>((set, get) => ({
         BankPassbook: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
         AadhaarCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
       };
+    } else if (formType === 'professionalFormat11') {
+      // Professional Format 1.1 form (after login)
+      safeFormData = {
+        personal: {
+          StudentName: '',
+          Email: '',
+          DateOfBirth: '',
+          ContactNumber: '',
+          AlternateNumber: '',
+          Gender: 0,
+          Caste: 0,
+          District: 0,
+          Taluk: '',
+          Place: 0,
+          Pincode: '',
+          ResidentialAddress: '',
+        },
+        family: {
+          FatherOccupation: 0,
+          MotherOccupation: 0,
+          TotalFamilyMembers: 0,
+          FamilyAnnualIncome: 0,
+          ParentsBankBalance: 0,
+        },
+        academic: {
+          SecuredPercentage: 0,
+          CetNeetRank: '',
+          CourseJoined: 0,
+          CourseStream: '',
+          CollegeName: '',
+          CollegeType: 0,
+          CollegeFees: 0,
+          CollegeContactNumber: '',
+        },
+        bank: {
+          AccountHolderName: '',
+          AccountNumber: '',
+          IFSCCode: '',
+          BankName: '',
+          BranchName: '',
+        },
+        documents: {},
+      } as any;
+      initialUploadState = {
+        PucMarksCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        IncomeCertificate: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        RationCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        ElectricityBill: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        CollegeID: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        AdmissionProof: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        FeeReceipts: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        ExpenditureCertificate: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        StudentPhoto: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        PhotoInFrontOfCollege: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        DwellingUnitPhoto: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        CetNeetRankSheet: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        BankPassbook: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        AadhaarCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        SelfDeclarationLetter: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+      };
     } else {
       // PUC public form (before login)
       safeFormData = {
