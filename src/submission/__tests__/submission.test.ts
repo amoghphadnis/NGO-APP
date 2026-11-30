@@ -300,6 +300,103 @@ describe('Form Submission', () => {
       consoleSpy.mockRestore();
     });
 
+    it('should emit Payana unified format multipart fields with contract names', () => {
+      const unifiedPayana = {
+        guidelines: { guidelinesAccepted: true },
+        personal: {
+          studentName: 'Payana Student',
+          dateOfBirth: '2005-04-12',
+          contactNumber: '9876543210',
+          alternateNumber: '9876543211',
+          email: 'payana@test.com',
+          placeID: 1,
+          residentialAddress: 'Residential Line',
+          currentAddress: 'Current Line',
+          districtID: 2,
+          taluka: 'Dharwad',
+          pincode: '580001',
+        },
+        family: {
+          fatherName: 'Father Name',
+          motherName: 'Mother Name',
+          fatherOccupationID: 1,
+          motherOccupationID: 2,
+          familyIncome: '60000',
+          parentBank: '5000',
+          familyMembers: '4',
+          casteCategoryID: 1,
+        },
+        academic: {
+          collegeName: 'Test School',
+          collegeTypeID: 1,
+          collegeCNumber: '0836-234567',
+          courseSA: 'PUC I - Commerce',
+          courseStream: 'Commerce',
+          annualFees: '15000',
+          totalExpenses: '25000',
+          reference: 'Referrer',
+          studentAchievements: 'Topper',
+          securedPercentage: '88.5',
+        },
+        bank: {
+          accountHolderName: 'Payana Student',
+          bankAccountNo: '987654321012',
+          ifscCode: 'SBIN0001234',
+          bankName: 'SBI',
+          branchName: 'Main',
+        },
+        documents: {
+          latestMarksCard: { file: { uri: 'file://m.jpg', name: 'm.jpg', type: 'image/jpeg' } },
+          studentPassbookFP: { file: { uri: 'file://p.jpg', name: 'p.jpg', type: 'image/jpeg' } },
+          studentPhoto: { file: { uri: 'file://s.jpg', name: 's.jpg', type: 'image/jpeg' } },
+          dwellingUnit: { file: { uri: 'file://d.jpg', name: 'd.jpg', type: 'image/jpeg' } },
+          aadhaarCard: { file: { uri: 'file://a.jpg', name: 'a.jpg', type: 'image/jpeg' } },
+          houseVisitLink: 'https://maps.google.com/test',
+        },
+        agreement: { isAgreed: true },
+      };
+
+      const payload = preparePayload('payana', unifiedPayana);
+      expect(payload).toBeInstanceOf(FormData);
+
+      const keys = formDataKeys(payload);
+      expect(keys).toContain('StudentName');
+      expect(keys).toContain('DateOfBirth');
+      expect(keys).toContain('ContactNumber');
+      expect(keys).toContain('AlternateNumber');
+      expect(keys).toContain('Email');
+      expect(keys).toContain('AreaTypeID');
+      expect(keys).toContain('RAddress');
+      expect(keys).toContain('CAddress');
+      expect(keys).toContain('DistrictID');
+      expect(keys).toContain('Taluka');
+      expect(keys).toContain('PinCode');
+      expect(keys).toContain('FatherName');
+      expect(keys).toContain('MotherName');
+      expect(keys).toContain('MotherOccupationID');
+      expect(keys).toContain('FamilyIncome');
+      expect(keys).toContain('ParentBank');
+      expect(keys).toContain('FamilyMembers');
+      expect(keys).toContain('CasteCategoryID');
+      expect(keys).toContain('CollegeName');
+      expect(keys).toContain('CourseSA');
+      expect(keys).toContain('AnnualFees');
+      expect(keys).toContain('TotalExpenses');
+      expect(keys).toContain('StudentAchivements');
+      expect(keys).toContain('securedPercentage');
+      expect(keys).toContain('AccountHolderName');
+      expect(keys).toContain('bankaccountno');
+      expect(keys).toContain('ifsccode');
+      expect(keys).toContain('bankname');
+      expect(keys).toContain('branchname');
+      expect(keys).toContain('latestmarkscard');
+      expect(keys).toContain('studentpassbookFP');
+      expect(keys).toContain('StudentPhoto');
+      expect(keys).toContain('dwellingunit');
+      expect(keys).toContain('adharcard');
+      expect(keys).toContain('HouseVisitLink');
+    });
+
     it('should emit SemiProfessional multipart fields with contract names', () => {
       const payload = preparePayload('semiProfessional', buildValidSemiProfessional());
       const keys = formDataKeys(payload);

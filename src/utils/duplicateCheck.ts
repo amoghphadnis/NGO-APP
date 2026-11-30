@@ -25,6 +25,7 @@ export function getContactNumber(
   }
   // professional/payana use camelCase; puc uses PascalCase
   return (
+    formData?.personal?.contactNumber ??
     formData?.contact?.contactNumber ??
     formData?.contact?.ContactNumber ??
     null

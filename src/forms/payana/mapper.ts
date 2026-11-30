@@ -46,73 +46,88 @@ function appendIfPresent(fd: FormData, key: string, value: string | number | und
  * Required by controller: StudentName, ContactNumber, Email.
  * All other fields are optional; missing ints become 0 / null server-side.
  */
-export function payanaMapper(formData: PayanaFormValues): FormData {
+export function payanaMapper(formData: any): FormData {
   const fd = new FormData();
 
+  const personal = formData.personal || {};
+  const contact = formData.contact || {};
+  const address = formData.address || {};
+  const family = formData.family || {};
+  const category = formData.category || {};
+  const academic = formData.academic || {};
+  const bank = formData.bank || {};
+  const documents = formData.documents || {};
+  const agreement = formData.agreement || {};
+
   // Personal
-  fd.append('StudentName', formData.personal.studentName);
-  if (formData.personal.dateOfBirth) {
-    fd.append('DateOfBirth', formatDate(formData.personal.dateOfBirth));
+  const studentName = personal.studentName ?? personal.StudentName ?? '';
+  fd.append('StudentName', toString(studentName));
+
+  const dob = personal.dateOfBirth ?? personal.DateOfBirth;
+  if (dob) {
+    fd.append('DateOfBirth', formatDate(dob));
   }
-  appendIfPresent(fd, 'GenderID', formData.personal.genderID);
+  appendIfPresent(fd, 'GenderID', personal.genderID ?? personal.GenderID ?? 0);
 
   // Contact
-  fd.append('ContactNumber', formData.contact.contactNumber);
-  appendIfPresent(fd, 'AlternateNumber', formData.contact.alternateNumber);
-  fd.append('Email', formData.contact.email);
+  const contactNumber = contact.contactNumber ?? personal.contactNumber ?? personal.ContactNumber ?? '';
+  fd.append('ContactNumber', toString(contactNumber));
+  appendIfPresent(fd, 'AlternateNumber', contact.alternateNumber ?? personal.alternateNumber ?? personal.AlternateNumber);
+  const email = contact.email ?? personal.email ?? personal.Email ?? '';
+  fd.append('Email', toString(email));
 
   // Address
-  appendIfPresent(fd, 'RAddress', formData.address.residentialAddress);
-  appendIfPresent(fd, 'CAddress', formData.address.currentAddress);
-  appendIfPresent(fd, 'Taluka', formData.address.taluka);
-  appendIfPresent(fd, 'DistrictID', formData.address.districtID);
-  fd.append('OtherDistrict', formData.address.otherDistrict || '');
-  appendIfPresent(fd, 'PinCode', formData.address.pincode);
-  appendIfPresent(fd, 'AreaTypeID', formData.address.placeID);
+  appendIfPresent(fd, 'RAddress', address.residentialAddress ?? personal.residentialAddress ?? personal.ResidentialAddress);
+  appendIfPresent(fd, 'CAddress', address.currentAddress ?? personal.currentAddress ?? personal.CurrentAddress);
+  appendIfPresent(fd, 'Taluka', address.taluka ?? personal.taluka ?? personal.Taluka);
+  appendIfPresent(fd, 'DistrictID', address.districtID ?? personal.districtID ?? personal.DistrictID);
+  fd.append('OtherDistrict', address.otherDistrict ?? personal.otherDistrict ?? '');
+  appendIfPresent(fd, 'PinCode', address.pincode ?? personal.pincode ?? personal.PinCode);
+  appendIfPresent(fd, 'AreaTypeID', address.placeID ?? personal.placeID ?? personal.PlaceID);
 
   // Category
-  appendIfPresent(fd, 'CasteCategoryID', formData.category.casteCategoryID);
-  appendIfPresent(fd, 'HouseTypeID', formData.category.houseTypeID);
+  appendIfPresent(fd, 'CasteCategoryID', category.casteCategoryID ?? family.casteCategoryID ?? family.CasteCategoryID ?? personal.casteCategoryID);
+  appendIfPresent(fd, 'HouseTypeID', category.houseTypeID ?? family.houseTypeID);
 
   // Family
-  appendIfPresent(fd, 'FatherName', formData.family.fatherName);
-  appendIfPresent(fd, 'MotherName', formData.family.motherName);
-  appendIfPresent(fd, 'FatherOccupationID', formData.family.fatherOccupationID);
-  appendIfPresent(fd, 'MotherOccupationID', formData.family.motherOccupationID);
-  appendIfPresent(fd, 'FamilyMembers', formData.family.familyMembers);
-  appendIfPresent(fd, 'FamilyIncome', formData.family.familyIncome);
-  appendIfPresent(fd, 'ParentBank', formData.family.parentBank);
+  appendIfPresent(fd, 'FatherName', family.fatherName ?? family.FatherName);
+  appendIfPresent(fd, 'MotherName', family.motherName ?? family.MotherName);
+  appendIfPresent(fd, 'FatherOccupationID', family.fatherOccupationID ?? family.FatherOccupationID);
+  appendIfPresent(fd, 'MotherOccupationID', family.motherOccupationID ?? family.MotherOccupationID);
+  appendIfPresent(fd, 'FamilyMembers', family.familyMembers ?? family.FamilyMembers);
+  appendIfPresent(fd, 'FamilyIncome', family.familyIncome ?? family.FamilyIncome);
+  appendIfPresent(fd, 'ParentBank', family.parentBank ?? family.ParentBank);
 
   // Academic
-  appendIfPresent(fd, 'CourseID', formData.academic.courseID);
-  appendIfPresent(fd, 'CollegeName', formData.academic.collegeName);
-  appendIfPresent(fd, 'CollegeTypeID', formData.academic.collegeTypeID);
-  appendIfPresent(fd, 'CollegeCNumber', formData.academic.collegeCNumber);
-  appendIfPresent(fd, 'CourseSA', formData.academic.courseSA);
-  appendIfPresent(fd, 'CourseStream', formData.academic.courseStream);
-  appendIfPresent(fd, 'AnnualFees', formData.academic.annualFees);
-  appendIfPresent(fd, 'TotalExpenses', formData.academic.totalExpenses);
-  appendIfPresent(fd, 'ReferenceSourceOther', formData.academic.reference);
-  appendIfPresent(fd, 'StudentAchivements', formData.academic.studentAchievements);
-  appendIfPresent(fd, 'securedPercentage', formData.academic.securedPercentage);
+  appendIfPresent(fd, 'CourseID', academic.courseID ?? academic.CourseID);
+  appendIfPresent(fd, 'CollegeName', academic.collegeName ?? academic.CollegeName);
+  appendIfPresent(fd, 'CollegeTypeID', academic.collegeTypeID ?? academic.CollegeTypeID);
+  appendIfPresent(fd, 'CollegeCNumber', academic.collegeCNumber ?? academic.CollegeCNumber);
+  appendIfPresent(fd, 'CourseSA', academic.courseSA ?? academic.CourseSA);
+  appendIfPresent(fd, 'CourseStream', academic.courseStream ?? academic.CourseStream);
+  appendIfPresent(fd, 'AnnualFees', academic.annualFees ?? academic.AnnualFees);
+  appendIfPresent(fd, 'TotalExpenses', academic.totalExpenses ?? academic.TotalExpenses);
+  appendIfPresent(fd, 'ReferenceSourceOther', academic.reference ?? academic.ReferenceSourceOther);
+  appendIfPresent(fd, 'StudentAchivements', academic.studentAchievements ?? academic.StudentAchivements);
+  appendIfPresent(fd, 'securedPercentage', academic.securedPercentage ?? academic.SecuredPercentage);
 
   // Bank
-  appendIfPresent(fd, 'AccountHolderName', formData.bank.accountHolderName);
-  appendIfPresent(fd, 'bankaccountno', formData.bank.bankAccountNo);
-  appendIfPresent(fd, 'ifsccode', formData.bank.ifscCode);
-  appendIfPresent(fd, 'bankname', formData.bank.bankName);
-  appendIfPresent(fd, 'branchname', formData.bank.branchName);
+  appendIfPresent(fd, 'AccountHolderName', bank.accountHolderName ?? bank.AccountHolderName);
+  appendIfPresent(fd, 'bankaccountno', bank.bankAccountNo ?? bank.BankAccountNo ?? bank.accountNumber ?? bank.AccountNumber);
+  appendIfPresent(fd, 'ifsccode', bank.ifscCode ?? bank.IFSCCode);
+  appendIfPresent(fd, 'bankname', bank.bankName ?? bank.BankName);
+  appendIfPresent(fd, 'branchname', bank.branchName ?? bank.BranchName);
 
   // Misc
-  appendIfPresent(fd, 'HouseVisitLink', formData.documents.houseVisitLink);
-  fd.append('IsAgreed', toString(formData.agreement.isAgreed));
+  appendIfPresent(fd, 'HouseVisitLink', documents.houseVisitLink ?? documents.HouseVisitLink);
+  fd.append('IsAgreed', toString(agreement.isAgreed ?? true));
 
   // Files (all optional per contract)
   (Object.keys(PAYANA_FILE_MAPPINGS) as PayanaDocumentKey[]).forEach((formKey) => {
     const apiKey = PAYANA_FILE_MAPPINGS[formKey];
-    const doc = formData.documents?.[formKey];
-    const file = doc && typeof doc === 'object' && 'file' in doc ? (doc as { file?: unknown }).file : undefined;
-    if (file) {
+    const doc = documents?.[formKey];
+    const file = doc && typeof doc === 'object' && 'file' in doc ? (doc as { file?: unknown }).file : doc;
+    if (file && typeof file === 'object' && 'uri' in (file as any)) {
       appendFileToFormData(fd, apiKey, file);
     } else {
       console.log(`[payanaMapper] Missing file: ${formKey} (API: ${apiKey})`);

@@ -36,14 +36,12 @@ import SemiProfSuccessSection from '../screens/form-sections/semiProfessional/Su
 
 // Import Payana-specific form section components
 import PayanaAcademicSection from '../screens/form-sections/payana/AcademicSection';
-import PayanaAddressSection from '../screens/form-sections/payana/AddressSection';
 import PayanaBankSection from '../screens/form-sections/payana/BankSection';
-import PayanaCategorySection from '../screens/form-sections/payana/CategorySection';
-import PayanaContactSection from '../screens/form-sections/payana/ContactSection';
 import PayanaDocumentSection from '../screens/form-sections/payana/DocumentSection';
 import PayanaFamilySection from '../screens/form-sections/payana/FamilySection';
 import PayanaGuidelinesSection from '../screens/form-sections/payana/GuidelinesSection';
 import PayanaPersonalSection from '../screens/form-sections/payana/PersonalSection';
+import PayanaReviewSection from '../screens/form-sections/payana/ReviewSection';
 
 // Import New Student-specific form section components
 import NsAcademicSection from '../screens/form-sections/newStudent/AcademicSection';
@@ -117,14 +115,11 @@ const semiProfessionalComponentMap: Record<string, React.ComponentType<any>> = {
 const payanaComponentMap: Record<string, React.ComponentType<any>> = {
   guidelines: PayanaGuidelinesSection,
   personal: PayanaPersonalSection,
-  contact: PayanaContactSection,
-  address: PayanaAddressSection,
   family: PayanaFamilySection,
-  category: PayanaCategorySection,
   academic: PayanaAcademicSection,
   bank: PayanaBankSection,
   documents: PayanaDocumentSection,
-  review: ReviewSection,
+  review: PayanaReviewSection,
   success: SuccessSection,
 };
 

@@ -1,7 +1,7 @@
 import { FormType } from '@/forms/shared/types';
 import { NewStudentFormValues, PayanaFormValues, ProfessionalFormValues, PucFormValues, SemiProfessionalFormValues } from '@/types/forms';
 import { newStudentFormSchema } from '@/validation/newStudentSchemas';
-import { payanaFormSchema } from '@/validation/payanaSchemas';
+import { payanaFormSchema, payanaUnifiedFormSchema } from '@/validation/payanaSchemas';
 import { professionalFormSchema } from '@/validation/professionalSchemas';
 import { pucFormat11FormSchema } from '@/validation/pucFormat11Schemas';
 import { semiProfessionalFormSchema } from '@/validation/semiProfessionalSchemas';
@@ -57,7 +57,10 @@ export function validatePayload(
   }
 
   if (formType === 'payana') {
-    const result = payanaFormSchema.safeParse(formData);
+    const isLegacy = formData && 'contact' in formData && 'address' in formData;
+    const result = isLegacy
+      ? payanaFormSchema.safeParse(formData)
+      : payanaUnifiedFormSchema.safeParse(formData);
     console.log(`[validatePayload] Payana validation:`, result.success ? 'passed' : 'failed');
     if (result.success) {
       return { success: true };

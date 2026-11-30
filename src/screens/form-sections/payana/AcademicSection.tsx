@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { getPayanaDropdowns } from '@/api/payanaApi';
 import FormCard from '@/components/common/FormCard';
@@ -10,135 +10,159 @@ import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
-import { PayanaAcademicFormValues, payanaAcademicSchema } from '@/validation/payanaSchemas';
+import { colors } from '@/theme/colors';
+import { spacing } from '@/theme/spacing';
+import {
+  payanaUnifiedAcademicSchema,
+  PayanaUnifiedAcademicFormValues,
+} from '@/validation/payanaSchemas';
 
-interface AcademicSectionProps {
-  navigation: any;
-}
-
-export default function AcademicSection({ navigation }: AcademicSectionProps) {
-  const { updateSectionData, markStepComplete, updateValidationState, formData } = useFormEngineStore();
+export default function PayanaAcademicSection({ navigation }: any) {
+  const {
+    updateSectionData,
+    markStepComplete,
+    updateValidationState,
+    formData,
+  } = useFormEngineStore();
 
   const [collegeTypeOptions, setCollegeTypeOptions] = useState<Option<number>[]>([]);
-  const [loadingDropdowns, setLoadingDropdowns] = useState(true);
 
   useEffect(() => {
     async function loadDropdowns() {
-      const payanaResponse = await getPayanaDropdowns();
-      if (payanaResponse.success && payanaResponse.data) {
-        setCollegeTypeOptions(payanaResponse.data.collegeTypes?.map((c: any) => ({
-          value: Number(c.value),
-          label: c.label
-        })) || []);
+      const response = await getPayanaDropdowns();
+      if (response.success && response.data) {
+        setCollegeTypeOptions(
+          response.data.collegeTypes?.map((c: any) => ({
+            value: Number(c.value),
+            label: c.label,
+          })) || []
+        );
       }
-
-      setLoadingDropdowns(false);
     }
     loadDropdowns();
   }, []);
 
-  const academicData = (formData as any).academic ?? {
-    collegeName: '',
-    collegeTypeID: 0,
-    collegeCNumber: '',
-    courseSA: '',
-    courseStream: '',
-    annualFees: '',
-    totalExpenses: '',
-    reference: '',
-    studentAchievements: '',
-    securedPercentage: '',
-  };
+  const existingAcademic = (formData as any).academic ?? {};
 
-  const { control, handleSubmit, formState } = useForm<PayanaAcademicFormValues>({
-    defaultValues: academicData,
-    resolver: zodResolver(payanaAcademicSchema),
+  const { control, handleSubmit, formState } = useForm<PayanaUnifiedAcademicFormValues>({
+    defaultValues: {
+      collegeName: existingAcademic.collegeName ?? '',
+      collegeTypeID: existingAcademic.collegeTypeID ? Number(existingAcademic.collegeTypeID) : undefined,
+      collegeCNumber: existingAcademic.collegeCNumber ?? '',
+      courseSA: existingAcademic.courseSA ?? '',
+      courseStream: existingAcademic.courseStream ?? '',
+      annualFees: existingAcademic.annualFees ? String(existingAcademic.annualFees) : '',
+      totalExpenses: existingAcademic.totalExpenses ? String(existingAcademic.totalExpenses) : '',
+      reference: existingAcademic.reference ?? '',
+      studentAchievements: existingAcademic.studentAchievements ?? '',
+      securedPercentage: existingAcademic.securedPercentage ? String(existingAcademic.securedPercentage) : '',
+    },
+    resolver: zodResolver(payanaUnifiedAcademicSchema),
     mode: 'onChange',
   });
 
-  const onSubmit = (data: PayanaAcademicFormValues) => {
+  const onSubmit = (data: PayanaUnifiedAcademicFormValues) => {
     updateSectionData('academic', data);
     updateValidationState('academic', { isValid: true, data });
-    markStepComplete(7);
-    navigation.navigate('documents');
+    markStepComplete(3);
+    navigation.navigate('bank');
   };
+
+  const isNextDisabled = !formState.isValid;
 
   return (
     <FormScreenLayout
       title="Academic Details"
-      step={8}
+      step={3}
+      totalSteps={7}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit)}
-      nextDisabled={!formState.isValid || loadingDropdowns}
+      nextDisabled={isNextDisabled}
     >
+      {/* 1. Education Details */}
       <FormSectionHeader
         icon="school"
-        title="Education Information"
-        subtitle="Course and college details"
+        title="Education Details"
+        subtitle="Current school / college information"
         showRequired
       />
 
       <FormCard>
+        {/* College / School Name */}
         <Controller
           control={control}
           name="collegeName"
           render={({ field: { onChange, value } }) => (
             <VPInputField
-              label="College Name"
-              value={value ?? ''}
+              label="College Name / School Name"
+              value={value}
               onChangeText={onChange}
-              placeholder="Enter college name"
+              placeholder="Enter college or school name"
               error={formState.errors.collegeName?.message}
+              required
             />
           )}
         />
 
+        {/* College / School Type */}
         <Controller
           control={control}
           name="collegeTypeID"
           render={({ field: { onChange, value } }) => (
             <ModalSelectField
-              label="College Type"
+              label="College / School Type"
               value={value}
+              onChange={(val: any) => onChange(val ? Number(val) : undefined)}
               options={collegeTypeOptions}
-              onChange={onChange}
-              placeholder="Select college type"
+              placeholder="Select college/school type"
               error={formState.errors.collegeTypeID?.message}
-              disabled={loadingDropdowns}
             />
           )}
         />
 
+        {/* College / School Contact Number */}
         <Controller
           control={control}
           name="collegeCNumber"
           render={({ field: { onChange, value } }) => (
             <VPInputField
-              label="College Contact Number"
+              label="College / School Contact Number"
               value={value}
               onChangeText={onChange}
-              placeholder="Enter college contact (optional)"
+              placeholder="e.g. 0836-2378123"
               keyboardType="phone-pad"
               error={formState.errors.collegeCNumber?.message}
             />
           )}
         />
+      </FormCard>
 
+      {/* 2. Current year details 2026-2027 */}
+      <FormSectionHeader
+        icon="calendar"
+        title="Current year details 2026-2027"
+        subtitle="Details of the course enrolled for this year"
+        showRequired
+      />
+
+      <FormCard>
+        {/* Course Studying / Applying */}
         <Controller
           control={control}
           name="courseSA"
           render={({ field: { onChange, value } }) => (
             <VPInputField
-              label="Course Specialization"
+              label="Course Studying / Applying"
               value={value}
               onChangeText={onChange}
-              placeholder="e.g., Computer Science"
+              placeholder="e.g. PUC-I Commerce, Diploma, B.Sc"
               error={formState.errors.courseSA?.message}
               required
             />
           )}
         />
 
+        {/* Course Stream */}
         <Controller
           control={control}
           name="courseStream"
@@ -147,21 +171,22 @@ export default function AcademicSection({ navigation }: AcademicSectionProps) {
               label="Course Stream"
               value={value}
               onChangeText={onChange}
-              placeholder="Enter stream (optional)"
+              placeholder="e.g. Commerce, Science, Arts"
               error={formState.errors.courseStream?.message}
             />
           )}
         />
 
+        {/* Annual College / School Fees */}
         <Controller
           control={control}
           name="annualFees"
           render={({ field: { onChange, value } }) => (
             <VPInputField
-              label="Annual Fees"
-              value={value}
+              label="Annual College / School Fees"
+              value={String(value || '')}
               onChangeText={onChange}
-              placeholder="Enter annual fees"
+              placeholder="Enter fees in ₹"
               keyboardType="number-pad"
               error={formState.errors.annualFees?.message}
               required
@@ -169,15 +194,16 @@ export default function AcademicSection({ navigation }: AcademicSectionProps) {
           )}
         />
 
+        {/* Total Educational Expenses for this year */}
         <Controller
           control={control}
           name="totalExpenses"
           render={({ field: { onChange, value } }) => (
             <VPInputField
-              label="Total Educational Expenses"
-              value={value}
+              label="Total Educational Expenses for this year"
+              value={String(value || '')}
               onChangeText={onChange}
-              placeholder="Enter total expenses"
+              placeholder="Enter total expenses in ₹"
               keyboardType="number-pad"
               error={formState.errors.totalExpenses?.message}
               required
@@ -185,47 +211,64 @@ export default function AcademicSection({ navigation }: AcademicSectionProps) {
           )}
         />
 
+        {/* Reference */}
         <Controller
           control={control}
           name="reference"
           render={({ field: { onChange, value } }) => (
             <VPInputField
-              label="Who Referred you regarding Payana?"
+              label="Reference (Who Referred you regarding Payana)"
               value={value}
               onChangeText={onChange}
-              placeholder="Enter reference name"
+              placeholder="Enter referrer name or source"
               error={formState.errors.reference?.message}
-              required
             />
           )}
         />
+      </FormCard>
 
+      {/* 3. Academic year 2025-2026 Details */}
+      <FormSectionHeader
+        icon="ribbon"
+        title="Academic year 2025-2026 Details"
+        subtitle="Previous academic performance"
+        showRequired
+      />
+
+      <FormCard>
+        <View style={styles.sectionNote}>
+          <Text style={styles.sectionNoteText}>
+            Note: Enter the details of the Academic year 2025-2026
+          </Text>
+        </View>
+
+        {/* Student Achievement in 2025-2026 */}
         <Controller
           control={control}
           name="studentAchievements"
           render={({ field: { onChange, value } }) => (
             <VPInputField
-              label="Student Achievements"
+              label="Student Achievement in 2025-2026"
               value={value}
               onChangeText={onChange}
-              placeholder="Enter achievements"
+              placeholder="Academic, sports, cultural or other achievements"
               multiline
-              numberOfLines={3}
+              numberOfLines={2}
               error={formState.errors.studentAchievements?.message}
-              required
             />
           )}
         />
 
+        {/* Secured percentage in the academic year 2025-2026 */}
         <Controller
           control={control}
           name="securedPercentage"
           render={({ field: { onChange, value } }) => (
             <VPInputField
-              label="Secured Percentage"
-              value={value}
+              label="Secured percentage in the academic year 2025-2026"
+              value={String(value || '')}
               onChangeText={onChange}
-              placeholder="e.g., 85.5"
+              placeholder="e.g. 85.5"
               keyboardType="decimal-pad"
               error={formState.errors.securedPercentage?.message}
               required
@@ -238,7 +281,17 @@ export default function AcademicSection({ navigation }: AcademicSectionProps) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  sectionNote: {
+    backgroundColor: '#f8fafc',
+    padding: spacing.sm,
+    borderRadius: 6,
+    marginBottom: spacing.md,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.primary,
+  },
+  sectionNoteText: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    fontStyle: 'italic',
   },
 });

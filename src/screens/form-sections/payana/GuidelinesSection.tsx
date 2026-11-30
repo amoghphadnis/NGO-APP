@@ -1,115 +1,160 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from 'react-hook-form';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import ApplicationTitleBanner from '@/components/common/ApplicationTitleBanner';
-import FormSectionHeader from '@/components/common/FormSectionHeader';
 import FormCard from '@/components/common/FormCard';
-import { useFormEngineStore } from '@/store/useFormEngineStore';
+import FormSectionHeader from '@/components/common/FormSectionHeader';
+import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { colors } from '@/theme/colors';
+import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { payanaGuidelinesSchema, PayanaGuidelinesFormValues } from '@/validation/payanaSchemas';
+import { useFormEngineStore } from '@/store/useFormEngineStore';
 
-export default function GuidelinesSection({ navigation }: any) {
-  const { updateValidationState, markStepComplete } = useFormEngineStore();
-  const [accepted, setAccepted] = React.useState(false);
+export default function PayanaGuidelinesSection({ navigation }: any) {
+  const { markStepComplete, updateValidationState } = useFormEngineStore();
 
-  const handleAcceptToggle = () => {
-    setAccepted(!accepted);
+  const { control, handleSubmit, formState } = useForm<PayanaGuidelinesFormValues>({
+    defaultValues: {
+      guidelinesAccepted: false,
+    },
+    resolver: zodResolver(payanaGuidelinesSchema),
+    mode: 'onChange',
+  });
+
+  const onSubmit = (data: PayanaGuidelinesFormValues) => {
+    updateValidationState('guidelines', { isValid: true, data });
+    markStepComplete(0);
+    navigation.navigate('personal');
   };
 
-  const onSubmit = () => {
-    updateValidationState('guidelines', { isValid: accepted, data: { accepted } });
-    
-    if (accepted) {
-      markStepComplete(0);
-      navigation.navigate('personal');
-    }
-  };
+  const isNextDisabled = !formState.isValid;
+
+  const checklistItems = [
+    { id: '1', title: 'Latest Marks sheet copy (If Available)' },
+    { id: '2', title: 'Student Bank Pass Book (1st page)' },
+    { id: '3', title: "Applicant's recent Selfie/photo" },
+    { id: '4', title: "Student's Aadhar card photo" },
+  ];
 
   return (
     <FormScreenLayout
       title="Application Guidelines"
-      step={1}
+      step={0}
+      totalSteps={7}
       onBack={navigation.goBack}
-      onNext={onSubmit}
-      nextDisabled={!accepted}
+      onNext={handleSubmit(onSubmit)}
+      nextDisabled={isNextDisabled}
+      nextLabel="Accept & Continue"
     >
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <ApplicationTitleBanner />
-        <FormSectionHeader
-          icon="document-text"
-          title="Payana New Student Application Form - 2026-2027"
-          subtitle="Please read all instructions carefully"
-          showRequired
-        />
+      <ApplicationTitleBanner />
 
-        <FormCard>
-          <View style={styles.guidelineContainer}>
-            <Text style={styles.guidelineTitle}>Instructions:</Text>
-            <Text style={styles.guidelineText}>• Read all instructions carefully before filling the application</Text>
-            <Text style={styles.guidelineText}>• Fill the online application with all relevant information</Text>
-            <Text style={styles.guidelineText}>• Please keep the contact number mentioned in the application form for the Payana financial assistance</Text>
-            <Text style={styles.guidelineText}>• Take clear photo of all the documents before filling the application</Text>
-            <Text style={styles.guidelineText}>• Keep the following documents & information ready before filling the form:</Text>
-            
-            <View style={styles.documentList}>
-              <Text style={styles.documentItem}>• Latest Marks sheet copy (If Available)</Text>
-              <Text style={styles.documentItem}>• Student Bank Pass Book 1st page</Text>
-              <Text style={styles.documentItem}>• Applicant&apos;s recent Selfie/photo</Text>
-              <Text style={styles.documentItem}>• Student&apos;s Aadhar card photo</Text>
-            </View>
+      {/* Top Notice Box */}
+      <View style={styles.topNoticeBanner}>
+        <Ionicons name="information-circle-outline" size={20} color="#0284c7" style={{ marginRight: 8, marginTop: 2 }} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.noticeHeading}>Note</Text>
+          <Text style={styles.topNoticeText}>• Read all instructions carefully before filling the application</Text>
+          <Text style={styles.topNoticeText}>• Fill the online application with all relevant information</Text>
+          <Text style={styles.topNoticeText}>• Please keep the contact number entered in this application form for the Payana financial assistance. Take clear photo of all the documents before filling the application.</Text>
+        </View>
+      </View>
+
+      {/* Instructions / Document Checklist */}
+      <FormSectionHeader
+        icon="document-text"
+        title="Instructions"
+        subtitle="Keep the following documents & information ready before filling the form:"
+      />
+
+      <FormCard>
+        {checklistItems.map((item) => (
+          <View key={item.id} style={styles.documentItem}>
+            <Text style={styles.bulletNumber}>{item.id}.</Text>
+            <Text style={styles.documentTitle}>{item.title}</Text>
           </View>
-        </FormCard>
+        ))}
+      </FormCard>
 
-        <FormCard>
-          <TouchableOpacity 
-            style={styles.checkboxContainer} 
-            onPress={handleAcceptToggle}
-            activeOpacity={0.8}
-          >
-            <View style={[styles.checkbox, accepted && styles.checkboxChecked]}>
-              {accepted && <Ionicons name="checkmark" size={16} color={colors.card} />}
-            </View>
-            <Text style={styles.checkboxLabel}>
-              I have read and agree to the Terms & Conditions
-              <Text style={styles.required}> *</Text>
-            </Text>
-          </TouchableOpacity>
-        </FormCard>
-      </ScrollView>
+      {/* Terms Acceptance */}
+      <FormSectionHeader
+        icon="shield-checkmark"
+        title="Terms & Conditions"
+        subtitle="Accept the terms to proceed"
+      />
+
+      <FormCard>
+        <Controller
+          control={control}
+          name="guidelinesAccepted"
+          render={({ field: { onChange, value } }) => (
+            <TouchableOpacity
+              style={styles.checkboxContainer}
+              onPress={() => onChange(!value)}
+              activeOpacity={0.7}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: value }}
+              accessibilityLabel="I have read and agree to the Terms & Conditions"
+            >
+              <View style={[styles.checkbox, value && styles.checkboxChecked]}>
+                {value && <Ionicons name="checkmark" size={16} color={colors.card} />}
+              </View>
+              <Text style={styles.checkboxLabel}>
+                I have read and agree to the Terms & Conditions.
+                <Text style={styles.required}> *</Text>
+              </Text>
+            </TouchableOpacity>
+          )}
+        />
+        {formState.errors.guidelinesAccepted && (
+          <Text style={styles.errorText}>
+            {formState.errors.guidelinesAccepted.message}
+          </Text>
+        )}
+      </FormCard>
     </FormScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
+  topNoticeBanner: {
+    flexDirection: 'row',
+    backgroundColor: '#f0f9ff',
+    borderWidth: 1,
+    borderColor: '#bae6fd',
+    borderRadius: 8,
+    padding: spacing.md,
+    marginBottom: spacing.md,
   },
-  guidelineContainer: {
-    paddingVertical: spacing.sm,
-  },
-  guidelineTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.textPrimary,
-    marginBottom: spacing.sm,
-  },
-  guidelineText: {
-    fontSize: 14,
-    color: colors.textSecondary,
+  noticeHeading: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#0369a1',
     marginBottom: spacing.xs,
-    lineHeight: 20,
   },
-  documentList: {
-    marginLeft: spacing.md,
-    marginTop: spacing.xs,
+  topNoticeText: {
+    fontSize: 13,
+    color: '#0c4a6e',
+    lineHeight: 18,
+    marginBottom: 4,
   },
   documentItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing.xs,
+  },
+  bulletNumber: {
+    width: 24,
     fontSize: 14,
-    color: colors.textSecondary,
-    marginBottom: spacing.xs,
-    lineHeight: 20,
+    fontWeight: '700',
+    color: colors.primary,
+  },
+  documentTitle: {
+    fontSize: 14,
+    color: colors.textPrimary,
+    flex: 1,
   },
   checkboxContainer: {
     flexDirection: 'row',
@@ -117,26 +162,31 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   checkbox: {
-    width: 24,
-    height: 24,
+    width: 20,
+    height: 20,
     borderRadius: 4,
     borderWidth: 2,
-    borderColor: colors.primary,
+    borderColor: colors.border,
     marginRight: spacing.sm,
     justifyContent: 'center',
     alignItems: 'center',
   },
   checkboxChecked: {
     backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
   checkboxLabel: {
-    flex: 1,
     fontSize: 14,
     color: colors.textPrimary,
-    lineHeight: 20,
+    flex: 1,
   },
   required: {
     color: colors.error,
-    fontWeight: '700',
+  },
+  errorText: {
+    fontSize: 12,
+    color: colors.error,
+    marginTop: spacing.xs,
+    marginLeft: 28,
   },
 });
