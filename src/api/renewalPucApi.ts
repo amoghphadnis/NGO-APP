@@ -99,11 +99,16 @@ export async function submitRenewalPuc(
   (formData.thankingLetters || []).forEach((doc) =>
     appendFileToFormData(fd, 'ThankingLetter', doc)
   );
+  if (formData.thankingLetter) {
+    appendFileToFormData(fd, 'ThankingLetter', formData.thankingLetter);
+  }
   appendFileToFormData(fd, 'Passbook', formData.passbook);
   appendFileToFormData(fd, 'Photo', formData.photo);
   appendFileToFormData(fd, 'ThankingVideo', formData.thankingVideo);
+  appendFileToFormData(fd, 'FeesReceipt', formData.feesReceipt);
   appendFileToFormData(fd, 'FeesReceiptPath', formData.feesReceipt);
   appendFileToFormData(fd, 'ThankingVolunteerLetterPath', formData.thankingVolunteerLetter);
+  appendFileToFormData(fd, 'ThankingVolunteerLetter', formData.thankingVolunteerLetter);
 
   try {
     const response = await api.post('/renewalpuc/create', fd);

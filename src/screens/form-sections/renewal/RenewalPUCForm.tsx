@@ -3,25 +3,25 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import {
-    ActivityIndicator,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { getRenewalPucDropdowns, submitRenewalPuc } from '@/api/renewalPucApi';
 import DecimalInputField from '@/components/common/DecimalInputField';
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPDatePickerField from '@/components/common/VPDatePickerField';
 import VPInputField from '@/components/common/VPInputField';
-
-import { getRenewalPucDropdowns, submitRenewalPuc } from '@/api/renewalPucApi';
 import FileUploadField from '@/components/form/FileUploadField';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
@@ -30,22 +30,9 @@ import { DocumentFile, UploadedDocument } from '@/types/documents';
 import { pickDocument } from '@/utils/filePicker';
 import { RenewalPucFormValues, renewalPucSchema } from '@/validation/renewalPucSchemas';
 
-const GENDER_OPTIONS: Option<string>[] = [
-  { value: 'Male', label: 'Male' },
-  { value: 'Female', label: 'Female' },
-  { value: 'Other', label: 'Other' },
-];
-
-const COLLEGE_TYPE_OPTIONS: Option<string>[] = [
-  { value: 'Government', label: 'Government' },
-  { value: 'Aided', label: 'Aided' },
-  { value: 'Private', label: 'Private' },
-];
-
-const YES_NO_OPTIONS: Option<string>[] = [
-  { value: 'Yes', label: 'Yes' },
-  { value: 'No', label: 'No' },
-];
+const GENDER_OPTIONS = ['Female', 'Male'] as const;
+const COLLEGE_TYPE_OPTIONS = ['Aided', 'Private', 'Government'] as const;
+const YES_NO_OPTIONS = ['Yes', 'No'] as const;
 
 const COURSE_YEAR_OPTIONS: Option<string>[] = [
   { value: '1st Year', label: '1st Year' },
@@ -54,13 +41,22 @@ const COURSE_YEAR_OPTIONS: Option<string>[] = [
   { value: '4th Year', label: '4th Year' },
 ];
 
+const CAMP_COUNT_OPTIONS: Option<number>[] = [
+  { value: 1, label: '1' },
+  { value: 2, label: '2' },
+  { value: 3, label: '3' },
+  { value: 4, label: '4' },
+  { value: 5, label: '5+' },
+];
+
 type FileKey =
   | 'marksheet'
+  | 'thankingLetter'
+  | 'thankingVolunteerLetter'
   | 'passbook'
   | 'photo'
-  | 'thankingVideo'
   | 'feesReceipt'
-  | 'thankingVolunteerLetter';
+  | 'thankingVideo';
 
 interface UploadMeta {
   isUploading: boolean;
@@ -83,14 +79,15 @@ export default function RenewalPUCForm({ navigation }: Props) {
 
   const [uploadMeta, setUploadMeta] = useState<Record<FileKey, UploadMeta>>({
     marksheet: { isUploading: false, uploaded: false, progress: 0 },
+    thankingLetter: { isUploading: false, uploaded: false, progress: 0 },
+    thankingVolunteerLetter: { isUploading: false, uploaded: false, progress: 0 },
     passbook: { isUploading: false, uploaded: false, progress: 0 },
     photo: { isUploading: false, uploaded: false, progress: 0 },
-    thankingVideo: { isUploading: false, uploaded: false, progress: 0 },
     feesReceipt: { isUploading: false, uploaded: false, progress: 0 },
-    thankingVolunteerLetter: { isUploading: false, uploaded: false, progress: 0 },
+    thankingVideo: { isUploading: false, uploaded: false, progress: 0 },
   });
 
-  const { control, handleSubmit, setValue, watch, formState } = useForm<RenewalPucFormValues>({
+  const { control, handleSubmit, setValue, watch, reset, formState } = useForm<RenewalPucFormValues>({
     resolver: zodResolver(renewalPucSchema),
     mode: 'onChange',
     defaultValues: {
@@ -133,12 +130,13 @@ export default function RenewalPUCForm({ navigation }: Props) {
       branchName: '',
       parentBankBalance: 0,
       marksheet: undefined,
-      thankingLetters: [],
+      thankingLetter: undefined,
+      thankingVolunteerLetter: undefined,
       passbook: undefined,
       photo: undefined,
-      thankingVideo: undefined,
       feesReceipt: undefined,
-      thankingVolunteerLetter: undefined,
+      thankingVideo: undefined,
+      termsAccepted: false,
       houseVisitLink: '',
       renewalPreviousVPID: '',
     },
@@ -147,13 +145,15 @@ export default function RenewalPUCForm({ navigation }: Props) {
   const attendedCamp = watch('attendedCamp');
   const vdssAttended = watch('vdssAttended');
   const selectedDistrict = watch('district');
+  const termsAccepted = watch('termsAccepted');
+
   const marksheetFile = watch('marksheet');
-  const thankingLetters = watch('thankingLetters') || [];
+  const thankingLetterFile = watch('thankingLetter');
+  const thankingVolunteerLetterFile = watch('thankingVolunteerLetter');
   const passbookFile = watch('passbook');
   const photoFile = watch('photo');
-  const thankingVideoFile = watch('thankingVideo');
   const feesReceiptFile = watch('feesReceipt');
-  const thankingVolunteerLetterFile = watch('thankingVolunteerLetter');
+  const thankingVideoFile = watch('thankingVideo');
 
   const isOtherDistrict = districtOptions
     .find((d) => d.value === selectedDistrict)
@@ -180,18 +180,26 @@ export default function RenewalPUCForm({ navigation }: Props) {
     })();
   }, []);
 
-  const handlePickFile = async (key: FileKey) => {
+  const handlePickFile = async (key: FileKey, acceptedTypes?: string[], maxSize: number = 5 * 1024 * 1024) => {
     setUploadMeta((prev) => ({
       ...prev,
       [key]: { isUploading: true, uploaded: false, error: undefined, progress: 0 },
     }));
 
-    const file = await pickDocument();
+    const file = await pickDocument(acceptedTypes);
 
     if (!file) {
       setUploadMeta((prev) => ({
         ...prev,
         [key]: { isUploading: false, uploaded: false, progress: 0 },
+      }));
+      return;
+    }
+
+    if (file.size && file.size > maxSize) {
+      setUploadMeta((prev) => ({
+        ...prev,
+        [key]: { isUploading: false, uploaded: false, error: `File exceeds ${Math.round(maxSize / (1024 * 1024))}MB limit`, progress: 0 },
       }));
       return;
     }
@@ -216,21 +224,29 @@ export default function RenewalPUCForm({ navigation }: Props) {
     }));
   };
 
-  const handleAddThankingLetter = async () => {
-    const file = await pickDocument();
-    if (!file) return;
-    const doc: UploadedDocument = {
-      file: file as DocumentFile,
-      uploadedAt: new Date().toISOString(),
-    };
-    setValue('thankingLetters', [...thankingLetters, doc], { shouldValidate: true });
-  };
-
-  const handleRemoveThankingLetter = (index: number) => {
-    setValue(
-      'thankingLetters',
-      thankingLetters.filter((_, i) => i !== index),
-      { shouldValidate: true }
+  const handleReset = () => {
+    Alert.alert(
+      'Reset Form',
+      'Are you sure you want to reset all fields in this renewal form?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Reset',
+          style: 'destructive',
+          onPress: () => {
+            reset();
+            setUploadMeta({
+              marksheet: { isUploading: false, uploaded: false, progress: 0 },
+              thankingLetter: { isUploading: false, uploaded: false, progress: 0 },
+              thankingVolunteerLetter: { isUploading: false, uploaded: false, progress: 0 },
+              passbook: { isUploading: false, uploaded: false, progress: 0 },
+              photo: { isUploading: false, uploaded: false, progress: 0 },
+              feesReceipt: { isUploading: false, uploaded: false, progress: 0 },
+              thankingVideo: { isUploading: false, uploaded: false, progress: 0 },
+            });
+          },
+        },
+      ]
     );
   };
 
@@ -255,7 +271,7 @@ export default function RenewalPUCForm({ navigation }: Props) {
           <Ionicons name="checkmark-circle" size={80} color={colors.success} />
           <Text style={styles.successTitle}>Application Submitted!</Text>
           <Text style={styles.successSubtitle}>
-            Your Renewal PUC application has been received.
+            Your Renewal PUC application has been received successfully.
           </Text>
           {renewalId ? (
             <View style={styles.renewalIdCard}>
@@ -298,12 +314,12 @@ export default function RenewalPUCForm({ navigation }: Props) {
         <View style={styles.header}>
           {navigation?.goBack && (
             <TouchableOpacity onPress={navigation.goBack} style={styles.backButton}>
-              <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
+              <Ionicons name="arrow-back" size={24} color={colors.card} />
             </TouchableOpacity>
           )}
           <View style={styles.headerTitleBlock}>
-            <Text style={styles.headerTitle}>Vidya Poshak Renewal Form</Text>
-            <Text style={styles.headerSubtitle}>PUC - 2025-26</Text>
+            <Text style={styles.headerTitle}>Vidya Poshak Renewal Form - 2026-27</Text>
+            <Text style={styles.headerSubtitle}>Renewal Application for PUC Students</Text>
           </View>
         </View>
 
@@ -313,31 +329,58 @@ export default function RenewalPUCForm({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Guidelines */}
-          <FormCard>
-            <View style={styles.guidelineBox}>
-              <Text style={styles.guidelineHeading}>Guidelines:</Text>
-              <Text style={styles.guidelineItem}>• Please use the original Vidya Poshak login credentials</Text>
-              <Text style={styles.guidelineItem}>• Ensure all details match your previously submitted documents</Text>
-              <Text style={styles.guidelineItem}>• The renewal form should include academic results from last year</Text>
-            </View>
-            <View style={styles.noteBox}>
-              <Text style={styles.noteHeading}>Document Requirements:</Text>
-              <Text style={styles.noteItem}>• Student ID card / Name (Same as VP ID)</Text>
-              <Text style={styles.noteItem}>• Last academic result (PDF/JPG)</Text>
-              <Text style={styles.noteItem}>• Bank details (if changed)</Text>
-            </View>
-            <View style={styles.importantBox}>
-              <Text style={styles.importantText}>
-                By filling this renewal form, you confirm all information is current and choose to continue Vidya Poshak financial assistance.
+          {/* 1. Yellow Note Banner */}
+          <View style={styles.yellowNoteBanner}>
+            <Ionicons name="alert-circle" size={20} color="#b45309" style={{ marginRight: 8, marginTop: 2 }} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.yellowNoteHeading}>Note:</Text>
+              <Text style={styles.yellowNoteText}>
+                This form has to be filled by only existing Vidya Poshak Students.
               </Text>
             </View>
+          </View>
+
+          {/* Guidelines Box */}
+          <FormCard>
+            <Text style={styles.boxHeading}>Guidelines</Text>
+            <Text style={styles.boxItem}>• Please read all the instructions carefully before filling out the application.</Text>
+            <Text style={styles.boxItem}>• Ensure that the email address provided is continuously functional and checked regularly.</Text>
+            <Text style={styles.boxItem}>• The contact number provided must remain active for communication regarding the scholarship.</Text>
+
+            <View style={styles.divider} />
+
+            <Text style={styles.boxHeading}>Documents Required</Text>
+            <Text style={styles.boxItem}>1. Student's latest marks card</Text>
+            <Text style={styles.boxItem}>2. Student's bank passbook (1st page - Name, Account No, IFSC)</Text>
+            <Text style={styles.boxItem}>3. Student's recent photo/selfie</Text>
+            <Text style={styles.boxItem}>4. College fee receipt</Text>
+            <Text style={styles.boxItem}>5. Thanking letter to the Donor</Text>
+            <Text style={styles.boxItem}>6. Thanking letter to the Volunteer</Text>
+            <Text style={styles.boxItem}>7. Thanking Video for the Donor</Text>
           </FormCard>
 
-          {/* ── Section 2: Applicant Information ── */}
-          <FormSectionHeader icon="person" title="Section 2: Applicant's Information" showRequired />
+          {/* Light Blue Mentor Box */}
+          <View style={styles.blueMentorBox}>
+            <Ionicons name="information-circle" size={18} color="#0284c7" style={{ marginRight: 8, marginTop: 2 }} />
+            <Text style={styles.blueMentorText}>
+              For more information/queries, please contact your assigned staff mentor.
+            </Text>
+          </View>
+
+          {/* Grey Account Box */}
+          <View style={styles.greyAccountBox}>
+            <Text style={styles.greyAccountText}>
+              The name, email, and photo associated with your Google account will be recorded when you upload files and submit this form.
+            </Text>
+          </View>
+
+          <Text style={styles.requiredNotice}>* Indicates required question</Text>
+
+          {/* ── Section-1: Student's Information ── */}
+          <FormSectionHeader icon="person" title="Section-1: Student's Information" showRequired />
 
           <FormCard>
+            {/* Email */}
             <Controller
               control={control}
               name="email"
@@ -354,48 +397,59 @@ export default function RenewalPUCForm({ navigation }: Props) {
                 />
               )}
             />
+
+            {/* Student Name */}
             <Controller
               control={control}
               name="applicantName"
               render={({ field: { onChange, value } }) => (
                 <VPInputField
-                  label="Applicant Name"
+                  label="Student Name"
                   value={value}
                   onChangeText={onChange}
-                  placeholder="Enter full name"
+                  placeholder="Full name as registered"
                   error={formState.errors.applicantName?.message}
                   required
                 />
               )}
             />
+
+            {/* VP ID Number */}
             <Controller
               control={control}
               name="vpid"
               render={({ field: { onChange, value } }) => (
                 <VPInputField
-                  label="VP ID"
+                  label="VP ID Number"
                   value={value ?? ''}
                   onChangeText={onChange}
-                  placeholder="Your Vidya Poshak ID"
+                  placeholder="e.g. VP12345"
+                  autoCapitalize="characters"
                   error={formState.errors.vpid?.message}
+                  required
                 />
               )}
             />
+
+            {/* Contact Number (WhatsApp Number) */}
             <Controller
               control={control}
               name="whatsApp"
               render={({ field: { onChange, value } }) => (
                 <VPInputField
-                  label="WhatsApp Number"
+                  label="Contact Number (WhatsApp Number)"
                   value={value}
                   onChangeText={onChange}
-                  placeholder="10-digit number"
+                  placeholder="10-digit mobile number"
                   keyboardType="phone-pad"
+                  maxLength={10}
                   error={formState.errors.whatsApp?.message}
                   required
                 />
               )}
             />
+
+            {/* Alternate Number */}
             <Controller
               control={control}
               name="alternateNumber"
@@ -404,12 +458,15 @@ export default function RenewalPUCForm({ navigation }: Props) {
                   label="Alternate Number"
                   value={value ?? ''}
                   onChangeText={onChange}
-                  placeholder="Optional"
+                  placeholder="10-digit alternate number (optional)"
                   keyboardType="phone-pad"
+                  maxLength={10}
                   error={formState.errors.alternateNumber?.message}
                 />
               )}
             />
+
+            {/* District */}
             <Controller
               control={control}
               name="district"
@@ -418,13 +475,33 @@ export default function RenewalPUCForm({ navigation }: Props) {
                   label="District"
                   value={value}
                   options={districtOptions}
-                  onChange={onChange}
-                  placeholder="Select district"
+                  onChange={(val: any) => onChange(Number(val))}
+                  placeholder="Select District"
                   error={formState.errors.district?.message}
                   required
                 />
               )}
             />
+
+            {/* Other District */}
+            {isOtherDistrict && (
+              <Controller
+                control={control}
+                name="otherDistrict"
+                render={({ field: { onChange, value } }) => (
+                  <VPInputField
+                    label="Other District"
+                    value={value ?? ''}
+                    onChangeText={onChange}
+                    placeholder="Enter your district"
+                    error={formState.errors.otherDistrict?.message}
+                    required
+                  />
+                )}
+              />
+            )}
+
+            {/* Taluk */}
             <Controller
               control={control}
               name="taluk"
@@ -439,15 +516,48 @@ export default function RenewalPUCForm({ navigation }: Props) {
                 />
               )}
             />
+
+            {/* Gender */}
+            <Controller
+              control={control}
+              name="gender"
+              render={({ field: { onChange, value } }) => (
+                <View style={styles.radioGroupContainer}>
+                  <Text style={styles.radioGroupLabel}>
+                    Gender <Text style={styles.requiredStar}>*</Text>
+                  </Text>
+                  <View style={styles.radioRow}>
+                    {GENDER_OPTIONS.map((opt) => (
+                      <TouchableOpacity
+                        key={opt}
+                        style={[styles.radioButton, value === opt && styles.radioButtonSelected]}
+                        onPress={() => onChange(opt)}
+                        activeOpacity={0.7}
+                      >
+                        <View style={[styles.radioCircle, value === opt && styles.radioCircleSelected]}>
+                          {value === opt && <View style={styles.radioDot} />}
+                        </View>
+                        <Text style={[styles.radioText, value === opt && styles.radioTextSelected]}>{opt}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  {formState.errors.gender?.message && (
+                    <Text style={styles.errorText}>{formState.errors.gender.message}</Text>
+                  )}
+                </View>
+              )}
+            />
+
+            {/* Residential Address */}
             <Controller
               control={control}
               name="address"
               render={({ field: { onChange, value } }) => (
                 <VPInputField
-                  label="Postal Address"
+                  label="Residential Address"
                   value={value}
                   onChangeText={onChange}
-                  placeholder="Enter full address"
+                  placeholder="Enter full residential address"
                   multiline
                   numberOfLines={3}
                   error={formState.errors.address?.message}
@@ -455,52 +565,26 @@ export default function RenewalPUCForm({ navigation }: Props) {
                 />
               )}
             />
+
+            {/* Current Address */}
             <Controller
               control={control}
               name="currentAddress"
               render={({ field: { onChange, value } }) => (
                 <VPInputField
-                  label="Current Address (if different)"
+                  label="Current Address"
                   value={value ?? ''}
                   onChangeText={onChange}
-                  placeholder="Optional"
+                  placeholder="Enter current address"
                   multiline
                   numberOfLines={3}
                   error={formState.errors.currentAddress?.message}
-                />
-              )}
-            />
-            {isOtherDistrict && (
-              <Controller
-                control={control}
-                name="otherDistrict"
-                render={({ field: { onChange, value } }) => (
-                  <VPInputField
-                    label="Specify District"
-                    value={value ?? ''}
-                    onChangeText={onChange}
-                    placeholder="Enter your district"
-                    error={formState.errors.otherDistrict?.message}
-                    required
-                  />
-                )}
-              />
-            )}
-            <Controller
-              control={control}
-              name="gender"
-              render={({ field: { onChange, value } }) => (
-                <ModalSelectField
-                  label="Gender"
-                  value={value}
-                  options={GENDER_OPTIONS}
-                  onChange={onChange}
-                  placeholder="Select gender"
-                  error={formState.errors.gender?.message}
                   required
                 />
               )}
             />
+
+            {/* Date of Birth */}
             <Controller
               control={control}
               name="dob"
@@ -516,114 +600,131 @@ export default function RenewalPUCForm({ navigation }: Props) {
             />
           </FormCard>
 
-          {/* ── Section 3: Academic Details ── */}
-          <FormSectionHeader icon="school" title="Section 3: Academic Details" showRequired />
+          {/* ── Section-2: Academic Details ── */}
+          <FormSectionHeader icon="school" title="Section-2: Academic Details" showRequired />
 
           <FormCard>
+            {/* Latest result/semester result(%) */}
             <Controller
               control={control}
               name="latestResult"
               render={({ field: { onChange, value } }) => (
                 <VPInputField
-                  label="Latest Academic Result (% / Grade)"
+                  label="Latest result/semester result(%)"
                   value={value}
                   onChangeText={onChange}
-                  placeholder="e.g. 85% or First Class"
+                  placeholder="e.g. 85.5%"
+                  keyboardType="decimal-pad"
                   error={formState.errors.latestResult?.message}
                   required
                 />
               )}
             />
+
+            {/* Total Scholarship Amount Received Last Year */}
             <Controller
               control={control}
               name="scholarshipAmount"
               render={({ field: { onChange, value } }) => (
                 <DecimalInputField
-                  label="Scholarship Amount Received Last Year"
+                  label="Total Scholarship Amount Received Last Year"
                   value={value}
-                  onChangeValue={(v) => onChange(v ?? 0)}
-                  placeholder="Enter amount"
-                  prefix="₹"
+                  onChangeValue={onChange}
+                  placeholder="e.g. 10000"
                   error={formState.errors.scholarshipAmount?.message}
                   required
                 />
               )}
             />
+
+            {/* Last Year Donor Name */}
             <Controller
               control={control}
               name="donorName"
               render={({ field: { onChange, value } }) => (
                 <VPInputField
-                  label="Donor Name (if any)"
+                  label="Last Year Donor Name"
                   value={value ?? ''}
                   onChangeText={onChange}
-                  placeholder="Optional"
+                  placeholder="Name of last year donor"
                   error={formState.errors.donorName?.message}
+                  required
                 />
               )}
             />
+
+            {/* How Many Letters You Wrote to Donor Last Year */}
             <Controller
               control={control}
               name="lettersCount"
               render={({ field: { onChange, value } }) => (
-                <VPInputField
-                  label="No. of Thank-You Letters Sent"
-                  value={value !== undefined ? String(value) : ''}
-                  onChangeText={(t) => onChange(parseInt(t) || 0)}
-                  keyboardType="number-pad"
-                  placeholder="0"
+                <DecimalInputField
+                  label="How Many Letters You Wrote to Donor Last Year"
+                  value={value ?? 0}
+                  onChangeValue={onChange}
+                  placeholder="e.g. 2"
                   error={formState.errors.lettersCount?.message}
+                  required
                 />
               )}
             />
+
+            {/* Course Studying / Applying */}
             <Controller
               control={control}
               name="course"
               render={({ field: { onChange, value } }) => (
                 <VPInputField
-                  label="Course"
+                  label="Course Studying / Applying"
                   value={value}
                   onChangeText={onChange}
-                  placeholder="e.g. PUC, B.Com, B.E."
+                  placeholder="e.g. 2nd PUC, Diploma II"
                   error={formState.errors.course?.message}
                   required
                 />
               )}
             />
+
+            {/* Current Course Year */}
             <Controller
               control={control}
               name="courseYear"
               render={({ field: { onChange, value } }) => (
                 <ModalSelectField
-                  label="Course Year"
+                  label="Current Course Year"
                   value={value}
                   options={COURSE_YEAR_OPTIONS}
-                  onChange={onChange}
-                  placeholder="Select year"
+                  onChange={(val: any) => onChange(String(val))}
+                  placeholder="Select course year"
                   error={formState.errors.courseYear?.message}
                   required
                 />
               )}
             />
+
+            {/* Course Stream */}
             <Controller
               control={control}
               name="courseStream"
               render={({ field: { onChange, value } }) => (
                 <VPInputField
-                  label="Course Stream / Specialization"
+                  label="Course Stream"
                   value={value ?? ''}
                   onChangeText={onChange}
-                  placeholder="e.g. Science, Commerce"
+                  placeholder="e.g. Science, Commerce, Arts"
                   error={formState.errors.courseStream?.message}
+                  required
                 />
               )}
             />
+
+            {/* College Name (Studying / Likely to Join) */}
             <Controller
               control={control}
               name="collegeName"
               render={({ field: { onChange, value } }) => (
                 <VPInputField
-                  label="College Name"
+                  label="College Name (Studying / Likely to Join)"
                   value={value}
                   onChangeText={onChange}
                   placeholder="Enter college name"
@@ -632,6 +733,8 @@ export default function RenewalPUCForm({ navigation }: Props) {
                 />
               )}
             />
+
+            {/* College Contact Number */}
             <Controller
               control={control}
               name="collegeContact"
@@ -640,174 +743,240 @@ export default function RenewalPUCForm({ navigation }: Props) {
                   label="College Contact Number"
                   value={value ?? ''}
                   onChangeText={onChange}
-                  placeholder="Optional"
+                  placeholder="e.g. 0836-2378123"
                   keyboardType="phone-pad"
                   error={formState.errors.collegeContact?.message}
-                />
-              )}
-            />
-            <Controller
-              control={control}
-              name="collegeType"
-              render={({ field: { onChange, value } }) => (
-                <ModalSelectField
-                  label="College Type"
-                  value={value}
-                  options={COLLEGE_TYPE_OPTIONS}
-                  onChange={onChange}
-                  placeholder="Select college type"
-                  error={formState.errors.collegeType?.message}
                   required
                 />
               )}
             />
+
+            {/* College Type */}
+            <Controller
+              control={control}
+              name="collegeType"
+              render={({ field: { onChange, value } }) => (
+                <View style={styles.radioGroupContainer}>
+                  <Text style={styles.radioGroupLabel}>
+                    College Type <Text style={styles.requiredStar}>*</Text>
+                  </Text>
+                  <View style={styles.radioRow}>
+                    {COLLEGE_TYPE_OPTIONS.map((opt) => (
+                      <TouchableOpacity
+                        key={opt}
+                        style={[styles.radioButton, value === opt && styles.radioButtonSelected]}
+                        onPress={() => onChange(opt)}
+                        activeOpacity={0.7}
+                      >
+                        <View style={[styles.radioCircle, value === opt && styles.radioCircleSelected]}>
+                          {value === opt && <View style={styles.radioDot} />}
+                        </View>
+                        <Text style={[styles.radioText, value === opt && styles.radioTextSelected]}>{opt}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  {formState.errors.collegeType?.message && (
+                    <Text style={styles.errorText}>{formState.errors.collegeType.message}</Text>
+                  )}
+                </View>
+              )}
+            />
+
+            {/* Expected College Fees */}
             <Controller
               control={control}
               name="collegeFees"
               render={({ field: { onChange, value } }) => (
                 <DecimalInputField
-                  label="College Fees (Annual)"
+                  label="Expected College Fees"
                   value={value}
-                  onChangeValue={(v) => onChange(v ?? 0)}
-                  prefix="₹"
+                  onChangeValue={onChange}
+                  placeholder="Enter fees in ₹"
                   error={formState.errors.collegeFees?.message}
                   required
                 />
               )}
             />
+
+            {/* Total Educational Expenses for the Year (Expected) */}
             <Controller
               control={control}
               name="totalExpenses"
               render={({ field: { onChange, value } }) => (
                 <DecimalInputField
-                  label="Total Annual Expenses"
+                  label="Total Educational Expenses for the Year (Expected)"
                   value={value}
-                  onChangeValue={(v) => onChange(v ?? 0)}
-                  prefix="₹"
+                  onChangeValue={onChange}
+                  placeholder="Enter total expenses in ₹"
                   error={formState.errors.totalExpenses?.message}
-                  helperText="Include tuition + living expenses"
                   required
                 />
               )}
             />
+
+            {/* Achievements */}
             <Controller
               control={control}
               name="achievements"
               render={({ field: { onChange, value } }) => (
                 <VPInputField
-                  label="Student Achievements"
+                  label="Achievements"
                   value={value ?? ''}
                   onChangeText={onChange}
-                  placeholder="Awards, ranks, extracurriculars..."
+                  placeholder="Academic, sports, cultural, or other achievements"
                   multiline
                   numberOfLines={3}
                   error={formState.errors.achievements?.message}
+                  required
                 />
               )}
             />
           </FormCard>
 
-          {/* ── Section 4: Residential Bridge Camp ── */}
-          <FormSectionHeader icon="people" title="Section 4: Residential Bridge Camp Details" />
+          {/* ── Residential Bridge Camp Details ── */}
+          <FormSectionHeader icon="people" title="Residential Bridge Camp Details" showRequired />
 
           <FormCard>
+            {/* Have you been invited to the camp? */}
             <Controller
               control={control}
               name="invitedToCamp"
               render={({ field: { onChange, value } }) => (
-                <ModalSelectField
-                  label="Have you been invited to the camp?"
-                  value={value}
-                  options={YES_NO_OPTIONS}
-                  onChange={onChange}
-                  placeholder="Select"
-                  error={formState.errors.invitedToCamp?.message}
-                  required
-                />
+                <View style={styles.radioGroupContainer}>
+                  <Text style={styles.radioGroupLabel}>
+                    Have you been invited to the camp? <Text style={styles.requiredStar}>*</Text>
+                  </Text>
+                  <View style={styles.radioRow}>
+                    {YES_NO_OPTIONS.map((opt) => (
+                      <TouchableOpacity
+                        key={opt}
+                        style={[styles.radioButton, value === opt && styles.radioButtonSelected]}
+                        onPress={() => onChange(opt)}
+                        activeOpacity={0.7}
+                      >
+                        <View style={[styles.radioCircle, value === opt && styles.radioCircleSelected]}>
+                          {value === opt && <View style={styles.radioDot} />}
+                        </View>
+                        <Text style={[styles.radioText, value === opt && styles.radioTextSelected]}>{opt}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  {formState.errors.invitedToCamp?.message && (
+                    <Text style={styles.errorText}>{formState.errors.invitedToCamp.message}</Text>
+                  )}
+                </View>
               )}
             />
+
+            {/* Have you attended the camp? */}
             <Controller
               control={control}
               name="attendedCamp"
               render={({ field: { onChange, value } }) => (
-                <ModalSelectField
-                  label="Have you attended the camp?"
-                  value={value}
-                  options={YES_NO_OPTIONS}
-                  onChange={onChange}
-                  placeholder="Select"
-                  error={formState.errors.attendedCamp?.message}
-                  required
-                />
+                <View style={styles.radioGroupContainer}>
+                  <Text style={styles.radioGroupLabel}>
+                    Have you attended the camp? <Text style={styles.requiredStar}>*</Text>
+                  </Text>
+                  <View style={styles.radioRow}>
+                    {YES_NO_OPTIONS.map((opt) => (
+                      <TouchableOpacity
+                        key={opt}
+                        style={[styles.radioButton, value === opt && styles.radioButtonSelected]}
+                        onPress={() => onChange(opt)}
+                        activeOpacity={0.7}
+                      >
+                        <View style={[styles.radioCircle, value === opt && styles.radioCircleSelected]}>
+                          {value === opt && <View style={styles.radioDot} />}
+                        </View>
+                        <Text style={[styles.radioText, value === opt && styles.radioTextSelected]}>{opt}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  {formState.errors.attendedCamp?.message && (
+                    <Text style={styles.errorText}>{formState.errors.attendedCamp.message}</Text>
+                  )}
+                </View>
               )}
             />
+
+            {/* If attended, how many camps did you attend? */}
             {attendedCamp === 'Yes' && (
               <>
                 <Controller
                   control={control}
                   name="campCount"
                   render={({ field: { onChange, value } }) => (
-                    <VPInputField
-                      label="Number of times attended"
-                      value={value !== undefined ? String(value) : ''}
-                      onChangeText={(t) => onChange(parseInt(t) || 0)}
-                      keyboardType="number-pad"
-                      placeholder="0"
+                    <ModalSelectField
+                      label="If attended, how many camps did you attend?"
+                      value={value}
+                      options={CAMP_COUNT_OPTIONS}
+                      onChange={(val: any) => onChange(Number(val))}
+                      placeholder="Select count"
                       error={formState.errors.campCount?.message}
+                      required
                     />
                   )}
                 />
+
                 <Controller
                   control={control}
                   name="campPlace"
                   render={({ field: { onChange, value } }) => (
                     <VPInputField
-                      label="Camp Place"
+                      label="Place where the camp was held"
                       value={value ?? ''}
                       onChangeText={onChange}
-                      placeholder="City/town of camp"
+                      placeholder="e.g. Dharwad, Belagavi"
                       error={formState.errors.campPlace?.message}
-                    />
-                  )}
-                />
-                <Controller
-                  control={control}
-                  name="campDate"
-                  render={({ field: { onChange, value } }) => (
-                    <VPDatePickerField
-                      label="Camp Date"
-                      value={value ?? ''}
-                      onChange={onChange}
-                      error={formState.errors.campDate?.message}
+                      required
                     />
                   )}
                 />
               </>
             )}
+
+            {/* Have you attended VDSS session? */}
             <Controller
               control={control}
               name="vdssAttended"
               render={({ field: { onChange, value } }) => (
-                <ModalSelectField
-                  label="Have you attended VDSS?"
-                  value={value ?? ''}
-                  options={YES_NO_OPTIONS}
-                  onChange={onChange}
-                  placeholder="Select"
-                  error={formState.errors.vdssAttended?.message}
-                />
+                <View style={styles.radioGroupContainer}>
+                  <Text style={styles.radioGroupLabel}>
+                    Have you attended VDSS session (Zoom link through)? <Text style={styles.requiredStar}>*</Text>
+                  </Text>
+                  <View style={styles.radioRow}>
+                    {YES_NO_OPTIONS.map((opt) => (
+                      <TouchableOpacity
+                        key={opt}
+                        style={[styles.radioButton, value === opt && styles.radioButtonSelected]}
+                        onPress={() => onChange(opt)}
+                        activeOpacity={0.7}
+                      >
+                        <View style={[styles.radioCircle, value === opt && styles.radioCircleSelected]}>
+                          {value === opt && <View style={styles.radioDot} />}
+                        </View>
+                        <Text style={[styles.radioText, value === opt && styles.radioTextSelected]}>{opt}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                  {formState.errors.vdssAttended?.message && (
+                    <Text style={styles.errorText}>{formState.errors.vdssAttended.message}</Text>
+                  )}
+                </View>
               )}
             />
+
+            {/* If Yes, Which topics did you attend? */}
             {vdssAttended === 'Yes' && (
               <Controller
                 control={control}
                 name="vdss_Topics"
                 render={({ field: { onChange, value } }) => (
                   <VPInputField
-                    label="VDSS Topics Covered"
+                    label="If Yes, Which topics did you attend?"
                     value={value ?? ''}
                     onChangeText={onChange}
-                    placeholder="e.g. Leadership, Career..."
+                    placeholder="Enter session topics"
                     multiline
                     numberOfLines={2}
                     error={formState.errors.vdss_Topics?.message}
@@ -817,27 +986,33 @@ export default function RenewalPUCForm({ navigation }: Props) {
             )}
           </FormCard>
 
-          {/* ── Section 5: Account Details ── */}
-          <FormSectionHeader icon="card" title="Section 5: Account Details" showRequired />
+          {/* ── Account Details ── */}
+          <FormSectionHeader icon="card" title="Account Details" showRequired />
 
           <FormCard>
-            <Text style={styles.bankNote}>
-              Enter your bank account details as per your bank passbook.
-            </Text>
+            <View style={styles.blueInfoNote}>
+              <Text style={styles.blueInfoText}>
+                Enter your bank account details as per your bank passbook
+              </Text>
+            </View>
+
+            {/* Student Account Holder Name */}
             <Controller
               control={control}
               name="accountHolderName"
               render={({ field: { onChange, value } }) => (
                 <VPInputField
-                  label="Account Holder Name"
+                  label="Student Account Holder Name (as per Passbook)"
                   value={value}
                   onChangeText={onChange}
-                  placeholder="Name as in bank records"
+                  placeholder="Name as in passbook"
                   error={formState.errors.accountHolderName?.message}
                   required
                 />
               )}
             />
+
+            {/* Bank Account Number */}
             <Controller
               control={control}
               name="accountNumber"
@@ -846,13 +1021,15 @@ export default function RenewalPUCForm({ navigation }: Props) {
                   label="Bank Account Number"
                   value={value}
                   onChangeText={onChange}
-                  placeholder="Account number"
+                  placeholder="Enter account number"
                   keyboardType="number-pad"
                   error={formState.errors.accountNumber?.message}
                   required
                 />
               )}
             />
+
+            {/* IFSC Code */}
             <Controller
               control={control}
               name="ifsc"
@@ -860,14 +1037,17 @@ export default function RenewalPUCForm({ navigation }: Props) {
                 <VPInputField
                   label="IFSC Code"
                   value={value}
-                  onChangeText={(t) => onChange(t.toUpperCase())}
+                  onChangeText={(text) => onChange(text.toUpperCase())}
                   placeholder="e.g. SBIN0001234"
                   autoCapitalize="characters"
+                  maxLength={11}
                   error={formState.errors.ifsc?.message}
                   required
                 />
               )}
             />
+
+            {/* Bank Name */}
             <Controller
               control={control}
               name="bankName"
@@ -882,46 +1062,53 @@ export default function RenewalPUCForm({ navigation }: Props) {
                 />
               )}
             />
+
+            {/* Bank Branch Name */}
             <Controller
               control={control}
               name="branchName"
               render={({ field: { onChange, value } }) => (
                 <VPInputField
-                  label="Branch Name"
+                  label="Bank Branch Name"
                   value={value}
                   onChangeText={onChange}
-                  placeholder="Branch name"
+                  placeholder="e.g. Dharwad Main"
                   error={formState.errors.branchName?.message}
                   required
                 />
               )}
             />
+
+            {/* Parents Bank Balance (Earning Member) */}
             <Controller
               control={control}
               name="parentBankBalance"
               render={({ field: { onChange, value } }) => (
                 <DecimalInputField
-                  label="Parent Bank Balance"
-                  value={value}
-                  onChangeValue={(v) => onChange(v ?? 0)}
-                  prefix="₹"
-                  placeholder="Current balance"
+                  label="Parents Bank Balance (Earning Member)"
+                  value={value ?? 0}
+                  onChangeValue={onChange}
+                  placeholder="Enter balance in ₹"
                   error={formState.errors.parentBankBalance?.message}
+                  required
                 />
               )}
             />
           </FormCard>
 
-          {/* ── Section 6: Documents Upload ── */}
-          <FormSectionHeader icon="document-attach" title="Section 6: Documents Upload" showRequired />
+          {/* ── Documents ── */}
+          <FormSectionHeader icon="document-attach" title="Documents" showRequired />
 
           <FormCard>
-            <Text style={styles.docNote}>
-              Upload documents (photo or PDF). Latest marksheet is required.
-            </Text>
+            <View style={styles.yellowInfoNote}>
+              <Text style={styles.yellowInfoText}>
+                Upload the following documents (Take photo in your mobile and upload — Only Images/Photos/PDF are allowed)
+              </Text>
+            </View>
 
+            {/* 1. Latest Mark sheet / Semester Result */}
             <FileUploadField
-              title="Latest Marksheet / Result"
+              title="Latest Mark sheet / Semester Result"
               subtitle="Upload 1 file. Max 5 MB."
               badge="Required"
               file={marksheetFile?.file}
@@ -934,37 +1121,35 @@ export default function RenewalPUCForm({ navigation }: Props) {
               <Text style={styles.fileErrorText}>{formState.errors.marksheet.message}</Text>
             ) : null}
 
-            <View style={styles.thankingHeader}>
-              <Text style={styles.thankingTitle}>Thanking Letters to Donor</Text>
-              <TouchableOpacity
-                style={styles.addLetterBtn}
-                onPress={handleAddThankingLetter}
-                activeOpacity={0.7}
-              >
-                <Ionicons name="add" size={18} color={colors.card} />
-                <Text style={styles.addLetterBtnText}>Add Letter</Text>
-              </TouchableOpacity>
-            </View>
-            {thankingLetters.map((doc, index) => (
-              <View key={index} style={styles.letterRow}>
-                <Ionicons name="document-text-outline" size={18} color={colors.primary} />
-                <Text style={styles.letterName} numberOfLines={1}>
-                  {doc.file.name}
-                </Text>
-                <TouchableOpacity onPress={() => handleRemoveThankingLetter(index)}>
-                  <Ionicons name="close-circle" size={20} color={colors.error} />
-                </TouchableOpacity>
-              </View>
-            ))}
-            {thankingLetters.length === 0 && (
-              <Text style={styles.letterEmpty}>
-                No letters added — tap "Add Letter" to attach thank-you letters.
-              </Text>
-            )}
-
+            {/* 2. Thanking Letter to the Donor */}
             <FileUploadField
-              title="Bank Passbook First Page"
-              subtitle="Optional. Max 5 MB."
+              title="Thanking Letter to the Donor"
+              subtitle="Mention result, achievements & placements. Max 5 MB."
+              badge="Required"
+              file={thankingLetterFile?.file}
+              meta={uploadMeta.thankingLetter}
+              onUpload={() => handlePickFile('thankingLetter')}
+              onDelete={() => handleDeleteFile('thankingLetter')}
+              acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
+            />
+
+            {/* 3. Thanking Letter to the Volunteer */}
+            <FileUploadField
+              title="Thanking Letter to the Volunteer"
+              subtitle="Upload volunteer letter. Max 5 MB."
+              badge="Required"
+              file={thankingVolunteerLetterFile?.file}
+              meta={uploadMeta.thankingVolunteerLetter}
+              onUpload={() => handlePickFile('thankingVolunteerLetter')}
+              onDelete={() => handleDeleteFile('thankingVolunteerLetter')}
+              acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
+            />
+
+            {/* 4. Student Bank Passbook (First Page) */}
+            <FileUploadField
+              title="Student Bank Passbook (First Page)"
+              subtitle="Passbook first page with account & IFSC. Max 5 MB."
+              badge="Required"
               file={passbookFile?.file}
               meta={uploadMeta.passbook}
               onUpload={() => handlePickFile('passbook')}
@@ -972,9 +1157,11 @@ export default function RenewalPUCForm({ navigation }: Props) {
               acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
             />
 
+            {/* 5. Student Latest Selfie / Photo */}
             <FileUploadField
-              title="Student Photo / Selfie"
-              subtitle="Optional. Max 5 MB."
+              title="Student Latest Selfie / Photo"
+              subtitle="Recent photograph or selfie. Max 5 MB."
+              badge="Required"
               file={photoFile?.file}
               meta={uploadMeta.photo}
               onUpload={() => handlePickFile('photo')}
@@ -982,20 +1169,11 @@ export default function RenewalPUCForm({ navigation }: Props) {
               acceptedTypes={['image/jpeg', 'image/png']}
             />
 
-            <FileUploadField
-              title="Thanking Video for Donor"
-              subtitle="Optional. Max 100 MB."
-              file={thankingVideoFile?.file}
-              meta={uploadMeta.thankingVideo}
-              onUpload={() => handlePickFile('thankingVideo')}
-              onDelete={() => handleDeleteFile('thankingVideo')}
-              maxSize={100 * 1024 * 1024}
-              acceptedTypes={['video/mp4', 'video/quicktime', 'video/x-msvideo']}
-            />
-
+            {/* 6. College Fees Receipt */}
             <FileUploadField
               title="College Fees Receipt"
-              subtitle="Optional. Max 5 MB."
+              subtitle="Fee payment receipt copy. Max 5 MB."
+              badge="Required"
               file={feesReceiptFile?.file}
               meta={uploadMeta.feesReceipt}
               onUpload={() => handlePickFile('feesReceipt')}
@@ -1003,50 +1181,71 @@ export default function RenewalPUCForm({ navigation }: Props) {
               acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
             />
 
+            {/* Thanking Video Content Box */}
+            <View style={styles.videoGuideBox}>
+              <Text style={styles.videoGuideHeading}>Thanking video to donor content:</Text>
+              <Text style={styles.videoGuideItem}>• Name and your Village/District</Text>
+              <Text style={styles.videoGuideItem}>• Course studying and percentage in final exam or last semester exam</Text>
+              <Text style={styles.videoGuideItem}>• Any academic achievement or extracurricular activities</Text>
+              <Text style={styles.videoGuideItem}>• Your objective / goal in life</Text>
+              <Text style={styles.videoGuideItem}>• Thank message to donor</Text>
+
+              <View style={styles.videoDivider} />
+
+              <Text style={styles.videoGuideHeading}>Note:</Text>
+              <Text style={styles.videoGuideItem}>• Record a selfie video with clear voice and smiling face</Text>
+              <Text style={styles.videoGuideItem}>• Talk in any comfortable language</Text>
+              <Text style={styles.videoGuideItem}>• Record at least 30 sec to 1 minute video</Text>
+              <Text style={styles.videoGuideItem}>• If video size is big, use a video compressor app</Text>
+            </View>
+
+            {/* 7. Thanking Video for the Donor */}
             <FileUploadField
-              title="Thanking Letter to Volunteer"
-              subtitle="Optional. Max 5 MB."
-              file={thankingVolunteerLetterFile?.file}
-              meta={uploadMeta.thankingVolunteerLetter}
-              onUpload={() => handlePickFile('thankingVolunteerLetter')}
-              onDelete={() => handleDeleteFile('thankingVolunteerLetter')}
-              acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
+              title="Thanking Video for the Donor"
+              subtitle="30 sec to 1 min selfie video. Max 100 MB."
+              badge="Required"
+              file={thankingVideoFile?.file}
+              meta={uploadMeta.thankingVideo}
+              onUpload={() =>
+                handlePickFile(
+                  'thankingVideo',
+                  ['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/*'],
+                  100 * 1024 * 1024
+                )
+              }
+              onDelete={() => handleDeleteFile('thankingVideo')}
+              maxSize={100 * 1024 * 1024}
+              acceptedTypes={['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/*']}
             />
           </FormCard>
 
-          {/* ── Section 7: Additional Info ── */}
-          <FormSectionHeader icon="link" title="Additional Information" />
-
+          {/* ── Terms & Conditions ── */}
           <FormCard>
             <Controller
               control={control}
-              name="houseVisitLink"
+              name="termsAccepted"
               render={({ field: { onChange, value } }) => (
-                <VPInputField
-                  label="House Visit Location Link (Google Maps)"
-                  value={value ?? ''}
-                  onChangeText={onChange}
-                  placeholder="Optional — paste Google Maps link"
-                  error={formState.errors.houseVisitLink?.message}
-                />
+                <TouchableOpacity
+                  style={styles.checkboxContainer}
+                  onPress={() => onChange(!value)}
+                  activeOpacity={0.7}
+                >
+                  <View style={[styles.checkbox, value && styles.checkboxChecked]}>
+                    {value && <Ionicons name="checkmark" size={16} color={colors.card} />}
+                  </View>
+                  <Text style={styles.checkboxLabel}>
+                    I have read and agree to the Terms & Conditions.
+                    <Text style={styles.requiredStar}> *</Text>
+                  </Text>
+                </TouchableOpacity>
               )}
             />
-            <Controller
-              control={control}
-              name="renewalPreviousVPID"
-              render={({ field: { onChange, value } }) => (
-                <VPInputField
-                  label="Previous VP ID (if changed)"
-                  value={value ?? ''}
-                  onChangeText={onChange}
-                  placeholder="Optional"
-                  error={formState.errors.renewalPreviousVPID?.message}
-                />
-              )}
-            />
+            {formState.errors.termsAccepted && (
+              <Text style={styles.termsErrorText}>{formState.errors.termsAccepted.message}</Text>
+            )}
           </FormCard>
 
-          {/* Submission Error */}
+          {/* Submission Error Alert */}
           {submitError ? (
             <FormCard>
               <View style={styles.errorBox}>
@@ -1056,10 +1255,18 @@ export default function RenewalPUCForm({ navigation }: Props) {
             </FormCard>
           ) : null}
 
-          {/* Submit Button */}
-          <View style={styles.submitContainer}>
+          {/* Submit & Reset Buttons */}
+          <View style={styles.actionButtonsContainer}>
             <TouchableOpacity
-              style={[styles.submitButton, submitting && styles.submitButtonDisabled]}
+              style={styles.resetButton}
+              onPress={handleReset}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.resetButtonText}>Reset</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.submitButton, (submitting || !termsAccepted) && styles.submitButtonDisabled]}
               onPress={() => handleSubmit(onSubmit)()}
               disabled={submitting}
               activeOpacity={0.8}
@@ -1068,8 +1275,8 @@ export default function RenewalPUCForm({ navigation }: Props) {
                 <ActivityIndicator color={colors.card} size="small" />
               ) : (
                 <>
-                  <Ionicons name="send" size={20} color={colors.card} />
-                  <Text style={styles.submitButtonText}>Submit Renewal</Text>
+                  <Ionicons name="send" size={18} color={colors.card} style={{ marginRight: 6 }} />
+                  <Text style={styles.submitButtonText}>Submit</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -1116,238 +1323,339 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    fontSize: platform.normalize.fontSize.h2,
-    lineHeight: platform.normalize.lineHeight.h2,
-    color: colors.card,
+    fontSize: 16,
     fontWeight: '700',
+    color: colors.card,
   },
   headerSubtitle: {
-    fontSize: platform.normalize.fontSize.caption,
-    lineHeight: platform.normalize.lineHeight.caption,
-    color: colors.card,
-    opacity: 0.85,
+    fontSize: 12,
+    color: 'rgba(255, 255, 255, 0.85)',
     marginTop: 2,
   },
   scroll: {
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.md,
+    padding: spacing.md,
+    gap: spacing.sm,
   },
-  guidelineBox: {
-    backgroundColor: '#FEF9C3',
+  yellowNoteBanner: {
+    flexDirection: 'row',
+    backgroundColor: '#fef3c7',
+    borderWidth: 1,
+    borderColor: '#fde68a',
     borderRadius: 8,
-    padding: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  guidelineHeading: {
-    fontSize: platform.normalize.fontSize.body,
-    lineHeight: platform.normalize.lineHeight.body,
-    color: '#92400E',
-    fontWeight: '700',
+    padding: spacing.md,
     marginBottom: spacing.xs,
   },
-  guidelineItem: {
-    fontSize: platform.normalize.fontSize.caption,
-    lineHeight: platform.normalize.lineHeight.caption,
-    color: '#92400E',
+  yellowNoteHeading: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#92400e',
     marginBottom: 2,
   },
-  noteBox: {
-    backgroundColor: '#EFF6FF',
-    borderRadius: 8,
-    padding: spacing.sm,
-    marginBottom: spacing.sm,
+  yellowNoteText: {
+    fontSize: 13,
+    color: '#78350f',
+    lineHeight: 18,
   },
-  noteHeading: {
-    fontSize: platform.normalize.fontSize.body,
-    lineHeight: platform.normalize.lineHeight.body,
-    color: '#1D4ED8',
+  boxHeading: {
+    fontSize: 15,
     fontWeight: '700',
+    color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
-  noteItem: {
-    fontSize: platform.normalize.fontSize.caption,
-    lineHeight: platform.normalize.lineHeight.caption,
-    color: '#1D4ED8',
-    marginBottom: 2,
+  boxItem: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    lineHeight: 19,
+    marginBottom: 4,
   },
-  importantBox: {
-    backgroundColor: '#F0FDF4',
+  divider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: spacing.sm,
+  },
+  blueMentorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f0f9ff',
+    borderWidth: 1,
+    borderColor: '#bae6fd',
     borderRadius: 8,
-    padding: spacing.sm,
+    padding: spacing.md,
+  },
+  blueMentorText: {
+    fontSize: 13,
+    color: '#0369a1',
+    flex: 1,
+    lineHeight: 18,
+  },
+  greyAccountBox: {
+    backgroundColor: '#f8fafc',
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+    borderRadius: 8,
+    padding: spacing.md,
+  },
+  greyAccountText: {
+    fontSize: 12,
+    color: '#64748b',
+    lineHeight: 17,
+  },
+  requiredNotice: {
+    fontSize: 13,
+    color: colors.error,
+    fontWeight: '600',
+    marginTop: spacing.xs,
+  },
+  radioGroupContainer: {
+    marginBottom: spacing.md,
+  },
+  radioGroupLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    marginBottom: spacing.xs,
+  },
+  requiredStar: {
+    color: colors.error,
+  },
+  radioRow: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    marginTop: 4,
+  },
+  radioButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  radioButtonSelected: {
+    borderColor: colors.primary,
+    backgroundColor: '#eff6ff',
+  },
+  radioCircle: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 2,
+    borderColor: colors.border,
+    marginRight: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  radioCircleSelected: {
+    borderColor: colors.primary,
+  },
+  radioDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.primary,
+  },
+  radioText: {
+    fontSize: 14,
+    color: colors.textPrimary,
+  },
+  radioTextSelected: {
+    fontWeight: '600',
+    color: colors.primary,
+  },
+  blueInfoNote: {
+    backgroundColor: '#eff6ff',
     borderLeftWidth: 3,
-    borderLeftColor: colors.success,
+    borderLeftColor: colors.primary,
+    padding: spacing.sm,
+    borderRadius: 4,
+    marginBottom: spacing.md,
   },
-  importantText: {
-    fontSize: platform.normalize.fontSize.caption,
-    lineHeight: platform.normalize.lineHeight.caption,
-    color: '#166534',
-    fontStyle: 'italic',
+  blueInfoText: {
+    fontSize: 13,
+    color: '#1e40af',
   },
-  bankNote: {
-    fontSize: platform.normalize.fontSize.caption,
-    lineHeight: platform.normalize.lineHeight.caption,
-    color: colors.textSecondary,
-    marginBottom: spacing.sm,
+  yellowInfoNote: {
+    backgroundColor: '#fffbeb',
+    borderLeftWidth: 3,
+    borderLeftColor: '#d97706',
+    padding: spacing.sm,
+    borderRadius: 4,
+    marginBottom: spacing.md,
   },
-  docNote: {
-    fontSize: platform.normalize.fontSize.caption,
-    lineHeight: platform.normalize.lineHeight.caption,
-    color: colors.textSecondary,
-    marginBottom: spacing.sm,
+  yellowInfoText: {
+    fontSize: 13,
+    color: '#92400e',
+    lineHeight: 18,
+  },
+  videoGuideBox: {
+    backgroundColor: '#f1f5f9',
+    borderRadius: 8,
+    padding: spacing.md,
+    marginVertical: spacing.sm,
+    borderWidth: 1,
+    borderColor: '#cbd5e1',
+  },
+  videoGuideHeading: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginBottom: spacing.xs,
+  },
+  videoGuideItem: {
+    fontSize: 12,
+    color: '#475569',
+    lineHeight: 18,
+    marginBottom: 2,
+  },
+  videoDivider: {
+    height: 1,
+    backgroundColor: '#cbd5e1',
+    marginVertical: spacing.xs,
+  },
+  checkboxContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+  },
+  checkbox: {
+    width: 22,
+    height: 22,
+    borderRadius: 4,
+    borderWidth: 2,
+    borderColor: colors.border,
+    marginRight: spacing.sm,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  checkboxChecked: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  checkboxLabel: {
+    fontSize: 14,
+    color: colors.textPrimary,
+    flex: 1,
+  },
+  termsErrorText: {
+    fontSize: 12,
+    color: colors.error,
+    marginTop: spacing.xs,
+    marginLeft: 30,
   },
   fileErrorText: {
-    fontSize: platform.normalize.fontSize.caption,
-    lineHeight: platform.normalize.lineHeight.caption,
+    fontSize: 12,
     color: colors.error,
-    marginTop: -spacing.xs,
-    marginBottom: spacing.sm,
-  },
-  thankingHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: spacing.sm,
+    marginTop: 2,
     marginBottom: spacing.xs,
-  },
-  thankingTitle: {
-    fontSize: platform.normalize.fontSize.body,
-    lineHeight: platform.normalize.lineHeight.body,
-    color: colors.textPrimary,
-    fontWeight: '600',
-  },
-  addLetterBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: 8,
-    gap: 4,
-  },
-  addLetterBtnText: {
-    color: colors.card,
-    fontSize: platform.normalize.fontSize.caption,
-    fontWeight: '600',
-  },
-  letterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  letterName: {
-    flex: 1,
-    fontSize: platform.normalize.fontSize.caption,
-    color: colors.textPrimary,
-  },
-  letterEmpty: {
-    fontSize: platform.normalize.fontSize.caption,
-    color: colors.textSecondary,
-    fontStyle: 'italic',
-    marginBottom: spacing.sm,
   },
   errorBox: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    backgroundColor: '#FEE2E2',
-    borderRadius: 10,
-    padding: spacing.sm,
+    alignItems: 'center',
     gap: spacing.sm,
+    backgroundColor: '#fef2f2',
+    borderWidth: 1,
+    borderColor: '#fecaca',
+    borderRadius: 8,
+    padding: spacing.md,
   },
   errorText: {
-    flex: 1,
-    fontSize: platform.normalize.fontSize.body,
-    lineHeight: platform.normalize.lineHeight.body,
+    fontSize: 12,
     color: colors.error,
+    marginTop: 4,
   },
-  submitContainer: {
-    marginTop: spacing.lg,
-    marginBottom: spacing.md,
+  actionButtonsContainer: {
+    flexDirection: 'row',
+    gap: spacing.md,
+    marginTop: spacing.md,
+  },
+  resetButton: {
+    flex: 1,
+    backgroundColor: '#64748b',
+    borderRadius: 8,
+    paddingVertical: spacing.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  resetButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.card,
   },
   submitButton: {
+    flex: 2,
+    backgroundColor: '#059669',
+    borderRadius: 8,
+    paddingVertical: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.primary,
-    paddingVertical: spacing.md,
-    borderRadius: 16,
-    minHeight: 56,
-    gap: spacing.sm,
   },
   submitButtonDisabled: {
-    opacity: 0.65,
+    opacity: 0.5,
   },
   submitButtonText: {
-    fontSize: platform.normalize.fontSize.body,
-    lineHeight: platform.normalize.lineHeight.body,
-    color: colors.card,
+    fontSize: 16,
     fontWeight: '700',
+    color: colors.card,
   },
   bottomPadding: {
-    height: spacing.xl,
+    height: 40,
   },
   successContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     padding: spacing.xl,
-    gap: spacing.lg,
+    gap: spacing.md,
   },
   successTitle: {
-    fontSize: platform.normalize.fontSize.h1,
-    lineHeight: platform.normalize.lineHeight.h1,
-    color: colors.textPrimary,
+    fontSize: 22,
     fontWeight: '700',
-    textAlign: 'center',
+    color: colors.textPrimary,
   },
   successSubtitle: {
-    fontSize: platform.normalize.fontSize.body,
-    lineHeight: platform.normalize.lineHeight.body,
+    fontSize: 14,
     color: colors.textSecondary,
     textAlign: 'center',
+    lineHeight: 20,
   },
   renewalIdCard: {
-    backgroundColor: colors.card,
-    borderRadius: 16,
-    padding: spacing.lg,
+    backgroundColor: '#eff6ff',
+    borderWidth: 1,
+    borderColor: '#bfdbfe',
+    borderRadius: 8,
+    padding: spacing.md,
     alignItems: 'center',
-    width: '80%',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
+    marginVertical: spacing.sm,
   },
   renewalIdLabel: {
-    fontSize: platform.normalize.fontSize.caption,
-    lineHeight: platform.normalize.lineHeight.caption,
-    color: colors.textSecondary,
-    fontWeight: '500',
+    fontSize: 12,
+    color: '#1e40af',
   },
   renewalIdValue: {
-    fontSize: 28,
-    color: colors.primary,
-    fontWeight: '800',
-    marginTop: spacing.xs,
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#1e40af',
+    marginTop: 2,
   },
   homeButton: {
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.primary,
-    paddingVertical: spacing.md,
     paddingHorizontal: spacing.xl,
-    borderRadius: 16,
-    gap: spacing.sm,
+    paddingVertical: spacing.md,
+    borderRadius: 8,
+    gap: spacing.xs,
+    marginTop: spacing.md,
   },
   homeButtonText: {
-    fontSize: platform.normalize.fontSize.body,
-    lineHeight: platform.normalize.lineHeight.body,
     color: colors.card,
+    fontSize: 16,
     fontWeight: '600',
   },
 });
