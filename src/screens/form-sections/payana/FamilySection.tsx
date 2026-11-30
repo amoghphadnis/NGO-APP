@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { getPayanaDropdowns } from '@/api/payanaApi';
 import FormCard from '@/components/common/FormCard';
@@ -10,79 +10,100 @@ import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
-import { PayanaFamilyFormValues, payanaFamilySchema } from '@/validation/payanaSchemas';
+import { spacing } from '@/theme/spacing';
+import {
+  payanaUnifiedFamilySchema,
+  PayanaUnifiedFamilyFormValues,
+} from '@/validation/payanaSchemas';
 
-interface FamilySectionProps {
-  navigation: any;
-}
-
-export default function FamilySection({ navigation }: FamilySectionProps) {
-  const { updateSectionData, markStepComplete, updateValidationState, formData } = useFormEngineStore();
+export default function PayanaFamilySection({ navigation }: any) {
+  const {
+    updateSectionData,
+    markStepComplete,
+    updateValidationState,
+    formData,
+  } = useFormEngineStore();
 
   const [fatherOccOptions, setFatherOccOptions] = useState<Option<number>[]>([]);
   const [motherOccOptions, setMotherOccOptions] = useState<Option<number>[]>([]);
-  const [loadingDropdowns, setLoadingDropdowns] = useState(true);
+  const [casteOptions, setCasteOptions] = useState<Option<number>[]>([]);
 
   useEffect(() => {
     async function loadDropdowns() {
       const response = await getPayanaDropdowns();
-      console.log('[Payana FamilySection] Dropdown response:', response);
       if (response.success && response.data) {
-        setFatherOccOptions(response.data.fatherOcc?.map((o: any) => ({
-          value: Number(o.value),
-          label: o.label
-        })) || []);
-        setMotherOccOptions(response.data.motherOcc?.map((o: any) => ({
-          value: Number(o.value),
-          label: o.label
-        })) || []);
-        console.log('[Payana FamilySection] Father occupation options:', response.data.fatherOcc);
-        console.log('[Payana FamilySection] Mother occupation options:', response.data.motherOcc);
+        setFatherOccOptions(
+          response.data.fatherOcc?.map((o: any) => ({
+            value: Number(o.value),
+            label: o.label,
+          })) || []
+        );
+        setMotherOccOptions(
+          response.data.motherOcc?.map((o: any) => ({
+            value: Number(o.value),
+            label: o.label,
+          })) || []
+        );
+        setCasteOptions(
+          response.data.castes?.map((c: any) => ({
+            value: Number(c.value),
+            label: c.label,
+          })) || []
+        );
       }
-      setLoadingDropdowns(false);
     }
     loadDropdowns();
   }, []);
 
-  const familyData = (formData as any).family ?? {
-    fatherName: '',
-    motherName: '',
-    fatherOccupationID: undefined,
-    motherOccupationID: undefined,
-    familyMembers: undefined,
-    familyIncome: '',
-    parentBank: '',
-  };
+  const existingFamily = (formData as any).family ?? {};
+  const existingCategory = (formData as any).category ?? {};
 
-  const { control, handleSubmit, formState } = useForm<PayanaFamilyFormValues>({
-    defaultValues: familyData,
-    resolver: zodResolver(payanaFamilySchema),
+  const { control, handleSubmit, formState } = useForm<PayanaUnifiedFamilyFormValues>({
+    defaultValues: {
+      fatherName: existingFamily.fatherName ?? '',
+      motherName: existingFamily.motherName ?? '',
+      fatherOccupationID: existingFamily.fatherOccupationID ? Number(existingFamily.fatherOccupationID) : undefined,
+      motherOccupationID: existingFamily.motherOccupationID ? Number(existingFamily.motherOccupationID) : 0,
+      familyIncome: existingFamily.familyIncome ? String(existingFamily.familyIncome) : '',
+      parentBank: existingFamily.parentBank ? String(existingFamily.parentBank) : '',
+      familyMembers: existingFamily.familyMembers ? String(existingFamily.familyMembers) : '',
+      casteCategoryID: existingCategory.casteCategoryID ?? existingFamily.casteCategoryID ?? 0,
+    },
+    resolver: zodResolver(payanaUnifiedFamilySchema),
     mode: 'onChange',
   });
 
-  const onSubmit = (data: PayanaFamilyFormValues) => {
+  const onSubmit = (data: PayanaUnifiedFamilyFormValues) => {
     updateSectionData('family', data);
+    updateSectionData('category', {
+      casteCategoryID: data.casteCategoryID,
+    });
+
     updateValidationState('family', { isValid: true, data });
-    markStepComplete(5);
-    navigation.navigate('category');
+    markStepComplete(2);
+    navigation.navigate('academic');
   };
+
+  const isNextDisabled = !formState.isValid;
 
   return (
     <FormScreenLayout
-      title="Family Information"
-      step={6}
+      title="Family Details"
+      step={2}
+      totalSteps={7}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit)}
-      nextDisabled={!formState.isValid || loadingDropdowns}
+      nextDisabled={isNextDisabled}
     >
       <FormSectionHeader
         icon="people"
         title="Family Details"
-        subtitle="Information about your parents and family"
+        subtitle="Fields marked with * are required"
         showRequired
       />
 
       <FormCard>
+        {/* Father Name */}
         <Controller
           control={control}
           name="fatherName"
@@ -91,13 +112,14 @@ export default function FamilySection({ navigation }: FamilySectionProps) {
               label="Father Name"
               value={value}
               onChangeText={onChange}
-              placeholder="Enter father's name"
+              placeholder="Enter father name"
               error={formState.errors.fatherName?.message}
               required
             />
           )}
         />
 
+        {/* Mother Name */}
         <Controller
           control={control}
           name="motherName"
@@ -106,13 +128,14 @@ export default function FamilySection({ navigation }: FamilySectionProps) {
               label="Mother Name"
               value={value}
               onChangeText={onChange}
-              placeholder="Enter mother's name"
+              placeholder="Enter mother name"
               error={formState.errors.motherName?.message}
               required
             />
           )}
         />
 
+        {/* Father Occupation (optional on website) */}
         <Controller
           control={control}
           name="fatherOccupationID"
@@ -120,16 +143,15 @@ export default function FamilySection({ navigation }: FamilySectionProps) {
             <ModalSelectField
               label="Father Occupation"
               value={value}
+              onChange={(val: any) => onChange(val ? Number(val) : undefined)}
               options={fatherOccOptions}
-              onChange={onChange}
-              placeholder="Select father's occupation"
+              placeholder="Select father occupation"
               error={formState.errors.fatherOccupationID?.message}
-              required
-              disabled={loadingDropdowns}
             />
           )}
         />
 
+        {/* Mother Occupation */}
         <Controller
           control={control}
           name="motherOccupationID"
@@ -137,25 +159,25 @@ export default function FamilySection({ navigation }: FamilySectionProps) {
             <ModalSelectField
               label="Mother Occupation"
               value={value}
+              onChange={(val: any) => onChange(Number(val))}
               options={motherOccOptions}
-              onChange={onChange}
-              placeholder="Select mother's occupation"
+              placeholder="Select mother occupation"
               error={formState.errors.motherOccupationID?.message}
               required
-              disabled={loadingDropdowns}
             />
           )}
         />
 
+        {/* Family Annual Income */}
         <Controller
           control={control}
           name="familyIncome"
           render={({ field: { onChange, value } }) => (
             <VPInputField
               label="Family Annual Income"
-              value={value}
+              value={String(value || '')}
               onChangeText={onChange}
-              placeholder="Enter annual income"
+              placeholder="Enter annual income in ₹"
               keyboardType="number-pad"
               error={formState.errors.familyIncome?.message}
               required
@@ -163,15 +185,16 @@ export default function FamilySection({ navigation }: FamilySectionProps) {
           )}
         />
 
+        {/* Parents' Bank Balance */}
         <Controller
           control={control}
           name="parentBank"
           render={({ field: { onChange, value } }) => (
             <VPInputField
-              label="Parent Bank Balance"
-              value={value}
+              label="Parents' Bank Balance"
+              value={String(value || '')}
               onChangeText={onChange}
-              placeholder="Enter parent bank balance"
+              placeholder="Enter bank balance in ₹"
               keyboardType="number-pad"
               error={formState.errors.parentBank?.message}
               required
@@ -179,20 +202,45 @@ export default function FamilySection({ navigation }: FamilySectionProps) {
           )}
         />
 
+        {/* Total No of Family Members */}
         <Controller
           control={control}
           name="familyMembers"
           render={({ field: { onChange, value } }) => (
             <VPInputField
-              label="Family Members"
-              value={value === undefined || value === null || isNaN(value) ? '' : String(value)}
-              onChangeText={(text) => {
-                const clean = text.replace(/[^0-9]/g, '');
-                onChange(clean === '' ? undefined : parseInt(clean, 10));
-              }}
-              placeholder="Enter number of family members"
+              label="Total No of Family Members"
+              value={String(value || '')}
+              onChangeText={onChange}
+              placeholder="e.g. 4"
               keyboardType="number-pad"
               error={formState.errors.familyMembers?.message}
+              required
+            />
+          )}
+        />
+      </FormCard>
+
+      {/* Category Details Header & Card */}
+      <FormSectionHeader
+        icon="pricetag"
+        title="Category Details"
+        subtitle="Social category information"
+        showRequired
+      />
+
+      <FormCard>
+        {/* Caste Category */}
+        <Controller
+          control={control}
+          name="casteCategoryID"
+          render={({ field: { onChange, value } }) => (
+            <ModalSelectField
+              label="Caste Category"
+              value={value}
+              onChange={(val: any) => onChange(Number(val))}
+              options={casteOptions}
+              placeholder="Select caste category"
+              error={formState.errors.casteCategoryID?.message}
               required
             />
           )}
@@ -203,7 +251,7 @@ export default function FamilySection({ navigation }: FamilySectionProps) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  cardPadding: {
+    paddingVertical: spacing.sm,
   },
 });

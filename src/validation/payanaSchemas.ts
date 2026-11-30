@@ -136,8 +136,74 @@ export const payanaAgreementSchema = z.object({
   isAgreed: payanaIsAgreedSchema,
 });
 
-// Complete Payana form schema
-export const payanaFormSchema = z.object({
+// Payana Guidelines schema
+export const payanaGuidelinesSchema = z.object({
+  guidelinesAccepted: z.boolean().refine((val) => val === true, {
+    message: 'You must read and agree to the Terms & Conditions',
+  }),
+});
+
+// Payana Unified Step Schemas (Matching 2026-2027 Website Form Structure)
+export const payanaUnifiedPersonalSchema = z.object({
+  studentName: z.string().min(1, { message: 'Student name is required' }),
+  dateOfBirth: z.string().min(1, { message: 'Date of birth is required' }),
+  contactNumber: z.string().regex(/^[6-9]\d{9}$/, { message: 'Enter a valid 10-digit mobile number' }),
+  alternateNumber: z.string().regex(/^[6-9]\d{9}$/, { message: 'Enter a valid 10-digit alternate number' }),
+  email: z.string().email({ message: 'Enter a valid email address' }),
+  placeID: z.number().min(1, { message: 'Place is required' }),
+  residentialAddress: z.string().min(1, { message: 'Residential address is required' }),
+  currentAddress: z.string().min(1, { message: 'Current address is required' }),
+  districtID: z.number().min(1, { message: 'District is required' }),
+  taluka: z.string().min(1, { message: 'Taluka is required' }),
+  pincode: z.string().regex(/^\d{6}$/, { message: 'Enter a valid 6-digit pincode' }),
+});
+
+export const payanaUnifiedFamilySchema = z.object({
+  fatherName: z.string().min(1, { message: 'Father name is required' }),
+  motherName: z.string().min(1, { message: 'Mother name is required' }),
+  fatherOccupationID: z.number().optional(),
+  motherOccupationID: z.number().min(1, { message: 'Mother occupation is required' }),
+  familyIncome: z.string().min(1, { message: 'Family annual income is required' }),
+  parentBank: z.string().min(1, { message: 'Parents bank balance is required' }),
+  familyMembers: z.union([z.string().min(1, { message: 'Total family members required' }), z.number().min(1)]),
+  casteCategoryID: z.number().min(1, { message: 'Caste category is required' }),
+});
+
+export const payanaUnifiedAcademicSchema = z.object({
+  collegeName: z.string().min(1, { message: 'College/School name is required' }),
+  collegeTypeID: z.number().optional(),
+  collegeCNumber: z.string().optional(),
+  courseSA: z.string().min(1, { message: 'Course studying/applying is required' }),
+  courseStream: z.string().optional(),
+  annualFees: z.string().min(1, { message: 'Annual fees is required' }),
+  totalExpenses: z.string().min(1, { message: 'Total educational expenses is required' }),
+  reference: z.string().optional(),
+  studentAchievements: z.string().optional(),
+  securedPercentage: z.string().min(1, { message: 'Secured percentage is required' }).refine((v) => {
+    const num = parseFloat(v);
+    return !isNaN(num) && num >= 0 && num <= 100;
+  }, { message: 'Enter a valid percentage between 0 and 100' }),
+});
+
+export const payanaUnifiedBankSchema = z.object({
+  accountHolderName: z.string().min(1, { message: 'Account holder name is required' }),
+  bankAccountNo: z.string().min(8, { message: 'Enter a valid bank account number' }),
+  ifscCode: z.string().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/i, { message: 'Enter a valid 11-character IFSC code' }),
+  bankName: z.string().min(1, { message: 'Bank name is required' }),
+  branchName: z.string().min(1, { message: 'Branch name is required' }),
+});
+
+export const payanaUnifiedDocumentSchema = z.object({
+  latestMarksCard: z.any().optional(),
+  studentPassbookFP: z.any().optional(),
+  studentPhoto: z.any().optional(),
+  dwellingUnit: z.any().optional(),
+  aadhaarCard: z.any().optional(),
+  houseVisitLink: z.string().optional(),
+});
+
+// Legacy complete form schema (11 steps)
+export const payanaLegacyFormSchema = z.object({
   personal: payanaPersonalSchema,
   contact: payanaContactSchema,
   address: payanaAddressSchema,
@@ -149,7 +215,28 @@ export const payanaFormSchema = z.object({
   agreement: payanaAgreementSchema,
 });
 
+// Unified complete form schema (7 steps matching Format 1.1 structure)
+export const payanaUnifiedFormSchema = z.object({
+  guidelines: payanaGuidelinesSchema.optional(),
+  personal: payanaUnifiedPersonalSchema,
+  family: payanaUnifiedFamilySchema,
+  academic: payanaUnifiedAcademicSchema,
+  bank: payanaUnifiedBankSchema,
+  documents: payanaUnifiedDocumentSchema.optional(),
+  agreement: payanaAgreementSchema.optional(),
+});
+
+// Complete Payana form schema (legacy 11-step form schema maintained for type stability)
+export const payanaFormSchema = payanaLegacyFormSchema;
+
 // Type exports
+export type PayanaGuidelinesFormValues = z.infer<typeof payanaGuidelinesSchema>;
+export type PayanaUnifiedPersonalFormValues = z.infer<typeof payanaUnifiedPersonalSchema>;
+export type PayanaUnifiedFamilyFormValues = z.infer<typeof payanaUnifiedFamilySchema>;
+export type PayanaUnifiedAcademicFormValues = z.infer<typeof payanaUnifiedAcademicSchema>;
+export type PayanaUnifiedBankFormValues = z.infer<typeof payanaUnifiedBankSchema>;
+export type PayanaUnifiedDocumentFormValues = z.infer<typeof payanaUnifiedDocumentSchema>;
+export type PayanaUnifiedFormValues = z.infer<typeof payanaUnifiedFormSchema>;
 export type PayanaPersonalFormValues = z.infer<typeof payanaPersonalSchema>;
 export type PayanaContactFormValues = z.infer<typeof payanaContactSchema>;
 export type PayanaAddressFormValues = z.infer<typeof payanaAddressSchema>;

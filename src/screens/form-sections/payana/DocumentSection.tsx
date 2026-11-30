@@ -1,5 +1,5 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
@@ -7,30 +7,13 @@ import VPInputField from '@/components/common/VPInputField';
 import FileUploadField from '@/components/form/FileUploadField';
 import UploadSizeNotice from '@/components/form/UploadSizeNotice';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
-import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { pickDocument } from '@/utils/filePicker';
-import { isVideoFile } from '@/utils/fileValidation';
 import { getTotalUploadSizeBytes } from '@/utils/uploadSize';
-import { z } from 'zod';
+import { useFormEngineStore } from '@/store/useFormEngineStore';
 
-interface DocumentSectionProps {
-  navigation: any;
-}
-
-// Schema for house visit link validation
-const houseVisitSchema = z.object({
-  houseVisitLink: z.string().min(1, { message: 'House visit link is required' })
-    .refine((val) => val.startsWith('http'), {
-      message: 'Please enter a valid URL starting with http:// or https://',
-    }),
-});
-
-// Matches the on-screen "File size should not exceed 5MB" guideline.
-const PAYANA_MAX_FILE_BYTES = 5 * 1024 * 1024;
-
-const PAYANA_FILE_KEYS = [
+const PAYANA_DOC_KEYS = [
   'latestMarksCard',
   'studentPassbookFP',
   'studentPhoto',
@@ -38,65 +21,65 @@ const PAYANA_FILE_KEYS = [
   'aadhaarCard',
 ] as const;
 
-const FILE_LABELS: Record<string, { title: string; subtitle: string; acceptedTypes?: string[] }> = {
+const DOC_LABELS: Record<string, { title: string; subtitle: string; icon: string }> = {
   latestMarksCard: {
-    title: 'Latest Marks Card',
-    subtitle: 'Upload latest marks sheet (if available)',
+    title: 'Latest Mark sheet/semester result',
+    subtitle: 'Upload latest marks sheet or semester result copy',
+    icon: 'school',
   },
   studentPassbookFP: {
-    title: 'Bank Passbook',
-    subtitle: 'Upload bank passbook first page',
+    title: 'Student Bank Passbook First page',
+    subtitle: 'Upload student bank passbook first page',
+    icon: 'card',
   },
   studentPhoto: {
-    title: 'Student Photo',
-    subtitle: 'Upload recent photo/selfie',
-    acceptedTypes: ['image/jpeg', 'image/png', 'image/jpg'],
+    title: 'Student photo/selfie photo',
+    subtitle: 'Upload student recent photograph or selfie',
+    icon: 'person',
   },
   dwellingUnit: {
-    title: 'Dwelling Unit Photo',
-    subtitle: 'Upload photo of your house',
-    acceptedTypes: ['image/jpeg', 'image/png', 'image/jpg'],
+    title: 'Family Photo in front of the house',
+    subtitle: 'Upload family photo in front of your dwelling unit',
+    icon: 'home',
   },
   aadhaarCard: {
-    title: 'Aadhaar Card',
-    subtitle: 'Upload Aadhaar card photo',
+    title: "Student's Aadhar card photo",
+    subtitle: "Upload student's Aadhaar card copy",
+    icon: 'document-text',
   },
 };
 
-export default function DocumentSection({ navigation }: DocumentSectionProps) {
-  const { updateSectionData, markStepComplete, updateValidationState, formData, uploadState, updateUploadState } = useFormEngineStore();
+const IMAGE_DOC_TYPES = ['image/jpeg', 'image/png', 'application/pdf'];
 
-  const documentData = (formData as any).documents ?? {
-    latestMarksCard: undefined,
-    studentPassbookFP: undefined,
-    studentPhoto: undefined,
-    dwellingUnit: undefined,
-    aadhaarCard: undefined,
-    houseVisitLink: '',
-  };
+export default function PayanaDocumentSection({ navigation }: any) {
+  const {
+    updateSectionData,
+    markStepComplete,
+    updateValidationState,
+    formData,
+    uploadState,
+    updateUploadState,
+  } = useFormEngineStore();
+
+  const documentData = (formData as any)?.documents ?? {};
+  const [houseVisitLink, setHouseVisitLink] = useState<string>(
+    documentData.houseVisitLink ?? ''
+  );
 
   const handleFileUpload = async (documentKey: string) => {
     updateUploadState(documentKey, { isUploading: true, error: undefined, progress: 0 });
 
-    const file = await pickDocument();
-    
+    const file = await pickDocument(IMAGE_DOC_TYPES);
+
     if (!file) {
       updateUploadState(documentKey, { isUploading: false });
       return;
     }
 
-    // Reject oversized or video files immediately so the user can pick again.
-    if (isVideoFile(file)) {
+    if (file.size && file.size > 5 * 1024 * 1024) {
       updateUploadState(documentKey, {
         isUploading: false,
-        error: 'Videos are not allowed. Please upload an image (JPG, PNG) or PDF up to 5MB.',
-      });
-      return;
-    }
-    if ((file.size ?? 0) > PAYANA_MAX_FILE_BYTES) {
-      updateUploadState(documentKey, {
-        isUploading: false,
-        error: `File is ${((file.size ?? 0) / (1024 * 1024)).toFixed(1)}MB — exceeds the 5MB limit. Please choose a smaller file.`,
+        error: 'File size exceeds 5MB limit.',
       });
       return;
     }
@@ -104,143 +87,140 @@ export default function DocumentSection({ navigation }: DocumentSectionProps) {
     const updatedDocuments = {
       ...documentData,
       [documentKey]: {
-        file: file,
-        uploadedAt: new Date().toISOString(),
+        file,
+        name: file.name,
+        size: file.size,
+        type: file.type,
       },
+      houseVisitLink,
     };
+
     updateSectionData('documents', updatedDocuments);
-    updateUploadState(documentKey, { isUploading: false, uploaded: true, progress: 100 });
+    updateUploadState(documentKey, { isUploading: false, uploaded: true, error: undefined });
   };
 
-  const handleDeleteFile = (documentKey: string) => {
-    const updatedDocuments = {
-      ...documentData,
-      [documentKey]: undefined,
-    };
+  const handleFileRemove = (documentKey: string) => {
+    const updatedDocuments = { ...documentData };
+    delete updatedDocuments[documentKey];
     updateSectionData('documents', updatedDocuments);
-    updateUploadState(documentKey, { isUploading: false, uploaded: false, error: undefined, progress: 0 });
+    updateUploadState(documentKey, { isUploading: false, uploaded: false, error: undefined });
   };
 
-  const handleHouseVisitLinkChange = (value: string) => {
-    const updatedDocuments = {
+  const handleLinkChange = (link: string) => {
+    setHouseVisitLink(link);
+    updateSectionData('documents', {
       ...documentData,
-      houseVisitLink: value,
-    };
-    updateSectionData('documents', updatedDocuments);
+      houseVisitLink: link,
+    });
   };
+
+  const allRequiredFilesUploaded = PAYANA_DOC_KEYS.every(
+    (key) => !!documentData[key]
+  );
 
   const onSubmit = () => {
-    // Validate house visit link
-    if (!documentData.houseVisitLink || !documentData.houseVisitLink.startsWith('http')) {
-      updateValidationState('documents', { 
-        isValid: false, 
-        data: documentData,
-        errors: { houseVisitLink: 'Please enter a valid Google Maps link' }
-      });
+    if (!allRequiredFilesUploaded) {
       return;
     }
-    updateValidationState('documents', { isValid: true, data: documentData });
-    markStepComplete(8);
+
+    const updatedDocuments = {
+      ...documentData,
+      houseVisitLink,
+    };
+
+    updateSectionData('documents', updatedDocuments);
+    updateValidationState('documents', { isValid: true, data: updatedDocuments });
+    markStepComplete(5);
     navigation.navigate('review');
   };
 
   return (
     <FormScreenLayout
-      title="Document Upload"
-      step={9}
+      title="Documents & Location"
+      step={5}
+      totalSteps={7}
       onBack={navigation.goBack}
       onNext={onSubmit}
+      nextDisabled={!allRequiredFilesUploaded}
     >
-      <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <FormSectionHeader
-          icon="document-text"
-          title="Required Documents"
-          subtitle="Upload all required documents"
-          showRequired
-        />
-        
-        <FormCard>
-          <View style={styles.guidelineContainer}>
-            <Text style={styles.guidelineTitle}>Document Requirements:</Text>
-            <Text style={styles.guidelineText}>• All documents must be clear and readable</Text>
-            <Text style={styles.guidelineText}>• File size should not exceed 5MB</Text>
-            <Text style={styles.guidelineText}>• Accepted formats: PDF, JPG, PNG</Text>
-            <Text style={styles.guidelineText}>• Ensure documents are valid and not expired</Text>
-          </View>
-        </FormCard>
+      <FormSectionHeader
+        icon="attach"
+        title="Documents Upload"
+        subtitle="Make sure you take a clear photo of all documents"
+        showRequired
+      />
 
-        {PAYANA_FILE_KEYS.map((key) => (
-          <React.Fragment key={key}>
-            <FormSectionHeader
-              icon="document-attach"
-              title={FILE_LABELS[key].title}
-              subtitle={FILE_LABELS[key].subtitle}
+      {/* Website Note Box */}
+      <View style={styles.topNoticeBanner}>
+        <Text style={styles.noticeHeading}>Note:</Text>
+        <Text style={styles.topNoticeText}>
+          Make sure you take a clear photo of all the documents and upload. Only one file for each document type is allowed.
+        </Text>
+      </View>
+
+      <UploadSizeNotice
+        totalBytes={getTotalUploadSizeBytes((formData as any)?.documents)}
+      />
+
+      <FormCard>
+        {PAYANA_DOC_KEYS.map((documentKey) => {
+          const docMeta = DOC_LABELS[documentKey];
+          const fileEntry = documentData[documentKey];
+          const fileState = uploadState[documentKey] || { isUploading: false, uploaded: false };
+
+          return (
+            <FileUploadField
+              key={documentKey}
+              title={docMeta.title}
+              subtitle={docMeta.subtitle}
+              file={fileEntry?.file}
+              meta={fileState}
+              onUpload={() => handleFileUpload(documentKey)}
+              onDelete={() => handleFileRemove(documentKey)}
             />
-            <FormCard>
-              <FileUploadField
-                title={FILE_LABELS[key].title}
-                subtitle={FILE_LABELS[key].subtitle}
-                file={documentData[key]?.file}
-                meta={uploadState[key]}
-                onUpload={() => handleFileUpload(key)}
-                onDelete={() => handleDeleteFile(key)}
-                acceptedTypes={FILE_LABELS[key].acceptedTypes}
-              />
-            </FormCard>
-          </React.Fragment>
-        ))}
+          );
+        })}
+      </FormCard>
 
-        {/* House Visit Link */}
-        <FormSectionHeader
-          icon="location"
-          title="House Location"
-          subtitle="Google Maps link for house visit"
-          showRequired
+      {/* House Location Link */}
+      <FormSectionHeader
+        icon="location"
+        title="House Location"
+        subtitle="Google Maps Link"
+      />
+
+      <FormCard>
+        <VPInputField
+          label="Your House Location (Google Maps Link)"
+          value={houseVisitLink}
+          onChangeText={handleLinkChange}
+          placeholder="Paste Google link here"
+          keyboardType="url"
+          autoCapitalize="none"
         />
-        <FormCard>
-          <VPInputField
-            label="House Visit Link (Google Maps)"
-            value={documentData.houseVisitLink || ''}
-            onChangeText={handleHouseVisitLinkChange}
-            placeholder="https://maps.google.com/..."
-            multiline
-            numberOfLines={3}
-            required
-          />
-          <Text style={styles.helperText}>
-            Paste the Google Maps link to your house location
-          </Text>
-        </FormCard>
-
-        <UploadSizeNotice totalBytes={getTotalUploadSizeBytes(documentData)} />
-      </ScrollView>
+      </FormCard>
     </FormScreenLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
+  topNoticeBanner: {
+    backgroundColor: '#fffbeb',
+    borderWidth: 1,
+    borderColor: '#fde68a',
+    borderRadius: 8,
+    padding: spacing.md,
+    marginBottom: spacing.md,
   },
-  helperText: {
+  noticeHeading: {
     fontSize: 14,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
-    fontStyle: 'italic',
+    fontWeight: '700',
+    color: '#92400e',
+    marginBottom: 2,
   },
-  guidelineContainer: {
-    paddingVertical: spacing.sm,
-  },
-  guidelineTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: colors.textPrimary,
-    marginBottom: spacing.sm,
-  },
-  guidelineText: {
-    fontSize: 14,
-    color: colors.textSecondary,
-    marginBottom: spacing.xs,
-    lineHeight: 20,
+  topNoticeText: {
+    fontSize: 13,
+    color: '#78350f',
+    lineHeight: 18,
   },
 });

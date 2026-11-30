@@ -2,7 +2,7 @@ import { environment } from '@/config/environment';
 import { UploadedDocument } from '@/types/documents';
 import { RenewalProfessionalFormValues } from '@/validation/renewalProfessionalSchemas';
 import api from './client';
-import { normalizeApiError, NormalizedApiResponse } from './transformers/normalizeApiResponse';
+import { normalizeApiError, normalizeApiResponse, NormalizedApiResponse } from './transformers/normalizeApiResponse';
 import { NormalizedDropdowns, normalizeProfessionalDropdowns } from './transformers/normalizeDropdowns';
 
 const API_BASE_URL = environment.API_BASE_URL;
@@ -11,6 +11,18 @@ export interface RenewalProfessionalSubmitResponse {
   success: boolean;
   message: string;
   prId?: number;
+}
+
+export async function createRenewalProfessionalStudent(
+  payload: FormData
+): Promise<NormalizedApiResponse<any>> {
+  try {
+    const response = await api.post('/professionalrenewal/create', payload);
+    return normalizeApiResponse(response.data);
+  } catch (error: any) {
+    console.error('[createRenewalProfessionalStudent] Error:', error);
+    return normalizeApiError(error);
+  }
 }
 
 /**

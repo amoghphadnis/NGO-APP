@@ -1,0 +1,83 @@
+import { FormConfig, FormStep, StepConfig } from '../shared/types';
+
+export const renewalProfessionalFormConfig: FormConfig = {
+  type: 'renewalProfessional' as any,
+  title: 'Vidya Poshak Renewal Form for Professional Students - 2026-27',
+  description: 'Vidya Poshak Renewal Form for Existing Professional Students - 2026-27',
+  steps: [
+    'guidelines',
+    'personal',
+    'academic',
+    'bank',
+    'documents',
+    'review',
+    'success',
+  ],
+  totalSteps: 6,
+  validation: {
+    guidelines: 'renewalProfessionalGuidelinesSchema',
+    personal: 'renewalProfessionalPersonalSchema',
+    academic: 'renewalProfessionalAcademicSchema',
+    bank: 'renewalProfessionalBankSchema',
+    documents: 'renewalProfessionalDocumentSchema',
+    review: null,
+    success: null,
+  },
+};
+
+export const renewalProfessionalStepConfigs: StepConfig[] = [
+  {
+    id: 'guidelines' as FormStep,
+    title: 'Guidelines & Instructions',
+    subtitle: 'Instructions and documents checklist',
+    component: 'GuidelinesSection',
+    validation: 'renewalProfessionalGuidelinesSchema',
+    required: true,
+    icon: 'document-text',
+  },
+  {
+    id: 'personal' as FormStep,
+    title: "Student's Information",
+    subtitle: 'Personal, contact and address details',
+    component: 'PersonalSection',
+    validation: 'renewalProfessionalPersonalSchema',
+    required: true,
+    icon: 'person',
+  },
+  {
+    id: 'academic' as FormStep,
+    title: 'Academic Details',
+    subtitle: 'Performance, achievements & college details',
+    component: 'AcademicSection',
+    validation: 'renewalProfessionalAcademicSchema',
+    required: true,
+    icon: 'school',
+  },
+  {
+    id: 'bank' as FormStep,
+    title: 'Account Details',
+    subtitle: 'Student bank account and parents balance',
+    component: 'BankSection',
+    validation: 'renewalProfessionalBankSchema',
+    required: true,
+    icon: 'card',
+  },
+  {
+    id: 'documents' as FormStep,
+    title: 'Documents Upload',
+    subtitle: 'Marksheet, letters, passbook, photo & video',
+    component: 'DocumentSection',
+    validation: 'renewalProfessionalDocumentSchema',
+    required: true,
+    icon: 'cloud-upload',
+  },
+  {
+    id: 'review' as FormStep,
+    title: 'Review & Submit',
+    subtitle: 'Verify information and submit renewal',
+    component: 'ReviewSection',
+    validation: 'none',
+    required: true,
+    icon: 'checkmark-circle',
+  },
+];

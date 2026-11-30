@@ -2,7 +2,7 @@ import { environment } from '@/config/environment';
 import { appendFileToFormData } from '@/submission/attachFiles';
 import { RenewalPucFormValues } from '@/validation/renewalPucSchemas';
 import api from './client';
-import { normalizeApiError, NormalizedApiResponse } from './transformers/normalizeApiResponse';
+import { normalizeApiError, normalizeApiResponse, NormalizedApiResponse } from './transformers/normalizeApiResponse';
 import { NormalizedDropdowns, normalizePUCDropdowns } from './transformers/normalizeDropdowns';
 
 const API_BASE_URL = environment.API_BASE_URL;
@@ -34,6 +34,18 @@ export async function getRenewalPucDropdowns(): Promise<
     };
   } catch (error: any) {
     console.error('[getRenewalPucDropdowns] Error:', error);
+    return normalizeApiError(error);
+  }
+}
+
+export async function createRenewalPucStudent(
+  payload: FormData
+): Promise<NormalizedApiResponse<any>> {
+  try {
+    const response = await api.post('/renewalpuc/create', payload);
+    return normalizeApiResponse(response.data);
+  } catch (error: any) {
+    console.error('[createRenewalPucStudent] Error:', error);
     return normalizeApiError(error);
   }
 }
@@ -99,11 +111,16 @@ export async function submitRenewalPuc(
   (formData.thankingLetters || []).forEach((doc) =>
     appendFileToFormData(fd, 'ThankingLetter', doc)
   );
+  if (formData.thankingLetter) {
+    appendFileToFormData(fd, 'ThankingLetter', formData.thankingLetter);
+  }
   appendFileToFormData(fd, 'Passbook', formData.passbook);
   appendFileToFormData(fd, 'Photo', formData.photo);
   appendFileToFormData(fd, 'ThankingVideo', formData.thankingVideo);
+  appendFileToFormData(fd, 'FeesReceipt', formData.feesReceipt);
   appendFileToFormData(fd, 'FeesReceiptPath', formData.feesReceipt);
   appendFileToFormData(fd, 'ThankingVolunteerLetterPath', formData.thankingVolunteerLetter);
+  appendFileToFormData(fd, 'ThankingVolunteerLetter', formData.thankingVolunteerLetter);
 
   try {
     const response = await api.post('/renewalpuc/create', fd);

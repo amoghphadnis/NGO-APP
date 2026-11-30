@@ -11,7 +11,6 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
-import { getFormLastDate } from '@/utils/applicationDeadline';
 import { pucFormat11GuidelinesSchema } from '@/forms/pucFormat11/validation';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 
@@ -21,17 +20,6 @@ interface GuidelinesFormData {
 
 export default function PucFormat11GuidelinesSection({ navigation }: any) {
   const { markStepComplete, updateValidationState } = useFormEngineStore();
-  const [lastDate, setLastDate] = useState<string>('20 Dec 2026');
-
-  useEffect(() => {
-    let mounted = true;
-    getFormLastDate('Diploma').then((date) => {
-      if (mounted && date) setLastDate(date);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   const { control, handleSubmit, formState } = useForm<GuidelinesFormData>({
     defaultValues: {
@@ -99,22 +87,6 @@ export default function PucFormat11GuidelinesSection({ navigation }: any) {
         <View style={styles.documentItem}>
           <Text style={styles.bulletNumber}>5.</Text>
           <Text style={styles.documentTitle}>Aadhaar Card</Text>
-        </View>
-      </FormCard>
-
-      {/* Deadline & Contact */}
-      <FormCard>
-        <View style={styles.guidelineItem}>
-          <Ionicons name="calendar" size={20} color={colors.warning} style={styles.icon} />
-          <Text style={styles.guidelineText}>
-            <Text style={styles.bold}>Last date to apply: {lastDate}</Text>
-          </Text>
-        </View>
-        <View style={styles.guidelineItem}>
-          <Ionicons name="call" size={20} color={colors.primary} style={styles.icon} />
-          <Text style={styles.guidelineText}>
-            If any queries, contact: <Text style={styles.bold}>0836-2747357</Text>
-          </Text>
         </View>
       </FormCard>
 

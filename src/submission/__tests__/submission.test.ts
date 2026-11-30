@@ -15,10 +15,16 @@ jest.mock('@/api/pucApi');
 jest.mock('@/api/semiProfessionalApi');
 jest.mock('@/api/payanaApi');
 jest.mock('@/api/professionalFormat11Api');
+jest.mock('@/api/renewalPucApi');
+jest.mock('@/api/renewalProfessionalApi');
+jest.mock('@/api/renewalPayanaApi');
 
 import { createPayanaStudent } from '@/api/payanaApi';
 import { createPUCStudent } from '@/api/pucApi';
 import { createProfessionalFormat11Student } from '@/api/professionalFormat11Api';
+import { createRenewalPucStudent } from '@/api/renewalPucApi';
+import { createRenewalProfessionalStudent } from '@/api/renewalProfessionalApi';
+import { createRenewalPayanaStudent } from '@/api/renewalPayanaApi';
 
 function formDataKeys(payload: FormData): string[] {
   const anyFd = payload as any;
@@ -298,6 +304,103 @@ describe('Form Submission', () => {
       );
 
       consoleSpy.mockRestore();
+    });
+
+    it('should emit Payana unified format multipart fields with contract names', () => {
+      const unifiedPayana = {
+        guidelines: { guidelinesAccepted: true },
+        personal: {
+          studentName: 'Payana Student',
+          dateOfBirth: '2005-04-12',
+          contactNumber: '9876543210',
+          alternateNumber: '9876543211',
+          email: 'payana@test.com',
+          placeID: 1,
+          residentialAddress: 'Residential Line',
+          currentAddress: 'Current Line',
+          districtID: 2,
+          taluka: 'Dharwad',
+          pincode: '580001',
+        },
+        family: {
+          fatherName: 'Father Name',
+          motherName: 'Mother Name',
+          fatherOccupationID: 1,
+          motherOccupationID: 2,
+          familyIncome: '60000',
+          parentBank: '5000',
+          familyMembers: '4',
+          casteCategoryID: 1,
+        },
+        academic: {
+          collegeName: 'Test School',
+          collegeTypeID: 1,
+          collegeCNumber: '0836-234567',
+          courseSA: 'PUC I - Commerce',
+          courseStream: 'Commerce',
+          annualFees: '15000',
+          totalExpenses: '25000',
+          reference: 'Referrer',
+          studentAchievements: 'Topper',
+          securedPercentage: '88.5',
+        },
+        bank: {
+          accountHolderName: 'Payana Student',
+          bankAccountNo: '987654321012',
+          ifscCode: 'SBIN0001234',
+          bankName: 'SBI',
+          branchName: 'Main',
+        },
+        documents: {
+          latestMarksCard: { file: { uri: 'file://m.jpg', name: 'm.jpg', type: 'image/jpeg' } },
+          studentPassbookFP: { file: { uri: 'file://p.jpg', name: 'p.jpg', type: 'image/jpeg' } },
+          studentPhoto: { file: { uri: 'file://s.jpg', name: 's.jpg', type: 'image/jpeg' } },
+          dwellingUnit: { file: { uri: 'file://d.jpg', name: 'd.jpg', type: 'image/jpeg' } },
+          aadhaarCard: { file: { uri: 'file://a.jpg', name: 'a.jpg', type: 'image/jpeg' } },
+          houseVisitLink: 'https://maps.google.com/test',
+        },
+        agreement: { isAgreed: true },
+      };
+
+      const payload = preparePayload('payana', unifiedPayana);
+      expect(payload).toBeInstanceOf(FormData);
+
+      const keys = formDataKeys(payload);
+      expect(keys).toContain('StudentName');
+      expect(keys).toContain('DateOfBirth');
+      expect(keys).toContain('ContactNumber');
+      expect(keys).toContain('AlternateNumber');
+      expect(keys).toContain('Email');
+      expect(keys).toContain('AreaTypeID');
+      expect(keys).toContain('RAddress');
+      expect(keys).toContain('CAddress');
+      expect(keys).toContain('DistrictID');
+      expect(keys).toContain('Taluka');
+      expect(keys).toContain('PinCode');
+      expect(keys).toContain('FatherName');
+      expect(keys).toContain('MotherName');
+      expect(keys).toContain('MotherOccupationID');
+      expect(keys).toContain('FamilyIncome');
+      expect(keys).toContain('ParentBank');
+      expect(keys).toContain('FamilyMembers');
+      expect(keys).toContain('CasteCategoryID');
+      expect(keys).toContain('CollegeName');
+      expect(keys).toContain('CourseSA');
+      expect(keys).toContain('AnnualFees');
+      expect(keys).toContain('TotalExpenses');
+      expect(keys).toContain('StudentAchivements');
+      expect(keys).toContain('securedPercentage');
+      expect(keys).toContain('AccountHolderName');
+      expect(keys).toContain('bankaccountno');
+      expect(keys).toContain('ifsccode');
+      expect(keys).toContain('bankname');
+      expect(keys).toContain('branchname');
+      expect(keys).toContain('latestmarkscard');
+      expect(keys).toContain('studentpassbookFP');
+      expect(keys).toContain('StudentPhoto');
+      expect(keys).toContain('dwellingunit');
+      expect(keys).toContain('adharcard');
+      expect(keys).toContain('HouseVisitLink');
     });
 
     it('should emit SemiProfessional multipart fields with contract names', () => {
@@ -871,6 +974,233 @@ describe('Form Submission', () => {
 
       const payload = preparePayload('puc', mockFormData);
       await expect(convertFormDataAsync(payload)).resolves.toHaveProperty('boundary');
+    });
+
+    it('should prepare and submit renewalPuc step payload successfully', async () => {
+      (createRenewalPucStudent as jest.Mock).mockResolvedValueOnce({
+        success: true,
+        data: { RenewalId: 101 },
+      });
+
+      const renewalFormData = {
+        personal: {
+          email: 'student@example.com',
+          applicantName: 'Test Student',
+          vpid: 'VP9999',
+          whatsApp: '9876543210',
+          district: 1,
+          taluk: 'Dharwad',
+          gender: 'Female',
+          address: 'Main Street',
+          currentAddress: 'Hostel',
+          dob: '2005-01-01',
+        },
+        academic: {
+          latestResult: '88%',
+          scholarshipAmount: 15000,
+          donorName: 'Test Donor',
+          lettersCount: 2,
+          course: 'PUC',
+          courseYear: '2nd Year',
+          courseStream: 'Science',
+          collegeName: 'Kittel College',
+          collegeContact: '9876543210',
+          collegeType: 'Aided',
+          collegeFees: 8000,
+          totalExpenses: 20000,
+          achievements: 'Rank holder',
+        },
+        camp: {
+          invitedToCamp: 'Yes',
+          attendedCamp: 'Yes',
+          campCount: 2,
+          campPlace: 'Dharwad',
+          vdssAttended: 'Yes',
+          vdss_Topics: 'Leadership',
+        },
+        bank: {
+          accountHolderName: 'Test Student',
+          accountNumber: '1234567890',
+          ifsc: 'SBIN0001234',
+          bankName: 'SBI',
+          branchName: 'Dharwad',
+          parentBankBalance: 5000,
+        },
+        documents: {
+          marksheet: {
+            file: { uri: 'file://marks.pdf', name: 'marks.pdf', type: 'application/pdf' },
+          },
+        },
+      };
+
+      const payload = preparePayload('renewalPuc', renewalFormData);
+      const keys = formDataKeys(payload);
+
+      expect(keys).toContain('ApplicantName');
+      expect(keys).toContain('VPID');
+      expect(keys).toContain('ScholarshipAmount');
+      expect(keys).toContain('InvitedToCamp');
+      expect(keys).toContain('AccountHolderName');
+      expect(keys).toContain('Marksheet');
+
+      const response = await submitApplication('renewalPuc', payload);
+      expect(response.success).toBe(true);
+      expect(createRenewalPucStudent).toHaveBeenCalledWith(payload);
+    });
+
+    it('should prepare and submit renewalProfessional step payload successfully', async () => {
+      (createRenewalProfessionalStudent as jest.Mock).mockResolvedValueOnce({
+        success: true,
+        data: { prId: 202 },
+      });
+
+      const renewalProfFormData = {
+        personal: {
+          applicantName: 'Professional Student',
+          vpidNumber: 'VP8888',
+          whatsAppNumber: '9123456780',
+          alternateNumber: '',
+          emailID: 'prof.student@example.com',
+          district: 'Belagavi',
+          otherDistrict: '',
+          taluk: 'Chikodi',
+          residentialAddress: 'College Road',
+          gender: 'Male',
+        },
+        academic: {
+          studentAchievement: 'Published research paper',
+          latestResultPercentage: 82.5,
+          totalScholarshipAmount: 25000,
+          donorName: 'Corporate Donor',
+          lettersWrittenToDonor: 3,
+          courseStudyingApplying: 'B.E',
+          currentCourseYear: 3,
+          courseStream: 'Computer Science',
+          collegeName: 'KLE Tech',
+          collegeContactNumber: '0831234567',
+          collegeType: 'Private',
+          expectedCollegeFees: 50000,
+          totalEducationalExpenses: 75000,
+        },
+        bank: {
+          accountHolderName: 'Professional Student',
+          bankAccountNumber: '987654321098',
+          bankName: 'Canara Bank',
+          ifscCode: 'CNRB0001234',
+          bankBranchName: 'Belagavi',
+          parentsBankBalance: 12000,
+        },
+        documents: {
+          latestMarksheetFile: {
+            file: { uri: 'file://sem5.pdf', name: 'sem5.pdf', type: 'application/pdf' },
+          },
+          collegeFrontPhotoFile: {
+            file: { uri: 'file://college.jpg', name: 'college.jpg', type: 'image/jpeg' },
+          },
+        },
+      };
+
+      const payload = preparePayload('renewalProfessional', renewalProfFormData);
+      const keys = formDataKeys(payload);
+
+      expect(keys).toContain('ApplicantName');
+      expect(keys).toContain('VPIDNumber');
+      expect(keys).toContain('StudentAchievement');
+      expect(keys).toContain('CurrentCourseYear');
+      expect(keys).toContain('AccountHolderName');
+      expect(keys).toContain('LatestMarksheetFile');
+      expect(keys).toContain('CollegeFrontPhotoFile');
+
+      const response = await submitApplication('renewalProfessional', payload);
+      expect(response.success).toBe(true);
+      expect(createRenewalProfessionalStudent).toHaveBeenCalledWith(payload);
+    });
+
+    it('prepares and submits renewalPayana form payload correctly', async () => {
+      (createRenewalPayanaStudent as jest.Mock).mockResolvedValueOnce({
+        success: true,
+        data: { payanaId: 303 },
+      });
+
+      const renewalPayanaFormData = {
+        personal: {
+          emailId: 'payana.student@example.com',
+          district: '1',
+          otherDistrict: '',
+          taluk: 'Dharwad',
+          payanaId: 'PAY9999',
+          studentName: 'Payana Student',
+          dateOfBirth: '2004-06-15',
+          residentialAddress: 'Haliyal Road, Dharwad',
+          currentAddress: 'Haliyal Road, Dharwad',
+          primaryNumber: '9988776655',
+          alternateNumber: '9988776654',
+          place: '1',
+          caste: '2',
+        },
+        family: {
+          fatherOccupation: '5',
+          motherOccupation: '3',
+          otherOccupation: '',
+          familyIncome: 45000,
+          bankBalance: 3000,
+          collegeName: 'KCD Dharwad',
+          collegeType: '1',
+          collegeContact: '0836244123',
+        },
+        academic: {
+          courseS: 'B.Sc',
+          courseStream: 'Physics',
+          annualFees: 12000,
+          totalExpenses: 20000,
+          scholarshipAmount: 15000,
+          donorName: 'Deshpande Foundation',
+          lettersWritten: 2,
+          achievement: 'First Class with Distinction',
+          percentage: 88.5,
+          cetNeetRank: undefined,
+        },
+        camp: {
+          invitedToCamp: 'Yes',
+          attendedCamp: 'Yes',
+          campCount: 2,
+          campPlace: 'Hubballi',
+          vdssAttended: 'Yes',
+          vdss_Topics: 'Leadership & English',
+        },
+        bank: {
+          accountHolder: 'Payana Student',
+          accountNumber: '123456789012',
+          ifsc: 'SBIN0000836',
+          bankName: 'State Bank of India',
+          branch: 'Dharwad Main',
+        },
+        documents: {
+          marksheetFile: {
+            file: { uri: 'file://marksheet.pdf', name: 'marksheet.pdf', type: 'application/pdf' },
+          },
+          selfieFile: {
+            file: { uri: 'file://selfie.jpg', name: 'selfie.jpg', type: 'image/jpeg' },
+          },
+        },
+      };
+
+      const payload = preparePayload('renewalPayana', renewalPayanaFormData);
+      const keys = formDataKeys(payload);
+
+      expect(keys).toContain('EmailId');
+      expect(keys).toContain('PayanaId');
+      expect(keys).toContain('StudentName');
+      expect(keys).toContain('CourseS');
+      expect(keys).toContain('FatherOccupation');
+      expect(keys).toContain('AccountHolder');
+      expect(keys).toContain('InvitedToCamp');
+      expect(keys).toContain('MarksheetFile');
+      expect(keys).toContain('SelfieFile');
+
+      const response = await submitApplication('renewalPayana', payload);
+      expect(response.success).toBe(true);
+      expect(createRenewalPayanaStudent).toHaveBeenCalledWith(payload);
     });
   });
 });

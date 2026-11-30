@@ -6,6 +6,9 @@ import { newStudentMapper } from '@/forms/newStudent/mapper';
 import { semiProfessionalMapper } from '@/forms/semiProfessional/mapper';
 import { pucFormat11Mapper } from '@/forms/pucFormat11/mapper';
 import { professionalFormat11Mapper } from '@/forms/professionalFormat11/mapper';
+import { renewalPucMapper } from '@/forms/renewalPuc/mapper';
+import { renewalProfessionalMapper } from '@/forms/renewalProfessional/mapper';
+import { renewalPayanaMapper } from '@/forms/renewalPayana/mapper';
 import { FormType } from '@/forms/shared/types';
 import { NewStudentFormValues, PayanaFormValues, ProfessionalFormValues, PucFormValues, SemiProfessionalFormValues } from '@/types/forms';
 import '@/utils/polyfillFormData';
@@ -46,6 +49,12 @@ export function preparePayload(
     payload = pucFormat11Mapper(formData);
   } else if (formType === 'professionalFormat11') {
     payload = professionalFormat11Mapper(formData);
+  } else if (formType === 'renewalPuc') {
+    payload = renewalPucMapper(formData);
+  } else if (formType === 'renewalProfessional') {
+    payload = renewalProfessionalMapper(formData);
+  } else if (formType === 'renewalPayana') {
+    payload = renewalPayanaMapper(formData);
   } else {
     payload = pucMapper(formData as unknown as PucFormat11FormValues);
   }

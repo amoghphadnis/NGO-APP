@@ -11,12 +11,21 @@ const PROGRAM_LABELS: Record<FormType, string> = {
   payana: 'Payana',
   semiProfessional: 'SemiProfessional',
   newStudent: 'Student',
+  renewalPuc: 'Renewal PUC',
+  renewalProfessional: 'Renewal Professional',
+  renewalPayana: 'Renewal Payana',
 };
 
 export function getContactNumber(
   formType: FormType,
   formData: any,
 ): string | null {
+  if (formType === 'renewalPayana') {
+    return formData?.personal?.primaryNumber ?? formData?.personal?.PrimaryNumber ?? null;
+  }
+  if (formType === 'renewalPuc' || formType === 'renewalProfessional') {
+    return formData?.personal?.whatsApp ?? formData?.personal?.whatsAppNumber ?? null;
+  }
   if (formType === 'pucFormat11' || formType === 'professionalFormat11') {
     return formData?.personal?.ContactNumber ?? null;
   }
@@ -25,6 +34,7 @@ export function getContactNumber(
   }
   // professional/payana use camelCase; puc uses PascalCase
   return (
+    formData?.personal?.contactNumber ??
     formData?.contact?.contactNumber ??
     formData?.contact?.ContactNumber ??
     null

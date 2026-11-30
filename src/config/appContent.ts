@@ -16,7 +16,7 @@ export const APP_TITLES = {
   semiProfessionalApplication: 'Vidya Poshak Financial Assistance Application form\nfor SemiProfessional (For B.ScNursing, GNM- Nursing, Physiotherapy,\nB.Sc- Agriculture, Veterinary Science & Horticulture)-2026-2027',
   pucFormat11Application: 'Format 1.1 - Student Information Sheet - 2026-2027',
   professionalFormat11Application: 'Format-1.1: New Professional Student Information Sheet - 2026-2027',
-  payanaApplication: 'Payana New Student Application',
+  payanaApplication: 'Payana New Student Application Form - 2026-2027',
   studentRegistration: 'Student Registration',
   newPayana: 'New Payana Application',
 } as const;

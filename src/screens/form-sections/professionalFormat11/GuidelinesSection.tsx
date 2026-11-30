@@ -11,7 +11,6 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
-import { getFormLastDate } from '@/utils/applicationDeadline';
 import { professionalFormat11GuidelinesSchema } from '@/forms/professionalFormat11/validation';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 
@@ -21,17 +20,6 @@ interface GuidelinesFormData {
 
 export default function ProfessionalFormat11GuidelinesSection({ navigation }: any) {
   const { markStepComplete, updateValidationState } = useFormEngineStore();
-  const [lastDate, setLastDate] = useState<string>('31 Jul 2026');
-
-  useEffect(() => {
-    let mounted = true;
-    getFormLastDate('Professional').then((date) => {
-      if (mounted && date) setLastDate(date);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   const { control, handleSubmit, formState } = useForm<GuidelinesFormData>({
     defaultValues: {
@@ -124,22 +112,6 @@ export default function ProfessionalFormat11GuidelinesSection({ navigation }: an
           </View>
         ))}
       </FormCard>
-
-      {/* Helpline Contact & Last Date Notice */}
-      <View style={styles.deadlineContainer}>
-        <View style={styles.deadlineCard}>
-          <Ionicons name="calendar-outline" size={20} color="#b45309" style={{ marginRight: 8 }} />
-          <Text style={styles.deadlineText}>
-            Last date to apply: <Text style={styles.deadlineNumber}>{lastDate}</Text>
-          </Text>
-        </View>
-        <View style={styles.contactCard}>
-          <Ionicons name="call-outline" size={20} color={colors.primary} style={{ marginRight: 8 }} />
-          <Text style={styles.contactText}>
-            If any queries, contact: <Text style={styles.contactNumber}>0836-2747357</Text>
-          </Text>
-        </View>
-      </View>
 
       {/* Agreement Checkbox */}
       <FormCard>

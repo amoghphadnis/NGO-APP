@@ -1,74 +1,93 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from 'react-hook-form';
+import { StyleSheet, Text, View } from 'react-native';
 
-import FormScreenLayout from '@/components/layout/FormScreenLayout';
-import FormSectionHeader from '@/components/common/FormSectionHeader';
 import FormCard from '@/components/common/FormCard';
+import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
+import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
-import { payanaBankSchema, PayanaBankFormValues } from '@/validation/payanaSchemas';
+import { colors } from '@/theme/colors';
+import { spacing } from '@/theme/spacing';
+import {
+  payanaUnifiedBankSchema,
+  PayanaUnifiedBankFormValues,
+} from '@/validation/payanaSchemas';
 
-interface BankSectionProps {
-  navigation: any;
-}
+export default function PayanaBankSection({ navigation }: any) {
+  const {
+    updateSectionData,
+    markStepComplete,
+    updateValidationState,
+    formData,
+  } = useFormEngineStore();
 
-export default function BankSection({ navigation }: BankSectionProps) {
-  const { updateSectionData, markStepComplete, updateValidationState, formData } = useFormEngineStore();
+  const existingBank = (formData as any).bank ?? {};
 
-  const bankData = (formData as any).bank ?? {
-    accountHolderName: '',
-    bankAccountNo: '',
-    ifscCode: '',
-    bankName: '',
-    branchName: '',
-  };
-
-  const { control, handleSubmit, formState } = useForm<PayanaBankFormValues>({
-    defaultValues: bankData,
-    resolver: zodResolver(payanaBankSchema),
+  const { control, handleSubmit, formState } = useForm<PayanaUnifiedBankFormValues>({
+    defaultValues: {
+      accountHolderName: existingBank.accountHolderName ?? '',
+      bankAccountNo: existingBank.bankAccountNo ?? '',
+      ifscCode: existingBank.ifscCode ?? '',
+      bankName: existingBank.bankName ?? '',
+      branchName: existingBank.branchName ?? '',
+    },
+    resolver: zodResolver(payanaUnifiedBankSchema),
     mode: 'onChange',
   });
 
-  const onSubmit = (data: PayanaBankFormValues) => {
+  const onSubmit = (data: PayanaUnifiedBankFormValues) => {
     updateSectionData('bank', data);
     updateValidationState('bank', { isValid: true, data });
     markStepComplete(4);
-    navigation.navigate('family');
+    navigation.navigate('documents');
   };
+
+  const isNextDisabled = !formState.isValid;
 
   return (
     <FormScreenLayout
       title="Bank Details"
-      step={5}
+      step={4}
+      totalSteps={7}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit)}
-      nextDisabled={!formState.isValid}
+      nextDisabled={isNextDisabled}
     >
       <FormSectionHeader
         icon="card"
-        title="Bank Account Information"
-        subtitle="Student bank account for scholarship disbursement"
+        title="Student Bank Details"
+        subtitle="Fields marked with * are required"
         showRequired
       />
 
       <FormCard>
+        {/* Portal Note Box */}
+        <View style={styles.noteBanner}>
+          <Text style={styles.noteTitle}>Note:</Text>
+          <Text style={styles.noteText}>
+            The financial support amount will be transferred directly to students bank account. Make sure you are giving the right details.
+          </Text>
+        </View>
+
+        {/* Account Holder Name */}
         <Controller
           control={control}
           name="accountHolderName"
           render={({ field: { onChange, value } }) => (
             <VPInputField
-              label="Account Holder Name"
+              label="Student Account holder name as per Passbook"
               value={value}
               onChangeText={onChange}
-              placeholder="Enter account holder name"
+              placeholder="Name as printed in passbook"
+              autoCapitalize="words"
               error={formState.errors.accountHolderName?.message}
               required
             />
           )}
         />
 
+        {/* Bank Account Number */}
         <Controller
           control={control}
           name="bankAccountNo"
@@ -77,7 +96,7 @@ export default function BankSection({ navigation }: BankSectionProps) {
               label="Bank Account Number"
               value={value}
               onChangeText={onChange}
-              placeholder="Enter account number"
+              placeholder="Enter bank account number"
               keyboardType="number-pad"
               error={formState.errors.bankAccountNo?.message}
               required
@@ -85,6 +104,7 @@ export default function BankSection({ navigation }: BankSectionProps) {
           )}
         />
 
+        {/* IFSC Code */}
         <Controller
           control={control}
           name="ifscCode"
@@ -92,15 +112,17 @@ export default function BankSection({ navigation }: BankSectionProps) {
             <VPInputField
               label="IFSC Code"
               value={value}
-              onChangeText={onChange}
-              placeholder="Enter IFSC code"
+              onChangeText={(text) => onChange(text.toUpperCase())}
+              placeholder="e.g. SBIN0001234"
               autoCapitalize="characters"
+              maxLength={11}
               error={formState.errors.ifscCode?.message}
               required
             />
           )}
         />
 
+        {/* Bank Name */}
         <Controller
           control={control}
           name="bankName"
@@ -109,22 +131,23 @@ export default function BankSection({ navigation }: BankSectionProps) {
               label="Bank Name"
               value={value}
               onChangeText={onChange}
-              placeholder="Enter bank name"
+              placeholder="e.g. State Bank of India"
               error={formState.errors.bankName?.message}
               required
             />
           )}
         />
 
+        {/* Bank Branch Name */}
         <Controller
           control={control}
           name="branchName"
           render={({ field: { onChange, value } }) => (
             <VPInputField
-              label="Branch Name"
+              label="Bank Branch Name"
               value={value}
               onChangeText={onChange}
-              placeholder="Enter branch name"
+              placeholder="e.g. Dharwad Main Branch"
               error={formState.errors.branchName?.message}
               required
             />
@@ -136,7 +159,23 @@ export default function BankSection({ navigation }: BankSectionProps) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
+  noteBanner: {
+    backgroundColor: '#eff6ff',
+    borderWidth: 1,
+    borderColor: '#bfdbfe',
+    borderRadius: 8,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  noteTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#1e40af',
+    marginBottom: 2,
+  },
+  noteText: {
+    fontSize: 13,
+    color: '#1e3a8a',
+    lineHeight: 18,
   },
 });

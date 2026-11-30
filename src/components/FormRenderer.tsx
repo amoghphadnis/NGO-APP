@@ -36,14 +36,12 @@ import SemiProfSuccessSection from '../screens/form-sections/semiProfessional/Su
 
 // Import Payana-specific form section components
 import PayanaAcademicSection from '../screens/form-sections/payana/AcademicSection';
-import PayanaAddressSection from '../screens/form-sections/payana/AddressSection';
 import PayanaBankSection from '../screens/form-sections/payana/BankSection';
-import PayanaCategorySection from '../screens/form-sections/payana/CategorySection';
-import PayanaContactSection from '../screens/form-sections/payana/ContactSection';
 import PayanaDocumentSection from '../screens/form-sections/payana/DocumentSection';
 import PayanaFamilySection from '../screens/form-sections/payana/FamilySection';
 import PayanaGuidelinesSection from '../screens/form-sections/payana/GuidelinesSection';
 import PayanaPersonalSection from '../screens/form-sections/payana/PersonalSection';
+import PayanaReviewSection from '../screens/form-sections/payana/ReviewSection';
 
 // Import New Student-specific form section components
 import NsAcademicSection from '../screens/form-sections/newStudent/AcademicSection';
@@ -74,11 +72,38 @@ import ProfessionalFormat11GuidelinesSection from '../screens/form-sections/prof
 import ProfessionalFormat11PersonalSection from '../screens/form-sections/professionalFormat11/PersonalSection';
 import ProfessionalFormat11ReviewSection from '../screens/form-sections/professionalFormat11/ReviewSection';
 
+// Import Renewal PUC form section components
+import RenewalPucAcademicSection from '../screens/form-sections/renewal/puc/AcademicSection';
+import RenewalPucBankSection from '../screens/form-sections/renewal/puc/BankSection';
+import RenewalPucCampSection from '../screens/form-sections/renewal/puc/CampSection';
+import RenewalPucDocumentSection from '../screens/form-sections/renewal/puc/DocumentSection';
+import RenewalPucGuidelinesSection from '../screens/form-sections/renewal/puc/GuidelinesSection';
+import RenewalPucPersonalSection from '../screens/form-sections/renewal/puc/PersonalSection';
+import RenewalPucReviewSection from '../screens/form-sections/renewal/puc/ReviewSection';
+
+// Import Renewal Professional form section components
+import RenewalProfessionalAcademicSection from '../screens/form-sections/renewal/professional/AcademicSection';
+import RenewalProfessionalBankSection from '../screens/form-sections/renewal/professional/BankSection';
+import RenewalProfessionalDocumentSection from '../screens/form-sections/renewal/professional/DocumentSection';
+import RenewalProfessionalGuidelinesSection from '../screens/form-sections/renewal/professional/GuidelinesSection';
+import RenewalProfessionalPersonalSection from '../screens/form-sections/renewal/professional/PersonalSection';
+import RenewalProfessionalReviewSection from '../screens/form-sections/renewal/professional/ReviewSection';
+
+// Import Renewal Payana form section components
+import RenewalPayanaAcademicSection from '../screens/form-sections/renewal/payana/AcademicSection';
+import RenewalPayanaBankSection from '../screens/form-sections/renewal/payana/BankSection';
+import RenewalPayanaCampSection from '../screens/form-sections/renewal/payana/CampSection';
+import RenewalPayanaDocumentSection from '../screens/form-sections/renewal/payana/DocumentSection';
+import RenewalPayanaFamilySection from '../screens/form-sections/renewal/payana/FamilySection';
+import RenewalPayanaGuidelinesSection from '../screens/form-sections/renewal/payana/GuidelinesSection';
+import RenewalPayanaPersonalSection from '../screens/form-sections/renewal/payana/PersonalSection';
+import RenewalPayanaReviewSection from '../screens/form-sections/renewal/payana/ReviewSection';
+
 interface FormRendererProps {
   navigation: any;
   route: {
     params?: {
-      formType?: 'professional' | 'puc' | 'payana' | 'semiProfessional' | 'newStudent' | 'pucFormat11' | 'professionalFormat11';
+      formType?: 'professional' | 'puc' | 'payana' | 'semiProfessional' | 'newStudent' | 'pucFormat11' | 'professionalFormat11' | 'renewalPuc' | 'renewalProfessional' | 'renewalPayana';
     };
   };
 }
@@ -117,14 +142,11 @@ const semiProfessionalComponentMap: Record<string, React.ComponentType<any>> = {
 const payanaComponentMap: Record<string, React.ComponentType<any>> = {
   guidelines: PayanaGuidelinesSection,
   personal: PayanaPersonalSection,
-  contact: PayanaContactSection,
-  address: PayanaAddressSection,
   family: PayanaFamilySection,
-  category: PayanaCategorySection,
   academic: PayanaAcademicSection,
   bank: PayanaBankSection,
   documents: PayanaDocumentSection,
-  review: ReviewSection,
+  review: PayanaReviewSection,
   success: SuccessSection,
 };
 
@@ -161,6 +183,39 @@ const professionalFormat11ComponentMap: Record<string, React.ComponentType<any>>
   bank: ProfessionalFormat11BankSection,
   documents: ProfessionalFormat11DocumentSection,
   review: ProfessionalFormat11ReviewSection,
+  success: SuccessSection,
+};
+
+const renewalPucComponentMap: Record<string, React.ComponentType<any>> = {
+  guidelines: RenewalPucGuidelinesSection,
+  personal: RenewalPucPersonalSection,
+  academic: RenewalPucAcademicSection,
+  camp: RenewalPucCampSection,
+  bank: RenewalPucBankSection,
+  documents: RenewalPucDocumentSection,
+  review: RenewalPucReviewSection,
+  success: SuccessSection,
+};
+
+const renewalProfessionalComponentMap: Record<string, React.ComponentType<any>> = {
+  guidelines: RenewalProfessionalGuidelinesSection,
+  personal: RenewalProfessionalPersonalSection,
+  academic: RenewalProfessionalAcademicSection,
+  bank: RenewalProfessionalBankSection,
+  documents: RenewalProfessionalDocumentSection,
+  review: RenewalProfessionalReviewSection,
+  success: SuccessSection,
+};
+
+const renewalPayanaComponentMap: Record<string, React.ComponentType<any>> = {
+  guidelines: RenewalPayanaGuidelinesSection,
+  personal: RenewalPayanaPersonalSection,
+  family: RenewalPayanaFamilySection,
+  academic: RenewalPayanaAcademicSection,
+  camp: RenewalPayanaCampSection,
+  bank: RenewalPayanaBankSection,
+  documents: RenewalPayanaDocumentSection,
+  review: RenewalPayanaReviewSection,
   success: SuccessSection,
 };
 
@@ -233,6 +288,9 @@ export default function FormRenderer({ navigation, route }: FormRendererProps) {
     if (formType === 'puc') return pucComponentMap;
     if (formType === 'pucFormat11') return pucFormat11ComponentMap;
     if (formType === 'professionalFormat11') return professionalFormat11ComponentMap;
+    if (formType === 'renewalPuc') return renewalPucComponentMap;
+    if (formType === 'renewalProfessional') return renewalProfessionalComponentMap;
+    if (formType === 'renewalPayana') return renewalPayanaComponentMap;
     if (formType === 'payana') return payanaComponentMap;
     if (formType === 'semiProfessional') return semiProfessionalComponentMap;
     if (formType === 'newStudent') return newStudentComponentMap;

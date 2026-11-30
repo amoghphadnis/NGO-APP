@@ -1,0 +1,311 @@
+import { Ionicons } from '@expo/vector-icons';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Controller, useForm } from 'react-hook-form';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+
+import FormCard from '@/components/common/FormCard';
+import FormSectionHeader from '@/components/common/FormSectionHeader';
+import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
+import VPInputField from '@/components/common/VPInputField';
+import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { colors } from '@/theme/colors';
+import { spacing } from '@/theme/spacing';
+import {
+  RenewalProfessionalPersonalFormValues,
+  renewalProfessionalPersonalSchema,
+} from '@/validation/renewalProfessionalSchemas';
+
+const GENDER_OPTIONS = ['Female', 'Male'] as const;
+
+const DISTRICT_OPTIONS: Option<string>[] = [
+  { value: 'Dharwad', label: 'Dharwad' },
+  { value: 'Gadag', label: 'Gadag' },
+  { value: 'Belagavi', label: 'Belagavi' },
+  { value: 'Koppal', label: 'Koppal' },
+  { value: 'Bagalkot', label: 'Bagalkot' },
+  { value: 'Vijaypura', label: 'Vijaypura' },
+  { value: 'Uttarakannada', label: 'Uttarakannada' },
+  { value: 'Shimogga', label: 'Shimogga' },
+  { value: 'Davangere', label: 'Davangere' },
+  { value: 'Haveri', label: 'Haveri' },
+  { value: 'Other', label: 'Other' },
+];
+
+export default function RenewalProfessionalPersonalSection({ navigation }: any) {
+  const { formData, updateSectionData, markStepComplete, updateValidationState } =
+    useFormEngineStore();
+
+  const savedData = (formData as any)?.personal || {};
+
+  const { control, handleSubmit, formState, watch } =
+    useForm<RenewalProfessionalPersonalFormValues>({
+      resolver: zodResolver(renewalProfessionalPersonalSchema),
+      defaultValues: {
+        applicantName: savedData.applicantName || '',
+        vpidNumber: savedData.vpidNumber || '',
+        whatsAppNumber: savedData.whatsAppNumber || '',
+        alternateNumber: savedData.alternateNumber || '',
+        emailID: savedData.emailID || '',
+        district: savedData.district || '',
+        otherDistrict: savedData.otherDistrict || '',
+        taluk: savedData.taluk || '',
+        residentialAddress: savedData.residentialAddress || '',
+        gender: savedData.gender || 'Female',
+      },
+      mode: 'onChange',
+    });
+
+  const selectedDistrict = watch('district');
+  const isOtherDistrict = selectedDistrict === 'Other';
+
+  const onSubmit = (data: RenewalProfessionalPersonalFormValues) => {
+    updateSectionData('personal', data);
+    updateValidationState('personal', { isValid: true, data });
+    markStepComplete(1);
+    navigation.navigate('academic');
+  };
+
+  return (
+    <FormScreenLayout
+      title="Student's Information"
+      step={1}
+      totalSteps={6}
+      onBack={navigation.goBack}
+      onNext={handleSubmit(onSubmit)}
+      nextLabel="Save & Continue"
+    >
+      <FormSectionHeader
+        icon="person"
+        title="Section 1: Student's Information"
+        subtitle="Basic personal & contact details"
+        showRequired
+      />
+
+      <FormCard>
+        {/* Student Name */}
+        <Controller
+          control={control}
+          name="applicantName"
+          render={({ field: { onChange, value } }) => (
+            <VPInputField
+              label="Student Name"
+              value={value}
+              onChangeText={onChange}
+              placeholder="Full name as per records"
+              error={formState.errors.applicantName?.message}
+              required
+            />
+          )}
+        />
+
+        {/* VP ID Number */}
+        <Controller
+          control={control}
+          name="vpidNumber"
+          render={({ field: { onChange, value } }) => (
+            <VPInputField
+              label="VP ID Number"
+              value={value}
+              onChangeText={onChange}
+              placeholder="e.g. VP12345"
+              autoCapitalize="characters"
+              error={formState.errors.vpidNumber?.message}
+              required
+            />
+          )}
+        />
+
+        {/* Contact Number WhatsApp */}
+        <Controller
+          control={control}
+          name="whatsAppNumber"
+          render={({ field: { onChange, value } }) => (
+            <VPInputField
+              label="Contact Number (WhatsApp Number)"
+              value={value}
+              onChangeText={onChange}
+              placeholder="10-digit mobile number"
+              keyboardType="phone-pad"
+              maxLength={10}
+              error={formState.errors.whatsAppNumber?.message}
+              required
+            />
+          )}
+        />
+
+        {/* Alternate Number */}
+        <Controller
+          control={control}
+          name="alternateNumber"
+          render={({ field: { onChange, value } }) => (
+            <VPInputField
+              label="Alternate Number"
+              value={value ?? ''}
+              onChangeText={onChange}
+              placeholder="Alternate contact number"
+              keyboardType="phone-pad"
+              maxLength={10}
+              error={formState.errors.alternateNumber?.message}
+            />
+          )}
+        />
+
+        {/* Email ID */}
+        <Controller
+          control={control}
+          name="emailID"
+          render={({ field: { onChange, value } }) => (
+            <VPInputField
+              label="Email ID"
+              value={value}
+              onChangeText={onChange}
+              placeholder="example@mail.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              error={formState.errors.emailID?.message}
+              required
+            />
+          )}
+        />
+
+        {/* District */}
+        <Controller
+          control={control}
+          name="district"
+          render={({ field: { onChange, value } }) => (
+            <ModalSelectField
+              label="District"
+              value={value}
+              onChange={(val) => onChange(String(val))}
+              options={DISTRICT_OPTIONS}
+              placeholder="Select District"
+              error={formState.errors.district?.message}
+              required
+            />
+          )}
+        />
+
+        {/* Other District */}
+        {isOtherDistrict && (
+          <Controller
+            control={control}
+            name="otherDistrict"
+            render={({ field: { onChange, value } }) => (
+              <VPInputField
+                label="Other District Name"
+                value={value ?? ''}
+                onChangeText={onChange}
+                placeholder="Enter district name"
+                error={formState.errors.otherDistrict?.message}
+              />
+            )}
+          />
+        )}
+
+        {/* Taluk */}
+        <Controller
+          control={control}
+          name="taluk"
+          render={({ field: { onChange, value } }) => (
+            <VPInputField
+              label="Taluk"
+              value={value}
+              onChangeText={onChange}
+              placeholder="Enter taluk"
+              error={formState.errors.taluk?.message}
+              required
+            />
+          )}
+        />
+
+        {/* Residential Address */}
+        <Controller
+          control={control}
+          name="residentialAddress"
+          render={({ field: { onChange, value } }) => (
+            <VPInputField
+              label="Residential Address"
+              value={value}
+              onChangeText={onChange}
+              placeholder="Enter full permanent address"
+              multiline
+              numberOfLines={3}
+              error={formState.errors.residentialAddress?.message}
+              required
+            />
+          )}
+        />
+
+        {/* Gender */}
+        <View style={styles.radioGroupContainer}>
+          <Text style={styles.radioGroupLabel}>
+            Gender <Text style={styles.requiredStar}>*</Text>
+          </Text>
+          <Controller
+            control={control}
+            name="gender"
+            render={({ field: { onChange, value } }) => (
+              <View style={styles.radioRow}>
+                {GENDER_OPTIONS.map((opt) => (
+                  <TouchableOpacity
+                    key={opt}
+                    style={styles.radioButton}
+                    onPress={() => onChange(opt)}
+                    activeOpacity={0.7}
+                  >
+                    <Ionicons
+                      name={value === opt ? 'radio-button-on' : 'radio-button-off'}
+                      size={20}
+                      color={value === opt ? colors.primary : colors.textSecondary}
+                    />
+                    <Text style={styles.radioText}>{opt}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+          />
+          {formState.errors.gender?.message && (
+            <Text style={styles.errorText}>{formState.errors.gender?.message}</Text>
+          )}
+        </View>
+      </FormCard>
+    </FormScreenLayout>
+  );
+}
+
+const styles = StyleSheet.create({
+  radioGroupContainer: {
+    marginVertical: spacing.sm,
+  },
+  radioGroupLabel: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    marginBottom: spacing.xs,
+  },
+  requiredStar: {
+    color: colors.error,
+  },
+  radioRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.md,
+    marginTop: 4,
+  },
+  radioButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: 4,
+  },
+  radioText: {
+    fontSize: 14,
+    color: colors.textPrimary,
+  },
+  errorText: {
+    color: colors.error,
+    fontSize: 12,
+    marginTop: 4,
+  },
+});

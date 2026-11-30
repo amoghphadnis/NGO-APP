@@ -1,137 +1,104 @@
 import { APP_TITLES } from '@/config/appContent';
-import { FormConfig, FormStep } from '../shared/types';
+import { FormConfig, FormStep, StepConfig } from '../shared/types';
 
 export const payanaFormConfig: FormConfig = {
   type: 'payana',
   title: APP_TITLES.payanaApplication,
-  description: APP_TITLES.payanaApplication,
+  description: 'Payana New Student Application Form - 2026-2027',
   steps: [
     'guidelines',
     'personal',
-    'contact',
-    'address',
-    'bank',
     'family',
-    'category',
     'academic',
+    'bank',
     'documents',
     'review',
-    'success'
+    'success',
   ],
-  totalSteps: 11,
+  totalSteps: 7,
   validation: {
-    guidelines: 'guidelinesSchema',
-    personal: 'payanaPersonalSchema',
-    contact: 'payanaContactSchema',
-    address: 'payanaAddressSchema',
-    family: 'payanaFamilySchema',
-    category: 'payanaCategorySchema',
-    academic: 'payanaAcademicSchema',
-    bank: 'payanaBankSchema',
-    documents: 'payanaDocumentSchema',
+    guidelines: 'payanaGuidelinesSchema',
+    personal: 'payanaUnifiedPersonalSchema',
+    family: 'payanaUnifiedFamilySchema',
+    academic: 'payanaUnifiedAcademicSchema',
+    bank: 'payanaUnifiedBankSchema',
+    documents: 'payanaUnifiedDocumentSchema',
     review: null,
-    success: null
-  }
+    success: null,
+  },
 };
 
-export const payanaStepConfigs = [
+export const payanaStepConfigs: StepConfig[] = [
   {
     id: 'guidelines' as FormStep,
-    title: 'Application Guidelines',
-    subtitle: 'Read the instructions carefully',
+    title: 'Guidelines & Instructions',
+    subtitle: 'Instructions and documents checklist',
     component: 'GuidelinesSection',
-    validation: 'guidelinesSchema',
+    validation: 'payanaGuidelinesSchema',
     required: true,
-    icon: 'document-text'
+    icon: 'document-text',
   },
   {
     id: 'personal' as FormStep,
-    title: 'Personal Details',
-    subtitle: 'Student name and date of birth',
+    title: 'Student Details',
+    subtitle: 'Personal, contact and address details',
     component: 'PersonalSection',
-    validation: 'payanaPersonalSchema',
+    validation: 'payanaUnifiedPersonalSchema',
     required: true,
-    icon: 'person'
-  },
-  {
-    id: 'contact' as FormStep,
-    title: 'Contact Information',
-    subtitle: 'Phone numbers and email',
-    component: 'ContactSection',
-    validation: 'payanaContactSchema',
-    required: true,
-    icon: 'call'
-  },
-  {
-    id: 'address' as FormStep,
-    title: 'Address Details',
-    subtitle: 'Residential and current address',
-    component: 'AddressSection',
-    validation: 'payanaAddressSchema',
-    required: true,
-    icon: 'location'
-  },
-  {
-    id: 'bank' as FormStep,
-    title: 'Bank Details',
-    subtitle: 'Student bank account information',
-    component: 'BankSection',
-    validation: 'payanaBankSchema',
-    required: true,
-    icon: 'card'
+    icon: 'person',
   },
   {
     id: 'family' as FormStep,
-    title: 'Family Information',
-    subtitle: 'Parents and family details',
+    title: 'Family & Category',
+    subtitle: 'Parents occupation, income and caste',
     component: 'FamilySection',
-    validation: 'payanaFamilySchema',
+    validation: 'payanaUnifiedFamilySchema',
     required: true,
-    icon: 'people'
-  },
-  {
-    id: 'category' as FormStep,
-    title: 'Category Details',
-    subtitle: 'Caste category',
-    component: 'CategorySection',
-    validation: 'payanaCategorySchema',
-    required: true,
-    icon: 'pricetag'
+    icon: 'people',
   },
   {
     id: 'academic' as FormStep,
-    title: 'Academic Details',
-    subtitle: 'Education and course information',
+    title: 'Education & Academic',
+    subtitle: 'College, course and academic record',
     component: 'AcademicSection',
-    validation: 'payanaAcademicSchema',
+    validation: 'payanaUnifiedAcademicSchema',
     required: true,
-    icon: 'school'
+    icon: 'school',
+  },
+  {
+    id: 'bank' as FormStep,
+    title: 'Student Bank Details',
+    subtitle: 'Student savings bank account details',
+    component: 'BankSection',
+    validation: 'payanaUnifiedBankSchema',
+    required: true,
+    icon: 'card',
   },
   {
     id: 'documents' as FormStep,
-    title: 'Document Upload',
-    subtitle: 'Upload required documents',
+    title: 'Documents & Location',
+    subtitle: 'Required documents and house location',
     component: 'DocumentSection',
-    validation: 'payanaDocumentSchema',
+    validation: 'payanaUnifiedDocumentSchema',
     required: true,
-    icon: 'attach'
+    icon: 'attach',
   },
   {
     id: 'review' as FormStep,
     title: 'Review Application',
     subtitle: 'Check before submitting',
     component: 'ReviewSection',
-    validation: null,
+    validation: '',
     required: true,
-    icon: 'checkmark-circle'
+    icon: 'checkmark-circle',
   },
   {
     id: 'success' as FormStep,
     title: 'Application Submitted',
     subtitle: 'Your application has been received',
     component: 'SuccessSection',
-    validation: null,
+    validation: '',
     required: false,
-    icon: 'checkmark-done'
-  }
+    icon: 'checkmark-done',
+  },
 ];
