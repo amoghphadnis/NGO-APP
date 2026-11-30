@@ -13,12 +13,16 @@ const PROGRAM_LABELS: Record<FormType, string> = {
   newStudent: 'Student',
   renewalPuc: 'Renewal PUC',
   renewalProfessional: 'Renewal Professional',
+  renewalPayana: 'Renewal Payana',
 };
 
 export function getContactNumber(
   formType: FormType,
   formData: any,
 ): string | null {
+  if (formType === 'renewalPayana') {
+    return formData?.personal?.primaryNumber ?? formData?.personal?.PrimaryNumber ?? null;
+  }
   if (formType === 'renewalPuc' || formType === 'renewalProfessional') {
     return formData?.personal?.whatsApp ?? formData?.personal?.whatsAppNumber ?? null;
   }

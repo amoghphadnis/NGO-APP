@@ -512,6 +512,73 @@ export const useFormEngineStore = create<FormEngineStore>((set, get) => ({
         thankingDonorLetterFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
         thankingVideoFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
       };
+    } else if (formType === 'renewalPayana') {
+      safeFormData = {
+        guidelines: { guidelinesAccepted: false },
+        personal: {
+          emailId: '',
+          district: '',
+          otherDistrict: '',
+          taluk: '',
+          payanaId: '',
+          studentName: '',
+          dateOfBirth: '',
+          residentialAddress: '',
+          currentAddress: '',
+          primaryNumber: '',
+          alternateNumber: '',
+          place: '',
+          caste: '',
+        },
+        family: {
+          fatherOccupation: '',
+          motherOccupation: '',
+          otherOccupation: '',
+          familyIncome: 0,
+          bankBalance: 0,
+          collegeName: '',
+          collegeType: '',
+          collegeContact: '',
+        },
+        academic: {
+          courseS: '',
+          courseStream: '',
+          annualFees: 0,
+          totalExpenses: 0,
+          scholarshipAmount: 0,
+          donorName: '',
+          lettersWritten: 0,
+          achievement: '',
+          percentage: 0,
+          cetNeetRank: undefined,
+        },
+        camp: {
+          invitedToCamp: 'No',
+          attendedCamp: 'No',
+          campCount: 0,
+          campPlace: '',
+          vdssAttended: 'No',
+          vdss_Topics: '',
+        },
+        bank: {
+          accountHolder: '',
+          accountNumber: '',
+          ifsc: '',
+          bankName: '',
+          branch: '',
+        },
+        documents: {},
+        agreement: { termsAccepted: false },
+      } as any;
+      initialUploadState = {
+        marksheetFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        feesReceiptFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        passbookFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        selfieFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        aadhaarFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        thankingLetterFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        cetNeetRankSheetFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+      };
     } else {
       // PUC public form (before login)
       safeFormData = {

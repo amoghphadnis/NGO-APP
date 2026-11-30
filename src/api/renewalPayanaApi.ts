@@ -1,35 +1,63 @@
 import { environment } from '@/config/environment';
-import { UploadedDocument } from '@/types/documents';
+import { appendFileToFormData } from '@/submission/attachFiles';
 import { RenewalPayanaFormValues } from '@/validation/renewalPayanaSchemas';
 import api from './client';
-import { normalizeApiError, NormalizedApiResponse } from './transformers/normalizeApiResponse';
+import { normalizeApiError, normalizeApiResponse, NormalizedApiResponse } from './transformers/normalizeApiResponse';
 import { NormalizedDropdowns, normalizePayanaDropdowns } from './transformers/normalizeDropdowns';
 
 const API_BASE_URL = environment.API_BASE_URL;
 
-export interface PayanaRenewalSubmitResponse {
+export interface RenewalPayanaSubmitResponse {
   success: boolean;
   message: string;
+  payanaId?: number;
 }
 
-/**
- * Gets Payana Renewal dropdown data
- * GET /payana-renewal/dropdowns
- */
+export async function createRenewalPayanaStudent(
+  payload: FormData
+): Promise<NormalizedApiResponse<any>> {
+  try {
+    const response = await api.post('/payanarenewal/create', payload);
+    return normalizeApiResponse(response.data);
+  } catch (error: any) {
+    console.error('[createRenewalPayanaStudent] Error:', error);
+    return normalizeApiError(error);
+  }
+}
+
 export async function getPayanaRenewalDropdowns(): Promise<
-  NormalizedApiResponse<NormalizedDropdowns>
+  NormalizedApiResponse<{
+    districts: any[];
+    areaTypes: any[];
+    places?: any[];
+    castes?: any[];
+    casteCategories: any[];
+    collegeTypes: any[];
+    fatherOcc?: any[];
+    fatherOccupations: any[];
+    motherOcc?: any[];
+    motherOccupations: any[];
+  }>
 > {
   try {
-    const response = await api.get('/payana-renewal/dropdowns');
-
-    // Handle both wrapped (data.Data) and unwrapped (data) responses
+    const response = await api.get('/payanarenewal/dropdowns');
     const dropdownData = response.data.Data || response.data;
-    const normalizedDropdowns = normalizePayanaDropdowns(dropdownData);
-
+    const norm = normalizePayanaDropdowns(dropdownData);
     return {
       success: true,
-      data: normalizedDropdowns,
-      message: response.data.Message || response.data.message || 'Success',
+      data: {
+        districts: norm.districts || [],
+        areaTypes: norm.areaTypes || norm.places || [],
+        places: norm.places || norm.areaTypes || [],
+        castes: norm.castes || [],
+        casteCategories: norm.castes || [],
+        collegeTypes: norm.collegeTypes || [],
+        fatherOcc: norm.fatherOcc || [],
+        fatherOccupations: norm.fatherOcc || [],
+        motherOcc: norm.motherOcc || [],
+        motherOccupations: norm.motherOcc || [],
+      },
+      message: response.data.Message || 'Success',
     };
   } catch (error: any) {
     console.error('[getPayanaRenewalDropdowns] Error:', error);
@@ -37,77 +65,87 @@ export async function getPayanaRenewalDropdowns(): Promise<
   }
 }
 
-import { appendFileToFormData } from '@/submission/attachFiles';
-
 export async function submitPayanaRenewal(
   values: RenewalPayanaFormValues
-): Promise<PayanaRenewalSubmitResponse> {
-  // Contract (PAYANA RENEWAL API CONTRACT): POST /payana-renewal/create must be
-  // multipart/form-data with real file parts — JSON is rejected with 400.
-  const formData = new FormData();
+): Promise<RenewalPayanaSubmitResponse> {
+  const fd = new FormData();
 
-  // Text fields (names per contract)
-  formData.append('EmailId', values.emailId);
-  formData.append('StudentName', values.studentName);
-  formData.append('PayanaId', values.payanaId || '');
-  formData.append('District', values.district || '');
-  formData.append('Taluk', values.taluk || '');
-  formData.append('DateOfBirth', values.dateOfBirth || '');
-  formData.append('ResidentialAddress', values.residentialAddress || '');
-  formData.append('CurrentAddress', values.currentAddress || '');
-  formData.append('PrimaryNumber', values.primaryNumber || '');
-  formData.append('AlternateNumber', values.alternateNumber || '');
-  formData.append('Place', values.place || '');
-  formData.append('Caste', values.caste || '');
-  formData.append('FatherOccupation', values.fatherOccupation || '');
-  formData.append('MotherOccupation', values.motherOccupation || '');
-  formData.append('FamilyIncome', String(values.familyIncome ?? ''));
-  formData.append('BankBalance', String(values.bankBalance ?? ''));
-  formData.append('CollegeName', values.collegeName || '');
-  formData.append('CollegeType', values.collegeType || '');
-  formData.append('CollegeContact', values.collegeContact || '');
-  formData.append('CourseS', values.courseS || '');
-  formData.append('CourseStream', values.courseStream || '');
-  formData.append('AnnualFees', String(values.annualFees ?? ''));
-  formData.append('TotalExpenses', String(values.totalExpenses ?? ''));
-  formData.append('ScholarshipAmount', String(values.scholarshipAmount ?? ''));
-  formData.append('DonorName', values.donorName || '');
-  formData.append('LettersWritten', String(values.lettersWritten ?? ''));
-  formData.append('Achievement', values.achievement || '');
-  formData.append('Percentage', values.percentage || '');
-  formData.append('AccountHolder', values.accountHolder);
-  formData.append('AccountNumber', values.accountNumber);
-  formData.append('IFSC', values.ifsc);
-  formData.append('BankName', values.bankName);
-  formData.append('Branch', values.branch);
+  // Basic info
+  fd.append('EmailId', values.emailId || '');
+  fd.append('District', values.district || '');
+  fd.append('OtherDistrict', values.otherDistrict || '');
+  fd.append('Taluk', values.taluk || '');
+  fd.append('PayanaId', values.payanaId || '');
+  fd.append('StudentName', values.studentName || '');
+  fd.append('DateOfBirth', values.dateOfBirth || '');
+  fd.append('ResidentialAddress', values.residentialAddress || '');
+  fd.append('CurrentAddress', values.currentAddress || '');
+  fd.append('PrimaryNumber', values.primaryNumber || '');
+  fd.append('AlternateNumber', values.alternateNumber || '');
+  fd.append('Place', values.place || '');
+  fd.append('Caste', values.caste || '');
 
-  // File parts (uploaded at submit time)
-  appendFileToFormData(formData, 'MarksheetFile', values.marksheetFile);
-  appendFileToFormData(formData, 'FeesReceiptFile', values.feesReceiptFile);
-  appendFileToFormData(formData, 'PassbookFile', values.passbookFile);
-  appendFileToFormData(formData, 'SelfieFile', values.selfieFile);
-  appendFileToFormData(formData, 'AadhaarFile', values.aadhaarFile);
-  appendFileToFormData(formData, 'ThankingLetter', values.thankingLetterFile);
-  appendFileToFormData(formData, 'CET_NEET_RankSheetPath', values.cetNeetRankSheetFile);
+  // Family & College
+  fd.append('FatherOccupation', values.fatherOccupation || '');
+  fd.append('MotherOccupation', values.motherOccupation || '');
+  fd.append('OtherOccupation', values.otherOccupation || '');
+  fd.append('FamilyIncome', String(values.familyIncome ?? ''));
+  fd.append('BankBalance', String(values.bankBalance ?? ''));
+  fd.append('CollegeName', values.collegeName || '');
+  fd.append('CollegeType', values.collegeType || '');
+  fd.append('CollegeContact', values.collegeContact || '');
+
+  // Academic Details
+  fd.append('CourseS', values.courseS || '');
+  fd.append('CourseStream', values.courseStream || '');
+  fd.append('AnnualFees', String(values.annualFees ?? ''));
+  fd.append('TotalExpenses', String(values.totalExpenses ?? ''));
+  fd.append('ScholarshipAmount', String(values.scholarshipAmount ?? ''));
+  fd.append('DonorName', values.donorName || '');
+  fd.append('LettersWritten', String(values.lettersWritten ?? ''));
+  fd.append('Achievement', values.achievement || '');
+  fd.append('Percentage', String(values.percentage ?? ''));
+  if (values.cetNeetRank !== undefined && values.cetNeetRank !== null) {
+    fd.append('CET_NEET_Rank', String(values.cetNeetRank));
+  }
+
+  // Camp Details
+  fd.append('InvitedToCamp', values.invitedToCamp || 'No');
+  fd.append('AttendedCamp', values.attendedCamp || 'No');
+  fd.append('CampCount', String(values.campCount ?? 0));
+  fd.append('CampPlace', values.campPlace || '');
+  fd.append('VDSSAttended', values.vdssAttended || 'No');
+  fd.append('VDSS_Topics', values.vdss_Topics || '');
+
+  // Bank Details
+  fd.append('AccountHolder', values.accountHolder || '');
+  fd.append('AccountNumber', values.accountNumber || '');
+  fd.append('IFSC', values.ifsc || '');
+  fd.append('BankName', values.bankName || '');
+  fd.append('Branch', values.branch || '');
+
+  // File fields
+  appendFileToFormData(fd, 'MarksheetFile', values.marksheetFile);
+  appendFileToFormData(fd, 'FeesReceiptFile', values.feesReceiptFile);
+  appendFileToFormData(fd, 'PassbookFile', values.passbookFile);
+  appendFileToFormData(fd, 'SelfieFile', values.selfieFile);
+  appendFileToFormData(fd, 'AadhaarFile', values.aadhaarFile);
+  appendFileToFormData(fd, 'ThankingLetter', values.thankingLetterFile);
+  appendFileToFormData(fd, 'CET_NEET_RankSheetPath', values.cetNeetRankSheetFile);
 
   try {
-    const response = await api.post('/payana-renewal/create', formData);
-
+    const response = await api.post('/payanarenewal/create', fd);
     const data = response.data;
-
-    if (data.success === false || data.Success === false) {
-      throw new Error(data.message || data.Message || 'Submission failed');
+    if (!data.Success && !data.success) {
+      throw new Error(data.Message || data.message || 'Submission failed');
     }
-
     return {
       success: true,
-      message: data.message || data.Message || 'Payana Renewal submitted successfully!',
+      message: data.Message || data.message || 'Submitted successfully',
+      payanaId: data.PayanaId ?? data.payanaId,
     };
   } catch (error: any) {
-    console.error('[submitPayanaRenewal] Error:', {
-      message: error.message,
-      status: error.response?.status,
-    });
+    console.error('[submitPayanaRenewal] Error:', error);
     throw error;
   }
 }

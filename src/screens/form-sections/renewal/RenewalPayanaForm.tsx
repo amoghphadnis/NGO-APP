@@ -329,7 +329,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <ModalSelectField
                   label="District"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   options={dropdowns.districts}
                   onChange={onChange}
                   placeholder="Select district"
@@ -344,7 +344,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPInputField
                   label="Taluk"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChangeText={onChange}
                   placeholder="Enter taluk"
                   error={formState.errors.taluk?.message}
@@ -358,7 +358,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPInputField
                   label="Payana ID Number"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChangeText={onChange}
                   placeholder="Your Payana ID"
                   error={formState.errors.payanaId?.message}
@@ -386,7 +386,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPDatePickerField
                   label="Date of Birth"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChange={onChange}
                   error={formState.errors.dateOfBirth?.message}
                   required
@@ -399,7 +399,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPInputField
                   label="Residential Address"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChangeText={onChange}
                   placeholder="Permanent address"
                   multiline
@@ -415,7 +415,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPInputField
                   label="Current Address"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChangeText={onChange}
                   placeholder="Current address"
                   multiline
@@ -431,7 +431,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPInputField
                   label="Primary (WhatsApp) Number"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChangeText={onChange}
                   placeholder="10-digit number"
                   keyboardType="phone-pad"
@@ -446,7 +446,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPInputField
                   label="Alternate Number"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChangeText={onChange}
                   placeholder="Optional"
                   keyboardType="phone-pad"
@@ -461,7 +461,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <ModalSelectField
                   label="Place"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   options={dropdowns.areaTypes}
                   onChange={onChange}
                   placeholder="Select place type"
@@ -476,7 +476,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <ModalSelectField
                   label="Caste"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   options={dropdowns.casteCategories}
                   onChange={onChange}
                   placeholder="Select caste"
@@ -491,7 +491,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <ModalSelectField
                   label="Father's Occupation"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   options={dropdowns.fatherOccupations}
                   onChange={onChange}
                   placeholder="Select father's occupation"
@@ -507,7 +507,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <ModalSelectField
                   label="Mother's Occupation"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   options={dropdowns.motherOccupations}
                   onChange={onChange}
                   placeholder="Select mother's occupation"
@@ -552,7 +552,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPInputField
                   label="College / School Name"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChangeText={onChange}
                   placeholder="Enter college/school name"
                   error={formState.errors.collegeName?.message}
@@ -566,7 +566,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <ModalSelectField
                   label="College / School Type"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   options={dropdowns.collegeTypes}
                   onChange={onChange}
                   placeholder="Select type"
@@ -580,7 +580,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPInputField
                   label="College Contact Number"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChangeText={onChange}
                   placeholder="Optional"
                   keyboardType="phone-pad"
@@ -600,7 +600,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPInputField
                   label="Course Studying / Applying"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChangeText={onChange}
                   placeholder="e.g. BE, B.Com, ITI"
                   error={formState.errors.courseS?.message}
@@ -614,7 +614,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPInputField
                   label="Course Stream"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChangeText={onChange}
                   placeholder="e.g. Science, Commerce"
                   error={formState.errors.courseStream?.message}
@@ -680,7 +680,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPInputField
                   label="Donor Name"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChangeText={onChange}
                   placeholder="Last year's donor"
                   error={formState.errors.donorName?.message}
@@ -709,7 +709,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPInputField
                   label="Student Achievement"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChangeText={onChange}
                   placeholder="Awards, activities, etc."
                   error={formState.errors.achievement?.message}
@@ -723,7 +723,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               render={({ field: { onChange, value } }) => (
                 <VPInputField
                   label="Secured Percentage"
-                  value={value ?? ''}
+                  value={value !== undefined ? String(value) : ''}
                   onChangeText={onChange}
                   placeholder="e.g. 85% or First Class"
                   error={formState.errors.percentage?.message}

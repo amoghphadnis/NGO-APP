@@ -89,11 +89,21 @@ import RenewalProfessionalGuidelinesSection from '../screens/form-sections/renew
 import RenewalProfessionalPersonalSection from '../screens/form-sections/renewal/professional/PersonalSection';
 import RenewalProfessionalReviewSection from '../screens/form-sections/renewal/professional/ReviewSection';
 
+// Import Renewal Payana form section components
+import RenewalPayanaAcademicSection from '../screens/form-sections/renewal/payana/AcademicSection';
+import RenewalPayanaBankSection from '../screens/form-sections/renewal/payana/BankSection';
+import RenewalPayanaCampSection from '../screens/form-sections/renewal/payana/CampSection';
+import RenewalPayanaDocumentSection from '../screens/form-sections/renewal/payana/DocumentSection';
+import RenewalPayanaFamilySection from '../screens/form-sections/renewal/payana/FamilySection';
+import RenewalPayanaGuidelinesSection from '../screens/form-sections/renewal/payana/GuidelinesSection';
+import RenewalPayanaPersonalSection from '../screens/form-sections/renewal/payana/PersonalSection';
+import RenewalPayanaReviewSection from '../screens/form-sections/renewal/payana/ReviewSection';
+
 interface FormRendererProps {
   navigation: any;
   route: {
     params?: {
-      formType?: 'professional' | 'puc' | 'payana' | 'semiProfessional' | 'newStudent' | 'pucFormat11' | 'professionalFormat11' | 'renewalPuc' | 'renewalProfessional';
+      formType?: 'professional' | 'puc' | 'payana' | 'semiProfessional' | 'newStudent' | 'pucFormat11' | 'professionalFormat11' | 'renewalPuc' | 'renewalProfessional' | 'renewalPayana';
     };
   };
 }
@@ -197,6 +207,18 @@ const renewalProfessionalComponentMap: Record<string, React.ComponentType<any>> 
   success: SuccessSection,
 };
 
+const renewalPayanaComponentMap: Record<string, React.ComponentType<any>> = {
+  guidelines: RenewalPayanaGuidelinesSection,
+  personal: RenewalPayanaPersonalSection,
+  family: RenewalPayanaFamilySection,
+  academic: RenewalPayanaAcademicSection,
+  camp: RenewalPayanaCampSection,
+  bank: RenewalPayanaBankSection,
+  documents: RenewalPayanaDocumentSection,
+  review: RenewalPayanaReviewSection,
+  success: SuccessSection,
+};
+
 export default function FormRenderer({ navigation, route }: FormRendererProps) {
   const router = useRouter();
   // All hooks must run unconditionally (rules-of-hooks): never add hook calls
@@ -268,6 +290,7 @@ export default function FormRenderer({ navigation, route }: FormRendererProps) {
     if (formType === 'professionalFormat11') return professionalFormat11ComponentMap;
     if (formType === 'renewalPuc') return renewalPucComponentMap;
     if (formType === 'renewalProfessional') return renewalProfessionalComponentMap;
+    if (formType === 'renewalPayana') return renewalPayanaComponentMap;
     if (formType === 'payana') return payanaComponentMap;
     if (formType === 'semiProfessional') return semiProfessionalComponentMap;
     if (formType === 'newStudent') return newStudentComponentMap;
