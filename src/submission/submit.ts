@@ -5,6 +5,7 @@ import { createPUCStudent } from '@/api/pucApi';
 import { createPucFormat11Student } from '@/api/pucFormat11Api';
 import { createProfessionalFormat11Student } from '@/api/professionalFormat11Api';
 import { createRenewalPucStudent } from '@/api/renewalPucApi';
+import { createRenewalProfessionalStudent } from '@/api/renewalProfessionalApi';
 import { createSemiProfessionalStudent } from '@/api/semiProfessionalApi';
 import { NormalizedApiResponse } from '@/api/transformers/normalizeApiResponse';
 import { generateSubmissionId, error as logError, info as logInfo, truncateStack } from '@/diagnostics';
@@ -51,6 +52,8 @@ export async function submitApplication(
       response = await createProfessionalFormat11Student(payload);
     } else if (formType === 'renewalPuc') {
       response = await createRenewalPucStudent(payload);
+    } else if (formType === 'renewalProfessional') {
+      response = await createRenewalProfessionalStudent(payload);
     } else if (formType === 'newStudent') {
       response = await createNewStudent(payload);
     } else {

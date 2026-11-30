@@ -16,11 +16,13 @@ jest.mock('@/api/semiProfessionalApi');
 jest.mock('@/api/payanaApi');
 jest.mock('@/api/professionalFormat11Api');
 jest.mock('@/api/renewalPucApi');
+jest.mock('@/api/renewalProfessionalApi');
 
 import { createPayanaStudent } from '@/api/payanaApi';
 import { createPUCStudent } from '@/api/pucApi';
 import { createProfessionalFormat11Student } from '@/api/professionalFormat11Api';
 import { createRenewalPucStudent } from '@/api/renewalPucApi';
+import { createRenewalProfessionalStudent } from '@/api/renewalProfessionalApi';
 
 function formDataKeys(payload: FormData): string[] {
   const anyFd = payload as any;
@@ -1042,6 +1044,74 @@ describe('Form Submission', () => {
       const response = await submitApplication('renewalPuc', payload);
       expect(response.success).toBe(true);
       expect(createRenewalPucStudent).toHaveBeenCalledWith(payload);
+    });
+
+    it('should prepare and submit renewalProfessional step payload successfully', async () => {
+      (createRenewalProfessionalStudent as jest.Mock).mockResolvedValueOnce({
+        success: true,
+        data: { prId: 202 },
+      });
+
+      const renewalProfFormData = {
+        personal: {
+          applicantName: 'Professional Student',
+          vpidNumber: 'VP8888',
+          whatsAppNumber: '9123456780',
+          alternateNumber: '',
+          emailID: 'prof.student@example.com',
+          district: 'Belagavi',
+          otherDistrict: '',
+          taluk: 'Chikodi',
+          residentialAddress: 'College Road',
+          gender: 'Male',
+        },
+        academic: {
+          studentAchievement: 'Published research paper',
+          latestResultPercentage: 82.5,
+          totalScholarshipAmount: 25000,
+          donorName: 'Corporate Donor',
+          lettersWrittenToDonor: 3,
+          courseStudyingApplying: 'B.E',
+          currentCourseYear: 3,
+          courseStream: 'Computer Science',
+          collegeName: 'KLE Tech',
+          collegeContactNumber: '0831234567',
+          collegeType: 'Private',
+          expectedCollegeFees: 50000,
+          totalEducationalExpenses: 75000,
+        },
+        bank: {
+          accountHolderName: 'Professional Student',
+          bankAccountNumber: '987654321098',
+          bankName: 'Canara Bank',
+          ifscCode: 'CNRB0001234',
+          bankBranchName: 'Belagavi',
+          parentsBankBalance: 12000,
+        },
+        documents: {
+          latestMarksheetFile: {
+            file: { uri: 'file://sem5.pdf', name: 'sem5.pdf', type: 'application/pdf' },
+          },
+          collegeFrontPhotoFile: {
+            file: { uri: 'file://college.jpg', name: 'college.jpg', type: 'image/jpeg' },
+          },
+        },
+      };
+
+      const payload = preparePayload('renewalProfessional', renewalProfFormData);
+      const keys = formDataKeys(payload);
+
+      expect(keys).toContain('ApplicantName');
+      expect(keys).toContain('VPIDNumber');
+      expect(keys).toContain('StudentAchievement');
+      expect(keys).toContain('CurrentCourseYear');
+      expect(keys).toContain('AccountHolderName');
+      expect(keys).toContain('LatestMarksheetFile');
+      expect(keys).toContain('CollegeFrontPhotoFile');
+
+      const response = await submitApplication('renewalProfessional', payload);
+      expect(response.success).toBe(true);
+      expect(createRenewalProfessionalStudent).toHaveBeenCalledWith(payload);
     });
   });
 });

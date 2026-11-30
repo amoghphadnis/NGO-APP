@@ -1,17 +1,18 @@
 import RequireAuthentication from '@/components/auth/RequireAuthentication';
-import { useConfirmExitOnBack } from '@/hooks/useConfirmExitOnBack';
-import RenewalProfessionalForm from '@/screens/form-sections/renewal/RenewalProfessionalForm';
+import FormRenderer from '@/components/FormRenderer';
 import { useRouter } from 'expo-router';
 
 export default function RenewalProfessionalScreen() {
   const router = useRouter();
-  useConfirmExitOnBack(() => router.back());
 
   return (
     <RequireAuthentication>
-      <RenewalProfessionalForm
+      <FormRenderer
         navigation={{
           goBack: () => router.back(),
+        }}
+        route={{
+          params: { formType: 'renewalProfessional' },
         }}
       />
     </RequireAuthentication>

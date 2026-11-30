@@ -1,4 +1,4 @@
-export type FormType = 'professional' | 'puc' | 'payana' | 'semiProfessional' | 'newStudent' | 'pucFormat11' | 'professionalFormat11' | 'renewalPuc';
+export type FormType = 'professional' | 'puc' | 'payana' | 'semiProfessional' | 'newStudent' | 'pucFormat11' | 'professionalFormat11' | 'renewalPuc' | 'renewalProfessional';
 
 export type FormStep = 
   | 'guidelines'

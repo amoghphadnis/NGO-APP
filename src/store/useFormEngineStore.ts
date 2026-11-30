@@ -462,6 +462,56 @@ export const useFormEngineStore = create<FormEngineStore>((set, get) => ({
         feesReceipt: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
         thankingVideo: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
       };
+    } else if (formType === 'renewalProfessional') {
+      safeFormData = {
+        personal: {
+          applicantName: '',
+          vpidNumber: '',
+          whatsAppNumber: '',
+          alternateNumber: '',
+          emailID: '',
+          district: '',
+          otherDistrict: '',
+          taluk: '',
+          residentialAddress: '',
+          gender: 'Female',
+        },
+        academic: {
+          studentAchievement: '',
+          latestResultPercentage: 0,
+          totalScholarshipAmount: 0,
+          donorName: '',
+          lettersWrittenToDonor: 0,
+          courseStudyingApplying: '',
+          currentCourseYear: 1,
+          courseStream: '',
+          collegeName: '',
+          collegeContactNumber: '',
+          collegeType: 'Government',
+          expectedCollegeFees: 0,
+          totalEducationalExpenses: 0,
+        },
+        bank: {
+          accountHolderName: '',
+          bankAccountNumber: '',
+          bankName: '',
+          ifscCode: '',
+          bankBranchName: '',
+          parentsBankBalance: 0,
+        },
+        documents: {},
+        agreement: { termsAccepted: false },
+      } as any;
+      initialUploadState = {
+        latestMarksheetFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        studentPassbookFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        studentSelfieFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        collegeFrontPhotoFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        feesReceiptFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        thankingVolunteerLetterFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        thankingDonorLetterFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        thankingVideoFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+      };
     } else {
       // PUC public form (before login)
       safeFormData = {
