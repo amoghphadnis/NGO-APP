@@ -4,6 +4,7 @@ import { newStudentFormSchema } from '@/validation/newStudentSchemas';
 import { payanaFormSchema, payanaUnifiedFormSchema } from '@/validation/payanaSchemas';
 import { professionalFormSchema } from '@/validation/professionalSchemas';
 import { pucFormat11FormSchema } from '@/validation/pucFormat11Schemas';
+import { renewalPucSchema, renewalPucUnifiedFormSchema } from '@/validation/renewalPucSchemas';
 import { semiProfessionalFormSchema } from '@/validation/semiProfessionalSchemas';
 
 export interface ValidationResult {
@@ -62,6 +63,23 @@ export function validatePayload(
       ? payanaFormSchema.safeParse(formData)
       : payanaUnifiedFormSchema.safeParse(formData);
     console.log(`[validatePayload] Payana validation:`, result.success ? 'passed' : 'failed');
+    if (result.success) {
+      return { success: true };
+    }
+
+    return {
+      success: false,
+      errors: result.error.issues.map((issue) => issue.message),
+    };
+  }
+
+  if (formType === 'renewalPuc') {
+    const anyData = formData as any;
+    const isUnified = Boolean(anyData && (anyData.personal || anyData.academic || anyData.camp || anyData.bank || anyData.documents));
+    const result = isUnified
+      ? renewalPucUnifiedFormSchema.safeParse(formData)
+      : renewalPucSchema.safeParse(formData);
+    console.log(`[validatePayload] Renewal PUC validation:`, result.success ? 'passed' : 'failed');
     if (result.success) {
       return { success: true };
     }

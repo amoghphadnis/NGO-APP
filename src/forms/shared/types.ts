@@ -1,4 +1,4 @@
-export type FormType = 'professional' | 'puc' | 'payana' | 'semiProfessional' | 'newStudent' | 'pucFormat11' | 'professionalFormat11';
+export type FormType = 'professional' | 'puc' | 'payana' | 'semiProfessional' | 'newStudent' | 'pucFormat11' | 'professionalFormat11' | 'renewalPuc';
 
 export type FormStep = 
   | 'guidelines'
@@ -8,6 +8,7 @@ export type FormStep =
   | 'family'
   | 'category'
   | 'academic'
+  | 'camp'
   | 'bank'
   | 'documents'
   | 'review'
@@ -39,6 +40,7 @@ export interface FormSectionData {
   family: Record<string, any>;
   category: Record<string, any>;
   academic: Record<string, any>;
+  camp?: Record<string, any>;
   bank: Record<string, any>;
   documents: Record<string, any>;
 }

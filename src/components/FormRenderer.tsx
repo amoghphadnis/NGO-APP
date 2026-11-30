@@ -72,11 +72,20 @@ import ProfessionalFormat11GuidelinesSection from '../screens/form-sections/prof
 import ProfessionalFormat11PersonalSection from '../screens/form-sections/professionalFormat11/PersonalSection';
 import ProfessionalFormat11ReviewSection from '../screens/form-sections/professionalFormat11/ReviewSection';
 
+// Import Renewal PUC form section components
+import RenewalPucAcademicSection from '../screens/form-sections/renewal/puc/AcademicSection';
+import RenewalPucBankSection from '../screens/form-sections/renewal/puc/BankSection';
+import RenewalPucCampSection from '../screens/form-sections/renewal/puc/CampSection';
+import RenewalPucDocumentSection from '../screens/form-sections/renewal/puc/DocumentSection';
+import RenewalPucGuidelinesSection from '../screens/form-sections/renewal/puc/GuidelinesSection';
+import RenewalPucPersonalSection from '../screens/form-sections/renewal/puc/PersonalSection';
+import RenewalPucReviewSection from '../screens/form-sections/renewal/puc/ReviewSection';
+
 interface FormRendererProps {
   navigation: any;
   route: {
     params?: {
-      formType?: 'professional' | 'puc' | 'payana' | 'semiProfessional' | 'newStudent' | 'pucFormat11' | 'professionalFormat11';
+      formType?: 'professional' | 'puc' | 'payana' | 'semiProfessional' | 'newStudent' | 'pucFormat11' | 'professionalFormat11' | 'renewalPuc';
     };
   };
 }
@@ -159,6 +168,17 @@ const professionalFormat11ComponentMap: Record<string, React.ComponentType<any>>
   success: SuccessSection,
 };
 
+const renewalPucComponentMap: Record<string, React.ComponentType<any>> = {
+  guidelines: RenewalPucGuidelinesSection,
+  personal: RenewalPucPersonalSection,
+  academic: RenewalPucAcademicSection,
+  camp: RenewalPucCampSection,
+  bank: RenewalPucBankSection,
+  documents: RenewalPucDocumentSection,
+  review: RenewalPucReviewSection,
+  success: SuccessSection,
+};
+
 export default function FormRenderer({ navigation, route }: FormRendererProps) {
   const router = useRouter();
   // All hooks must run unconditionally (rules-of-hooks): never add hook calls
@@ -228,6 +248,7 @@ export default function FormRenderer({ navigation, route }: FormRendererProps) {
     if (formType === 'puc') return pucComponentMap;
     if (formType === 'pucFormat11') return pucFormat11ComponentMap;
     if (formType === 'professionalFormat11') return professionalFormat11ComponentMap;
+    if (formType === 'renewalPuc') return renewalPucComponentMap;
     if (formType === 'payana') return payanaComponentMap;
     if (formType === 'semiProfessional') return semiProfessionalComponentMap;
     if (formType === 'newStudent') return newStudentComponentMap;

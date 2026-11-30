@@ -1,17 +1,18 @@
 import RequireAuthentication from '@/components/auth/RequireAuthentication';
-import { useConfirmExitOnBack } from '@/hooks/useConfirmExitOnBack';
-import RenewalPUCForm from '@/screens/form-sections/renewal/RenewalPUCForm';
+import FormRenderer from '@/components/FormRenderer';
 import { useRouter } from 'expo-router';
 
 export default function RenewalPUCScreen() {
   const router = useRouter();
-  useConfirmExitOnBack(() => router.back());
 
   return (
     <RequireAuthentication>
-      <RenewalPUCForm
+      <FormRenderer
         navigation={{
           goBack: () => router.back(),
+        }}
+        route={{
+          params: { formType: 'renewalPuc' },
         }}
       />
     </RequireAuthentication>

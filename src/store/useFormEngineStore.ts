@@ -62,7 +62,7 @@ interface FormEngineStore extends FormEngineState {
   restoreDraft: (draft: Pick<FormDraft, 'formData' | 'currentStep' | 'completedSteps'>) => void;
   setCurrentStep: (step: number) => void;
   markStepComplete: (step: number) => void;
-  updateSectionData: (section: keyof FormDataUnion | 'contact' | 'address' | 'academic' | 'category' | 'bank' | 'documents', data: unknown) => void;
+  updateSectionData: (section: keyof FormDataUnion | 'contact' | 'address' | 'academic' | 'category' | 'bank' | 'camp' | 'documents', data: unknown) => void;
   updateValidationState: (step: string, validation: { isValid: boolean; errors?: Record<string, string>; data?: unknown }) => void;
   updateUploadState: (documentKey: string, meta: Partial<DocumentsMetaItem>) => void;
   setSubmissionLoading: (loading: boolean) => void;
@@ -401,6 +401,66 @@ export const useFormEngineStore = create<FormEngineStore>((set, get) => ({
         BankPassbook: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
         AadhaarCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
         SelfDeclarationLetter: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+      };
+    } else if (formType === 'renewalPuc') {
+      safeFormData = {
+        personal: {
+          email: '',
+          applicantName: '',
+          vpid: '',
+          whatsApp: '',
+          alternateNumber: '',
+          district: 0,
+          taluk: '',
+          address: '',
+          currentAddress: '',
+          otherDistrict: '',
+          gender: 'Female',
+          dob: '',
+        },
+        academic: {
+          latestResult: '',
+          scholarshipAmount: 0,
+          donorName: '',
+          lettersCount: 0,
+          course: '',
+          courseYear: '1st Year',
+          courseStream: '',
+          collegeName: '',
+          collegeContact: '',
+          collegeType: 'Aided',
+          collegeFees: 0,
+          totalExpenses: 0,
+          achievements: '',
+        },
+        camp: {
+          invitedToCamp: 'No',
+          attendedCamp: 'No',
+          campCount: 0,
+          campPlace: '',
+          campDate: '',
+          vdssAttended: 'No',
+          vdss_Topics: '',
+        },
+        bank: {
+          accountHolderName: '',
+          accountNumber: '',
+          ifsc: '',
+          bankName: '',
+          branchName: '',
+          parentBankBalance: 0,
+        },
+        documents: {},
+        agreement: { termsAccepted: false },
+      } as any;
+      initialUploadState = {
+        marksheet: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        thankingLetter: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        thankingVolunteerLetter: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        passbook: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        photo: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        feesReceipt: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
+        thankingVideo: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
       };
     } else {
       // PUC public form (before login)

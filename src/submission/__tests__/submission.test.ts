@@ -15,10 +15,12 @@ jest.mock('@/api/pucApi');
 jest.mock('@/api/semiProfessionalApi');
 jest.mock('@/api/payanaApi');
 jest.mock('@/api/professionalFormat11Api');
+jest.mock('@/api/renewalPucApi');
 
 import { createPayanaStudent } from '@/api/payanaApi';
 import { createPUCStudent } from '@/api/pucApi';
 import { createProfessionalFormat11Student } from '@/api/professionalFormat11Api';
+import { createRenewalPucStudent } from '@/api/renewalPucApi';
 
 function formDataKeys(payload: FormData): string[] {
   const anyFd = payload as any;
@@ -968,6 +970,78 @@ describe('Form Submission', () => {
 
       const payload = preparePayload('puc', mockFormData);
       await expect(convertFormDataAsync(payload)).resolves.toHaveProperty('boundary');
+    });
+
+    it('should prepare and submit renewalPuc step payload successfully', async () => {
+      (createRenewalPucStudent as jest.Mock).mockResolvedValueOnce({
+        success: true,
+        data: { RenewalId: 101 },
+      });
+
+      const renewalFormData = {
+        personal: {
+          email: 'student@example.com',
+          applicantName: 'Test Student',
+          vpid: 'VP9999',
+          whatsApp: '9876543210',
+          district: 1,
+          taluk: 'Dharwad',
+          gender: 'Female',
+          address: 'Main Street',
+          currentAddress: 'Hostel',
+          dob: '2005-01-01',
+        },
+        academic: {
+          latestResult: '88%',
+          scholarshipAmount: 15000,
+          donorName: 'Test Donor',
+          lettersCount: 2,
+          course: 'PUC',
+          courseYear: '2nd Year',
+          courseStream: 'Science',
+          collegeName: 'Kittel College',
+          collegeContact: '9876543210',
+          collegeType: 'Aided',
+          collegeFees: 8000,
+          totalExpenses: 20000,
+          achievements: 'Rank holder',
+        },
+        camp: {
+          invitedToCamp: 'Yes',
+          attendedCamp: 'Yes',
+          campCount: 2,
+          campPlace: 'Dharwad',
+          vdssAttended: 'Yes',
+          vdss_Topics: 'Leadership',
+        },
+        bank: {
+          accountHolderName: 'Test Student',
+          accountNumber: '1234567890',
+          ifsc: 'SBIN0001234',
+          bankName: 'SBI',
+          branchName: 'Dharwad',
+          parentBankBalance: 5000,
+        },
+        documents: {
+          marksheet: {
+            file: { uri: 'file://marks.pdf', name: 'marks.pdf', type: 'application/pdf' },
+          },
+        },
+      };
+
+      const payload = preparePayload('renewalPuc', renewalFormData);
+      const keys = formDataKeys(payload);
+
+      expect(keys).toContain('ApplicantName');
+      expect(keys).toContain('VPID');
+      expect(keys).toContain('ScholarshipAmount');
+      expect(keys).toContain('InvitedToCamp');
+      expect(keys).toContain('AccountHolderName');
+      expect(keys).toContain('Marksheet');
+
+      const response = await submitApplication('renewalPuc', payload);
+      expect(response.success).toBe(true);
+      expect(createRenewalPucStudent).toHaveBeenCalledWith(payload);
     });
   });
 });
