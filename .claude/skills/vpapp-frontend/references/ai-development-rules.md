@@ -31,6 +31,7 @@ Hard rules that AI assistants MUST follow when working on VPApp. These prevent t
 10. **Always run `./gradlew clean`** before `assembleRelease` — Wipes stale CMake cache (see `.devin/rules/instructions.md`).
 11. **Always ensure `signingConfig` points to `signingConfigs.release`** in release build type — NOT `signingConfigs.debug`.
 12. **Always use `vp:` prefixed npm scripts** for project tooling — `vp:generate`, `vp:validate`, `vp:audit`, `vp:context`.
+13. **Always bump the app version for every commit** — Before committing code/UI/config changes, increment `expo.version` in `app.json` and `version` in `package.json` (e.g. `1.1.2` → `1.1.3`), and increment `expo.android.versionCode` in `app.json` (unless already bumped for the current uncommitted change set). EAS `autoIncrement` does not bump `expo.version`, which `src/services/appUpdate.ts` uses to detect Play Store updates.
 
 ## Common AI Mistakes to Avoid
 
