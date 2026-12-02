@@ -43,7 +43,7 @@ export default function RenewalPayanaDocumentSection({ navigation }: any) {
   const handlePickFile = async (
     fieldKey: string,
     acceptedTypes: string[] = ['image/jpeg', 'image/png', 'application/pdf'],
-    maxSize: number = 10 * 1024 * 1024
+    maxSize: number = 50 * 1024 * 1024
   ) => {
     try {
       setUploadMeta((prev) => ({
@@ -146,7 +146,7 @@ export default function RenewalPayanaDocumentSection({ navigation }: any) {
       <FormSectionHeader
         icon="cloud-upload"
         title="Documents Upload"
-        subtitle="Upload clear photos or PDFs (Max: 10 MB per file)"
+        subtitle="Upload clear photos or PDFs (Max: 50 MB per file)"
       />
 
       <View style={styles.noticeContainer}>
@@ -157,84 +157,91 @@ export default function RenewalPayanaDocumentSection({ navigation }: any) {
         {/* 1. Marksheet */}
         <FileUploadField
           title="Latest Marksheet / Semester Result"
-          subtitle="Marks card of the latest semester or year (Max: 10MB)"
+          subtitle="Marks card of the latest semester or year (Max: 50MB)"
           badge="Required"
           file={documents.marksheetFile?.file}
           meta={uploadMeta.marksheetFile}
           onUpload={() => handlePickFile('marksheetFile')}
           onDelete={() => handleRemoveFile('marksheetFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 
         {/* 2. Fees Receipt */}
         <FileUploadField
           title="Fees Receipt"
-          subtitle="College / school fee receipt (Max: 10MB)"
+          subtitle="College / school fee receipt (Max: 50MB)"
           badge="Required"
           file={documents.feesReceiptFile?.file}
           meta={uploadMeta.feesReceiptFile}
           onUpload={() => handlePickFile('feesReceiptFile')}
           onDelete={() => handleRemoveFile('feesReceiptFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 
         {/* 3. Passbook */}
         <FileUploadField
           title="Student Bank Passbook 1st Page"
-          subtitle="Clear photo showing name, account number & IFSC (Max: 10MB)"
+          subtitle="Clear photo showing name, account number & IFSC (Max: 50MB)"
           badge="Required"
           file={documents.passbookFile?.file}
           meta={uploadMeta.passbookFile}
           onUpload={() => handlePickFile('passbookFile')}
           onDelete={() => handleRemoveFile('passbookFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 
         {/* 4. Selfie / Photo */}
         <FileUploadField
           title="Student Latest Selfie / Photo"
-          subtitle="Recent clear face photo or selfie (Max: 10MB)"
+          subtitle="Recent clear face photo or selfie (Max: 50MB)"
           badge="Required"
           file={documents.selfieFile?.file}
           meta={uploadMeta.selfieFile}
           onUpload={() => handlePickFile('selfieFile', ['image/jpeg', 'image/png'])}
           onDelete={() => handleRemoveFile('selfieFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png']}
         />
 
         {/* 5. Aadhaar Photo */}
         <FileUploadField
           title="Student Aadhaar Card Photo"
-          subtitle="Front side of student Aadhaar card (Max: 10MB)"
+          subtitle="Front side of student Aadhaar card (Max: 50MB)"
           badge="Required"
           file={documents.aadhaarFile?.file}
           meta={uploadMeta.aadhaarFile}
           onUpload={() => handlePickFile('aadhaarFile')}
           onDelete={() => handleRemoveFile('aadhaarFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 
         {/* 6. Thanking Letter for Donor */}
         <FileUploadField
           title="Thanking Letter for Donor"
-          subtitle="Mention your result, achievements & future plans (Max: 10MB)"
+          subtitle="Mention your result, achievements & future plans (Max: 50MB)"
           badge="Required"
           file={documents.thankingLetterFile?.file}
           meta={uploadMeta.thankingLetterFile}
           onUpload={() => handlePickFile('thankingLetterFile')}
           onDelete={() => handleRemoveFile('thankingLetterFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 
         {/* 7. CET / NEET Rank Sheet */}
         <FileUploadField
           title="CET Rank / NEET Rank Sheet"
-          subtitle="Score or rank sheet if applicable (Max: 10MB)"
+          subtitle="Score or rank sheet if applicable (Max: 50MB)"
           badge="Optional"
           file={documents.cetNeetRankSheetFile?.file}
           meta={uploadMeta.cetNeetRankSheetFile}
           onUpload={() => handlePickFile('cetNeetRankSheetFile')}
           onDelete={() => handleRemoveFile('cetNeetRankSheetFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
       </FormCard>

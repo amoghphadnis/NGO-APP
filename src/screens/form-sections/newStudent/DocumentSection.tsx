@@ -18,8 +18,8 @@ interface DocumentSectionProps {
   navigation: any;
 }
 
-// Matches the on-screen "File size should not exceed 5MB" guideline.
-const MAX_FILE_BYTES = 5 * 1024 * 1024;
+// File size limit across all upload fields (50MB).
+const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 const FILE_KEYS = [
   'sslcMarksCard',
@@ -85,14 +85,14 @@ export default function DocumentSection({ navigation }: DocumentSectionProps) {
     if (!isVideo && isVideoFile(file)) {
       updateUploadState(documentKey, {
         isUploading: false,
-        error: 'Videos are not allowed here. Please upload an image (JPG, PNG) or PDF up to 5MB.',
+        error: 'Videos are not allowed here. Please upload an image (JPG, PNG) or PDF up to 50MB.',
       });
       return;
     }
     if ((file.size ?? 0) > maxBytes) {
       updateUploadState(documentKey, {
         isUploading: false,
-        error: `File is ${((file.size ?? 0) / (1024 * 1024)).toFixed(1)}MB — exceeds the ${isVideo ? '50' : '5'}MB limit. Please choose a smaller file.`,
+        error: `File is ${((file.size ?? 0) / (1024 * 1024)).toFixed(1)}MB — exceeds the 50MB limit. Please choose a smaller file.`,
       });
       return;
     }
@@ -158,7 +158,7 @@ export default function DocumentSection({ navigation }: DocumentSectionProps) {
           <View style={styles.guidelineContainer}>
             <Text style={styles.guidelineTitle}>Document Requirements:</Text>
             <Text style={styles.guidelineText}>• All documents must be clear and readable</Text>
-            <Text style={styles.guidelineText}>• File size should not exceed 5MB (50MB for house video)</Text>
+            <Text style={styles.guidelineText}>• File size should not exceed 50MB</Text>
             <Text style={styles.guidelineText}>• Accepted formats: PDF, JPG, PNG (video for house video)</Text>
             <Text style={styles.guidelineText}>• Ensure documents are valid and not expired</Text>
           </View>
@@ -179,6 +179,7 @@ export default function DocumentSection({ navigation }: DocumentSectionProps) {
                 meta={uploadState[key]}
                 onUpload={() => handleFileUpload(key)}
                 onDelete={() => handleDeleteFile(key)}
+                maxSize={50 * 1024 * 1024}
                 acceptedTypes={FILE_LABELS[key].acceptedTypes}
               />
             </FormCard>

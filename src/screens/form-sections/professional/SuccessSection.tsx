@@ -9,7 +9,6 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
-import { isProfessionalForm } from '@/types/forms';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
 
 const FORM_TYPE_LABELS: Record<string, string> = {
@@ -25,9 +24,12 @@ export default function SuccessSection({ navigation }: any) {
   const { formData, resetForm, submissionState, currentFormType } = useFormEngineStore();
 
   // Defensive rendering for nested state
-  const personalData = isProfessionalForm(formData)
-    ? formData.personal
-    : { StudentName: '' };
+  const personalData = {
+    StudentName:
+      (formData as any)?.personal?.StudentName ||
+      (formData as any)?.personal?.studentName ||
+      '',
+  };
   // Never fabricate an ID the NGO has no record of — the real reference is
   // communicated by the office after verification.
   const applicationId = submissionState?.applicationId;

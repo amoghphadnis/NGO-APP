@@ -101,6 +101,7 @@ export const pucFormat11FamilySchema = z.object({
   HouseTypeID: z.number().min(1, { message: 'House type is required' }),
   MonthlyRent: z.number().optional(),
   ReferenceSourceID: z.number().min(1, { message: 'Reference source is required' }),
+  ReferenceSourceOther: z.string().optional(),
 });
 
 // ============================================================================

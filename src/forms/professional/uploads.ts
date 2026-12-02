@@ -34,35 +34,35 @@ export const PROFESSIONAL_UPLOAD_RULES: UploadRule[] = [
     key: PROFESSIONAL_FILE_KEYS.STUDENT_SELFIE,
     label: "Student's Selfie",
     required: false,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024,
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PROFESSIONAL_FILE_KEYS.CET_NEET_RANK_SHEET,
     label: 'CET/NEET Rank Sheet',
     required: false,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024,
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PROFESSIONAL_FILE_KEYS.DWELLING_UNIT_PHOTO,
     label: 'Dwelling Unit Photograph',
     required: false,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024,
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PROFESSIONAL_FILE_KEYS.MARKS_SHEET_12,
     label: '12th/PUC Mark Sheet',
     required: false,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024,
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PROFESSIONAL_FILE_KEYS.REQUEST_LETTER,
     label: 'Hand Written Request Letter',
     required: false,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024,
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
@@ -76,21 +76,21 @@ export const PROFESSIONAL_UPLOAD_RULES: UploadRule[] = [
     key: PROFESSIONAL_FILE_KEYS.ELECTRICITY_BILL,
     label: 'Latest Electricity bill or House/Tax/site receipts / or related documents',
     required: false,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024,
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PROFESSIONAL_FILE_KEYS.INCOME_CERTIFICATE,
     label: 'Income Certificate',
     required: false,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024,
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PROFESSIONAL_FILE_KEYS.RATION_CARD,
     label: 'Ration Card Copy (both sides)',
     required: false,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024,
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
 ];
@@ -116,9 +116,10 @@ export function validateUpload(file: any, key: string): { valid: boolean; error?
 
   // Reject videos on document/image fields
   if (!isTargetingVideo && isVideo) {
+    const limitMB = Math.round(rule.maxSize / (1024 * 1024));
     return {
       valid: false,
-      error: `${rule.label} cannot be a video. Only images (JPG, PNG) and PDF files up to 2MB are allowed.`,
+      error: `${rule.label} cannot be a video. Only images (JPG, PNG) and PDF files up to ${limitMB}MB are allowed.`,
     };
   }
 

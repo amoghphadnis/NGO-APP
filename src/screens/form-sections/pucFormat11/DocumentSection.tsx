@@ -73,10 +73,10 @@ export default function PucFormat11DocumentSection({ navigation }: any) {
       return;
     }
 
-    if (file.size && file.size > 2 * 1024 * 1024) {
+    if (file.size && file.size > 50 * 1024 * 1024) {
       updateUploadState(documentKey, {
         isUploading: false,
-        error: 'File size exceeds 2MB limit.',
+        error: 'File size exceeds 50MB limit.',
       });
       return;
     }
@@ -168,6 +168,7 @@ export default function PucFormat11DocumentSection({ navigation }: any) {
               meta={docState}
               onUpload={() => handleFileUpload(documentKey)}
               onDelete={() => handleFileRemove(documentKey)}
+              maxSize={50 * 1024 * 1024}
             />
           );
         })}

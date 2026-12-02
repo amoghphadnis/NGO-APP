@@ -51,7 +51,7 @@ describe('Semi-Professional API & Transformers', () => {
               ],
               CourseList: [
                 { Id: 1, Name: 'B.Sc Nursing' },
-                { Id: 2, Name: 'Agriculture' },
+                { Id: 2, Name: 'Agriculture ' },
               ],
               CollegeTypeList: [
                 { Id: 1, Name: 'Government' },

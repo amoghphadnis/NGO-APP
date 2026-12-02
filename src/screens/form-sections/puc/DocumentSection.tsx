@@ -129,7 +129,7 @@ export default function DocumentSection({ navigation }: any) {
           <View style={styles.guidelineContainer}>
             <Text style={styles.guidelineTitle}>Document Requirements:</Text>
             <Text style={styles.guidelineText}>• All documents must be clear and readable</Text>
-            <Text style={styles.guidelineText}>• File size should not exceed 2MB (50MB for house video)</Text>
+            <Text style={styles.guidelineText}>• File size should not exceed 50MB</Text>
             <Text style={styles.guidelineText}>• Accepted formats: PDF, JPG, JPEG, PNG (video for house video)</Text>
             <Text style={styles.guidelineText}>• All 7 documents are mandatory</Text>
           </View>
@@ -154,7 +154,7 @@ export default function DocumentSection({ navigation }: any) {
                   onUpload={() => handleFileUpload(docKey)}
                   onDelete={() => handleDeleteFile(docKey)}
                   acceptedTypes={docKey === HOUSE_VIDEO_KEY ? VIDEO_DOC_TYPES : IMAGE_DOC_TYPES}
-                  maxSize={docKey === HOUSE_VIDEO_KEY ? 50 * 1024 * 1024 : 2 * 1024 * 1024}
+                  maxSize={50 * 1024 * 1024}
                 />
               </FormCard>
             </React.Fragment>

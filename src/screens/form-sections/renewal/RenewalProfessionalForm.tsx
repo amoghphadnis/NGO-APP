@@ -814,12 +814,13 @@ export default function RenewalProfessionalForm({ navigation }: Props) {
             {/* College Front Photo */}
             <FileUploadField
               title="Student's Photo in Front of College"
-              subtitle="Upload 1 file. Max 10 MB."
+              subtitle="Upload 1 file. Max 50 MB."
               badge="Required"
               file={collegeFrontFile?.file}
               meta={uploadMeta.collegeFrontPhotoFile}
               onUpload={() => handlePickFile('collegeFrontPhotoFile')}
               onDelete={() => handleDeleteFile('collegeFrontPhotoFile')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png']}
             />
 

@@ -127,6 +127,8 @@ export default function ProfessionalFormat11DocumentSection({ navigation }: any)
               meta={docState}
               onUpload={() => handleFileUpload(rule.key, rule.acceptedTypes, rule.maxSize)}
               onDelete={() => handleFileRemove(rule.key)}
+              maxSize={rule.maxSize}
+              acceptedTypes={rule.acceptedTypes}
             />
           );
         })}

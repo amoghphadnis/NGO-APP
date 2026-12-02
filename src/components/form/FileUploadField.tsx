@@ -27,7 +27,7 @@ export default function FileUploadField({
   onView,
   onDelete,
   onCancel,
-  maxSize = 5 * 1024 * 1024, // 5MB default
+  maxSize = 50 * 1024 * 1024, // 50MB default
   acceptedTypes = ['image/jpeg', 'image/png', 'application/pdf'],
 }: FileUploadFieldProps) {
   const getVariant = () => {
