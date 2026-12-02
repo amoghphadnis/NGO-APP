@@ -87,7 +87,7 @@ export interface NavigationProps {
 
 // Type guards for safe form operations
 export const isProfessionalForm = (data: FormDataUnion): data is ProfessionalFormValues => {
-  return data && 'personal' in data && 'family' in data && 'StudentName' in (data as any).personal && !('category' in data) && !('bank' in data);
+  return data && 'personal' in data && 'family' in data && 'academic' in data && 'PUPercentage' in (data as any).academic && 'StudentName' in (data as any).personal && !('category' in data) && !('bank' in data);
 };
 
 export const isPUCForm = (data: FormDataUnion): data is PucFormValues => {

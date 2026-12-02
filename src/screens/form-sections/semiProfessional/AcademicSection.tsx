@@ -4,7 +4,6 @@ import { Controller, useForm } from 'react-hook-form';
 import { Alert } from 'react-native';
 
 import { getSemiProfessionalDropdowns } from '@/api/semiProfessionalApi';
-import { listSemiProfessionalCourses } from '@/api/semiProfessionalCoursesApi';
 import DecimalInputField from '@/components/common/DecimalInputField';
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
@@ -27,13 +26,15 @@ const FALLBACK_SEMI_PROF_COURSES: Option<number>[] = [
 export default function AcademicSection({ navigation }: any) {
   const { updateSectionData, markStepComplete, updateValidationState, formData } = useFormEngineStore();
 
-  const [courseOptions, setCourseOptions] = useState<Option<number>[]>(FALLBACK_SEMI_PROF_COURSES);
+  const [courseOptions, setCourseOptions] = useState<Option<number>[]>([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
 
   useEffect(() => {
+    let mounted = true;
     async function loadCourses() {
       try {
         const dropdownRes = await getSemiProfessionalDropdowns();
+        if (!mounted) return;
         if (dropdownRes.success && dropdownRes.data?.semiProfessionalCourses?.length) {
           setCourseOptions(dropdownRes.data.semiProfessionalCourses.map((c) => ({
             value: Number(c.value),
@@ -42,24 +43,22 @@ export default function AcademicSection({ navigation }: any) {
           return;
         }
 
-        const res = await listSemiProfessionalCourses();
-        if (res.success && res.data?.length) {
-          setCourseOptions(res.data.map((c) => ({
-            value: c.CourseId,
-            label: c.CourseName,
-          })));
-          return;
-        }
-
         setCourseOptions(FALLBACK_SEMI_PROF_COURSES);
       } catch (err) {
         console.warn('[AcademicSection] Error loading courses, using fallback:', err);
-        setCourseOptions(FALLBACK_SEMI_PROF_COURSES);
+        if (mounted) {
+          setCourseOptions(FALLBACK_SEMI_PROF_COURSES);
+        }
       } finally {
-        setLoadingCourses(false);
+        if (mounted) {
+          setLoadingCourses(false);
+        }
       }
     }
     loadCourses();
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const academicData = (formData as any).academic ?? {

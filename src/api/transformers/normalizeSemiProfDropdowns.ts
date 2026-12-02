@@ -115,7 +115,7 @@ function normalizeGenericDropdown(data: any[]): NormalizedDropdownOption[] {
   return data
     .map((item) => ({
       value: item.Id ?? item.ID ?? item.id ?? item.value ?? item.Value ?? item.PlaceID ?? item.DistrictID ?? item.CourseID,
-      label: item.Name ?? item.name ?? item.label ?? item.Text ?? item.PlaceName ?? item.DistrictName ?? item.CourseName ?? '',
+      label: String(item.Name ?? item.name ?? item.label ?? item.Text ?? item.PlaceName ?? item.DistrictName ?? item.CourseName ?? '').trim(),
     }))
     .filter((item) => item.value !== undefined && item.value !== null && item.value !== '');
 }

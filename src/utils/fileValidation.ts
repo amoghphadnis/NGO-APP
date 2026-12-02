@@ -1,7 +1,7 @@
 import { UploadableFile } from '@/types/api';
 import { ALLOWED_DOCUMENT_MIME_TYPES, MAX_FILE_SIZE_BYTES } from '@/constants/formOptions';
 
-export const MAX_DOCUMENT_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
+export const MAX_DOCUMENT_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 export const MAX_VIDEO_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 
 export const VIDEO_EXTENSIONS = ['.mp4', '.mov', '.avi', '.mkv', '.webm', '.3gp', '.wmv', '.m4v'];
@@ -40,15 +40,15 @@ export const validateFileType = (file: UploadableFile): FileValidationResult => 
   if (isVideoFile(file)) {
     return {
       isValid: false,
-      error: 'Videos are not allowed. Please upload an image (JPG, PNG) or PDF document (max 2MB)',
+      error: 'Videos are not allowed. Please upload an image (JPG, PNG) or PDF document (max 50MB)',
     };
   }
 
-  // Check file size (2MB limit for document/image files)
+  // Check file size (50MB limit for document/image files)
   if (file.size && file.size > MAX_DOCUMENT_SIZE_BYTES) {
     return {
       isValid: false,
-      error: 'File size exceeds 2MB limit (maximum allowed: 2MB)',
+      error: 'File size exceeds 50MB limit (maximum allowed: 50MB)',
     };
   }
 
@@ -116,15 +116,15 @@ export const validateDocumentUpload = (file: UploadableFile, label: string = 'Do
   if (isVideoFile(file)) {
     return {
       isValid: false,
-      error: `${label} cannot be a video. Only images (JPG, PNG) and PDF files up to 2MB are allowed.`,
+      error: `${label} cannot be a video. Only images (JPG, PNG) and PDF files up to 50MB are allowed.`,
     };
   }
 
-  // Max 2MB for images and PDFs
+  // Max 50MB for images and PDFs
   if (file.size && file.size > MAX_DOCUMENT_SIZE_BYTES) {
     return {
       isValid: false,
-      error: `${label} exceeds 2MB limit (maximum allowed: 2MB)`,
+      error: `${label} exceeds 50MB limit (maximum allowed: 50MB)`,
     };
   }
 

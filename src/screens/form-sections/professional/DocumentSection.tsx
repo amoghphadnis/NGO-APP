@@ -101,7 +101,7 @@ export default function DocumentSection({ navigation }: any) {
           meta={uploadState[fileKey]}
           onUpload={() => handleFileUpload(fileKey)}
           onDelete={() => handleDeleteFile(fileKey)}
-          maxSize={rule?.maxSize ?? 2 * 1024 * 1024}
+          maxSize={rule?.maxSize ?? 50 * 1024 * 1024}
           acceptedTypes={rule?.acceptedTypes ?? ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf']}
         />
       </FormCard>

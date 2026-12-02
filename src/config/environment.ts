@@ -24,6 +24,6 @@ export const environment = {
   API_RETRY_ATTEMPTS: 3,
   LOG_LEVEL: 'INFO',
   ENABLE_DEBUG_LOGGING: __DEV__,
-  MAX_FILE_SIZE: 5 * 1024 * 1024, // 5MB for documents
-  MAX_IMAGE_SIZE: 2 * 1024 * 1024, // 2MB for images
+  MAX_FILE_SIZE: 50 * 1024 * 1024, // 50MB for documents
+  MAX_IMAGE_SIZE: 50 * 1024 * 1024, // 50MB for images
 } as const;

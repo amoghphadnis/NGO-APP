@@ -135,7 +135,7 @@ export const ALLOWED_DOCUMENT_MIME_TYPES = [
   ...ALLOWED_IMAGE_MIME_TYPES,
 ] as const;
 
-export const MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
+export const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 
 // Combined size of ALL attachments in one submission. Must stay below the
 // backend's IIS maxAllowedContentLength (150MB = 157286400 bytes) — exceeding it

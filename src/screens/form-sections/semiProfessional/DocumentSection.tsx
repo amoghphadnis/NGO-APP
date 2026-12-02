@@ -18,15 +18,15 @@ import { useFormEngineStore } from '../../../store/useFormEngineStore';
 const VIDEO_TYPES = ['video/mp4', 'video/avi', 'video/x-msvideo', 'video/mov', 'video/quicktime', 'video/x-m4v', 'video/3gpp', 'video/webm'];
 
 const DOC_KEYS = [
-  { key: SEMI_PROFESSIONAL_FILE_KEYS.STUDENT_SELFIE, label: "Student's Selfie *", subtitle: 'Upload a recent selfie/photo (JPG/PNG, max 2MB)' },
-  { key: SEMI_PROFESSIONAL_FILE_KEYS.CET_RANK_SHEET, label: 'CET Rank Sheet *', subtitle: 'Upload CET rank sheet (PDF/JPG/PNG, max 2MB)' },
-  { key: SEMI_PROFESSIONAL_FILE_KEYS.PT_RANK_SHEET, label: 'Agriculture/Veterinary/Horticulture (PT Rank) *', subtitle: 'Upload PT rank sheet (PDF/JPG/PNG, max 2MB)' },
-  { key: SEMI_PROFESSIONAL_FILE_KEYS.DWELLING_UNIT_PHOTO, label: 'Dwelling Unit Photograph *', subtitle: 'Upload a photo of your house (JPG/PNG, max 2MB)' },
-  { key: SEMI_PROFESSIONAL_FILE_KEYS.MARKS_SHEET_12, label: 'PUC II / 12th Marks Sheet *', subtitle: 'Upload 12th marks sheet (PDF/JPG/PNG, max 2MB)' },
+  { key: SEMI_PROFESSIONAL_FILE_KEYS.STUDENT_SELFIE, label: "Student's Selfie *", subtitle: 'Upload a recent selfie/photo (JPG/PNG, max 50MB)' },
+  { key: SEMI_PROFESSIONAL_FILE_KEYS.CET_RANK_SHEET, label: 'CET Rank Sheet *', subtitle: 'Upload CET rank sheet (PDF/JPG/PNG, max 50MB)' },
+  { key: SEMI_PROFESSIONAL_FILE_KEYS.PT_RANK_SHEET, label: 'Agriculture/Veterinary/Horticulture (PT Rank) *', subtitle: 'Upload PT rank sheet (PDF/JPG/PNG, max 50MB)' },
+  { key: SEMI_PROFESSIONAL_FILE_KEYS.DWELLING_UNIT_PHOTO, label: 'Dwelling Unit Photograph *', subtitle: 'Upload a photo of your house (JPG/PNG, max 50MB)' },
+  { key: SEMI_PROFESSIONAL_FILE_KEYS.MARKS_SHEET_12, label: 'PUC II / 12th Marks Sheet *', subtitle: 'Upload 12th marks sheet (PDF/JPG/PNG, max 50MB)' },
   { key: SEMI_PROFESSIONAL_FILE_KEYS.HOUSE_VIDEO, label: 'Short Video of the House *', subtitle: 'Please record a short video of your house, starting from the outside and moving inside, the video should cover all rooms, including the kitchen, and must be recorded in landscape mode (MP4/AVI/MOV/MKV/WMV/3GP/WEBM, max 50MB)' },
-  { key: SEMI_PROFESSIONAL_FILE_KEYS.ELECTRICITY_BILL, label: 'Latest Electricity bill or Bhagyajyothi connection related document *', subtitle: 'Upload electricity bill or connection document (JPG/PNG, max 2MB)' },
-  { key: SEMI_PROFESSIONAL_FILE_KEYS.INCOME_CERTIFICATE, label: 'Income Certificate *', subtitle: 'Upload income certificate (JPG/PNG, max 2MB)' },
-  { key: SEMI_PROFESSIONAL_FILE_KEYS.RATION_CARD, label: 'Ration Card Copy (both sides) *', subtitle: 'Upload both sides of ration card (JPG/PNG, max 2MB)' },
+  { key: SEMI_PROFESSIONAL_FILE_KEYS.ELECTRICITY_BILL, label: 'Latest Electricity bill or Bhagyajyothi connection related document *', subtitle: 'Upload electricity bill or connection document (JPG/PNG/PDF, max 50MB)' },
+  { key: SEMI_PROFESSIONAL_FILE_KEYS.INCOME_CERTIFICATE, label: 'Income Certificate *', subtitle: 'Upload income certificate (JPG/PNG/PDF, max 50MB)' },
+  { key: SEMI_PROFESSIONAL_FILE_KEYS.RATION_CARD, label: 'Ration Card Copy (both sides) *', subtitle: 'Upload both sides of ration card (JPG/PNG/PDF, max 50MB)' },
 ];
 
 export default function DocumentSection({ navigation }: any) {
@@ -118,7 +118,7 @@ export default function DocumentSection({ navigation }: any) {
               meta={uploadState[doc.key]}
               onUpload={() => handleFileUpload(doc.key)}
               onDelete={() => handleDeleteFile(doc.key)}
-              maxSize={rule?.maxSize ?? 2 * 1024 * 1024}
+              maxSize={rule?.maxSize ?? 50 * 1024 * 1024}
               acceptedTypes={isVideo ? VIDEO_TYPES : rule?.acceptedTypes ?? ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf']}
             />
           </FormCard>
@@ -142,7 +142,7 @@ export default function DocumentSection({ navigation }: any) {
           <View style={styles.guidelineItem}>
             <Text style={styles.guidelineBullet}>•</Text>
             <Text style={styles.guidelineText}>
-              Documents must be clear, readable, and not exceed 2MB (50MB for video)
+              Documents must be clear, readable, and not exceed 50MB
             </Text>
           </View>
           <View style={styles.guidelineItem}>

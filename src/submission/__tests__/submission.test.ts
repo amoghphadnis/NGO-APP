@@ -3,7 +3,14 @@
  * Tests the payload preparation and submission flow
  */
 
-import { PayanaFormValues, PucFormValues } from '@/types/forms';
+import { APP_TITLES, DASHBOARD_MENU_ITEMS } from '@/config/appContent';
+import { PROFESSIONAL_UPLOAD_RULES, validateUpload as validateProfUpload } from '@/forms/professional/uploads';
+import { PROFESSIONAL_FORMAT11_UPLOAD_RULES } from '@/forms/professionalFormat11/uploads';
+import { validateUpload as validatePucUpload } from '@/forms/puc/uploads';
+import { PUC_FORMAT11_UPLOAD_RULES } from '@/forms/pucFormat11/uploads';
+import { validateSemiProfUpload } from '@/forms/semiProfessional/uploads';
+import { validateDocumentUpload, validateFileType } from '@/utils/fileValidation';
+import { isProfessionalForm, isPUCForm, PayanaFormValues, PucFormValues } from '@/types/forms';
 import { SemiProfessionalFormValues } from '@/validation/semiProfessionalSchemas';
 import { preparePayload } from '../preparePayload';
 import { submitApplication } from '../submit';
@@ -1201,6 +1208,121 @@ describe('Form Submission', () => {
       const response = await submitApplication('renewalPayana', payload);
       expect(response.success).toBe(true);
       expect(createRenewalPayanaStudent).toHaveBeenCalledWith(payload);
+    });
+
+    it('should always append ReferenceSourceOther and optional SQL parameters for puc', () => {
+      const mockFormData = buildValidPucFormat11({
+        contact: {
+          Email: '',
+          ContactNumber: '9876543210',
+          AlternateNumber: '',
+        },
+        family: {
+          FatherName: 'Test Father',
+          MotherName: 'Test Mother',
+          FatherOccupation: 1,
+          MotherOccupation: 2,
+          TotalFamilyMembers: 4,
+          FamilyAnnualIncome: 50000,
+          CasteCategoryID: 3,
+          HouseTypeID: 1,
+          ReferenceSourceID: 1,
+          ReferenceSourceOther: '',
+        },
+      });
+
+      const payload = preparePayload('puc', mockFormData);
+      const keys = formDataKeys(payload);
+
+      expect(keys).toContain('ReferenceSourceOther');
+      expect(keys).toContain('OtherDistrict');
+      expect(keys).toContain('Email');
+      expect(keys).toContain('AlternateNumber');
+      expect(keys).toContain('TotalMarks');
+      expect(keys).toContain('HouseVisitLink');
+      expect((payload as any).get('ReferenceSourceOther')).toBe('');
+      expect((payload as any).get('CasteCategoryID')).toBe('3');
+    });
+
+    it('should forward custom ReferenceSourceOther value when Other is selected for puc', () => {
+      const mockFormData = buildValidPucFormat11({
+        family: {
+          FatherName: 'Test Father',
+          MotherName: 'Test Mother',
+          FatherOccupation: 1,
+          MotherOccupation: 2,
+          TotalFamilyMembers: 4,
+          FamilyAnnualIncome: 50000,
+          HouseTypeID: 1,
+          ReferenceSourceID: 4,
+          ReferenceSourceOther: 'School Teacher',
+        },
+      });
+
+      const payload = preparePayload('puc', mockFormData);
+      expect((payload as any).get('ReferenceSourceID')).toBe('4');
+      expect((payload as any).get('ReferenceSourceOther')).toBe('School Teacher');
+    });
+  });
+
+  describe('PUC-I Upload Limits, Type Guards & Labels', () => {
+    it('should allow PUC-I document uploads up to 50 MB and reject over 50 MB', () => {
+      const fiftyMb = 50 * 1024 * 1024;
+      const tenMb = 10 * 1024 * 1024;
+      const fiftyOneMb = 51 * 1024 * 1024;
+
+      expect(
+        validatePucUpload(
+          { name: 'marks.pdf', type: 'application/pdf', size: tenMb },
+          'SSLCMarksCard',
+        ).valid,
+      ).toBe(true);
+
+      expect(
+        validatePucUpload(
+          { name: 'marks.pdf', type: 'application/pdf', size: fiftyMb },
+          'SSLCMarksCard',
+        ).valid,
+      ).toBe(true);
+
+      const overLimit = validatePucUpload(
+        { name: 'marks.pdf', type: 'application/pdf', size: fiftyOneMb },
+        'SSLCMarksCard',
+      );
+      expect(overLimit.valid).toBe(false);
+      expect(overLimit.error).toContain('50MB');
+    });
+
+    it('should allow 50 MB PDF uploads across Professional, Semi-Professional, Format 1.1, and shared validators', () => {
+      const fiftyMb = 50 * 1024 * 1024;
+      const fiftyOneMb = 51 * 1024 * 1024;
+      const pdf50 = { uri: 'file://doc.pdf', name: 'doc.pdf', type: 'application/pdf', size: fiftyMb };
+      const pdf51 = { uri: 'file://doc.pdf', name: 'doc.pdf', type: 'application/pdf', size: fiftyOneMb };
+
+      expect(validateProfUpload(pdf50, 'MarksSheet12').valid).toBe(true);
+      expect(validateProfUpload(pdf51, 'MarksSheet12').valid).toBe(false);
+
+      expect(validateSemiProfUpload(pdf50, 'marksSheet12').valid).toBe(true);
+      expect(validateSemiProfUpload(pdf51, 'marksSheet12').valid).toBe(false);
+
+      expect(validateDocumentUpload(pdf50, 'Marks Card').isValid).toBe(true);
+      expect(validateDocumentUpload(pdf51, 'Marks Card').isValid).toBe(false);
+      expect(validateFileType(pdf50).isValid).toBe(true);
+
+      expect(PROFESSIONAL_UPLOAD_RULES.every((r) => r.maxSize >= fiftyMb)).toBe(true);
+      expect(PUC_FORMAT11_UPLOAD_RULES.every((r) => r.maxSize >= fiftyMb)).toBe(true);
+      expect(PROFESSIONAL_FORMAT11_UPLOAD_RULES.every((r) => r.maxSize >= fiftyMb)).toBe(true);
+    });
+
+    it('should distinguish PUC form data from Professional form data', () => {
+      const pucData = buildValidPucFormat11();
+      expect(isPUCForm(pucData)).toBe(true);
+      expect(isProfessionalForm(pucData)).toBe(false);
+    });
+
+    it('should label renewalPuc menu item as Renewal Application', () => {
+      expect(APP_TITLES.renewalPuc).toBe('Renewal Application');
+      expect(DASHBOARD_MENU_ITEMS.renewalPuc.label).toBe('Renewal Application');
     });
   });
 });

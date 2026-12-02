@@ -180,7 +180,7 @@ export default function RenewalPUCForm({ navigation }: Props) {
     })();
   }, []);
 
-  const handlePickFile = async (key: FileKey, acceptedTypes?: string[], maxSize: number = 5 * 1024 * 1024) => {
+  const handlePickFile = async (key: FileKey, acceptedTypes?: string[], maxSize: number = 50 * 1024 * 1024) => {
     setUploadMeta((prev) => ({
       ...prev,
       [key]: { isUploading: true, uploaded: false, error: undefined, progress: 0 },
@@ -271,7 +271,7 @@ export default function RenewalPUCForm({ navigation }: Props) {
           <Ionicons name="checkmark-circle" size={80} color={colors.success} />
           <Text style={styles.successTitle}>Application Submitted!</Text>
           <Text style={styles.successSubtitle}>
-            Your Renewal PUC application has been received successfully.
+            Your Renewal Application has been received successfully.
           </Text>
           {renewalId ? (
             <View style={styles.renewalIdCard}>
@@ -344,7 +344,7 @@ export default function RenewalPUCForm({ navigation }: Props) {
           <FormCard>
             <Text style={styles.boxHeading}>Guidelines</Text>
             <Text style={styles.boxItem}>• Please read all the instructions carefully before filling out the application.</Text>
-            <Text style={styles.boxItem}>• Ensure that the email address provided is continuously functional and checked regularly.</Text>
+            <Text style={styles.boxItem}>• Ensure the online application is completed with accurate and relevant information.</Text>
             <Text style={styles.boxItem}>• The contact number provided must remain active for communication regarding the scholarship.</Text>
 
             <View style={styles.divider} />
@@ -1109,12 +1109,13 @@ export default function RenewalPUCForm({ navigation }: Props) {
             {/* 1. Latest Mark sheet / Semester Result */}
             <FileUploadField
               title="Latest Mark sheet / Semester Result"
-              subtitle="Upload 1 file. Max 5 MB."
+              subtitle="Upload 1 file. Max 50 MB."
               badge="Required"
               file={marksheetFile?.file}
               meta={uploadMeta.marksheet}
               onUpload={() => handlePickFile('marksheet')}
               onDelete={() => handleDeleteFile('marksheet')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
             />
             {formState.errors.marksheet?.message ? (
@@ -1124,60 +1125,65 @@ export default function RenewalPUCForm({ navigation }: Props) {
             {/* 2. Thanking Letter to the Donor */}
             <FileUploadField
               title="Thanking Letter to the Donor"
-              subtitle="Mention result, achievements & placements. Max 5 MB."
+              subtitle="Mention result, achievements & placements. Max 50 MB."
               badge="Required"
               file={thankingLetterFile?.file}
               meta={uploadMeta.thankingLetter}
               onUpload={() => handlePickFile('thankingLetter')}
               onDelete={() => handleDeleteFile('thankingLetter')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
             />
 
             {/* 3. Thanking Letter to the Volunteer */}
             <FileUploadField
               title="Thanking Letter to the Volunteer"
-              subtitle="Upload volunteer letter. Max 5 MB."
+              subtitle="Upload volunteer letter. Max 50 MB."
               badge="Required"
               file={thankingVolunteerLetterFile?.file}
               meta={uploadMeta.thankingVolunteerLetter}
               onUpload={() => handlePickFile('thankingVolunteerLetter')}
               onDelete={() => handleDeleteFile('thankingVolunteerLetter')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
             />
 
             {/* 4. Student Bank Passbook (First Page) */}
             <FileUploadField
               title="Student Bank Passbook (First Page)"
-              subtitle="Passbook first page with account & IFSC. Max 5 MB."
+              subtitle="Passbook first page with account & IFSC. Max 50 MB."
               badge="Required"
               file={passbookFile?.file}
               meta={uploadMeta.passbook}
               onUpload={() => handlePickFile('passbook')}
               onDelete={() => handleDeleteFile('passbook')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
             />
 
             {/* 5. Student Latest Selfie / Photo */}
             <FileUploadField
               title="Student Latest Selfie / Photo"
-              subtitle="Recent photograph or selfie. Max 5 MB."
+              subtitle="Recent photograph or selfie. Max 50 MB."
               badge="Required"
               file={photoFile?.file}
               meta={uploadMeta.photo}
               onUpload={() => handlePickFile('photo')}
               onDelete={() => handleDeleteFile('photo')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png']}
             />
 
             {/* 6. College Fees Receipt */}
             <FileUploadField
               title="College Fees Receipt"
-              subtitle="Fee payment receipt copy. Max 5 MB."
+              subtitle="Fee payment receipt copy. Max 50 MB."
               badge="Required"
               file={feesReceiptFile?.file}
               meta={uploadMeta.feesReceipt}
               onUpload={() => handlePickFile('feesReceipt')}
               onDelete={() => handleDeleteFile('feesReceipt')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
             />
 

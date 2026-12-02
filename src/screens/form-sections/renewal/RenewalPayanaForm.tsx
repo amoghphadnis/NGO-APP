@@ -821,83 +821,90 @@ export default function RenewalPayanaForm({ navigation }: Props) {
           <FormCard>
             <Text style={styles.docNote}>
               Make sure you upload clear photos of all documents.{'\n'}
-              Only one file per document is allowed (Max: 5 MB).
+              Only one file per document is allowed (Max: 50 MB).
             </Text>
 
             <FileUploadField
               title="Latest Marksheet / Semester Result"
-              subtitle="Max file size: 5 MB"
+              subtitle="Max file size: 50 MB"
               badge="Optional"
               file={marksheet?.file}
               meta={uploadMeta.marksheetFile}
               onUpload={() => handlePickFile('marksheetFile')}
               onDelete={() => handleDeleteFile('marksheetFile')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
             />
 
             <FileUploadField
               title="Fees Receipt"
-              subtitle="Max file size: 5 MB"
+              subtitle="Max file size: 50 MB"
               badge="Optional"
               file={feesReceipt?.file}
               meta={uploadMeta.feesReceiptFile}
               onUpload={() => handlePickFile('feesReceiptFile')}
               onDelete={() => handleDeleteFile('feesReceiptFile')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
             />
 
             <FileUploadField
               title="Student Bank Passbook (First Page)"
-              subtitle="Max file size: 5 MB"
+              subtitle="Max file size: 50 MB"
               badge="Optional"
               file={passbook?.file}
               meta={uploadMeta.passbookFile}
               onUpload={() => handlePickFile('passbookFile')}
               onDelete={() => handleDeleteFile('passbookFile')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
             />
 
             <FileUploadField
               title="Student Latest Selfie / Photo"
-              subtitle="Max file size: 5 MB"
+              subtitle="Max file size: 50 MB"
               badge="Optional"
               file={selfie?.file}
               meta={uploadMeta.selfieFile}
               onUpload={() => handlePickFile('selfieFile')}
               onDelete={() => handleDeleteFile('selfieFile')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png']}
             />
 
             <FileUploadField
               title="Student Aadhaar Card Photo"
-              subtitle="Max file size: 5 MB"
+              subtitle="Max file size: 50 MB"
               badge="Optional"
               file={aadhaar?.file}
               meta={uploadMeta.aadhaarFile}
               onUpload={() => handlePickFile('aadhaarFile')}
               onDelete={() => handleDeleteFile('aadhaarFile')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
             />
 
             <FileUploadField
               title="Thanking Letter"
-              subtitle="Max file size: 5 MB"
+              subtitle="Max file size: 50 MB"
               badge="Optional"
               file={thankingLetter?.file}
               meta={uploadMeta.thankingLetterFile}
               onUpload={() => handlePickFile('thankingLetterFile')}
               onDelete={() => handleDeleteFile('thankingLetterFile')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
             />
 
             <FileUploadField
               title="CET / NEET Rank Sheet"
-              subtitle="Max file size: 5 MB"
+              subtitle="Max file size: 50 MB"
               badge="Optional"
               file={cetNeetRankSheet?.file}
               meta={uploadMeta.cetNeetRankSheetFile}
               onUpload={() => handlePickFile('cetNeetRankSheetFile')}
               onDelete={() => handleDeleteFile('cetNeetRankSheetFile')}
+              maxSize={50 * 1024 * 1024}
               acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
             />
           </FormCard>

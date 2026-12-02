@@ -45,7 +45,7 @@ export default function RenewalPucDocumentSection({ navigation }: any) {
   const handlePickFile = async (
     fieldKey: string,
     acceptedTypes: string[] = ['image/jpeg', 'image/png', 'application/pdf'],
-    maxSize: number = 5 * 1024 * 1024
+    maxSize: number = 50 * 1024 * 1024
   ) => {
     try {
       setUploadMeta((prev) => ({
@@ -150,72 +150,78 @@ export default function RenewalPucDocumentSection({ navigation }: any) {
         {/* 1. Latest Mark sheet / Semester Result (Required) */}
         <FileUploadField
           title="Latest Mark sheet / Semester Result"
-          subtitle="Upload 1 file. Max 5 MB."
+          subtitle="Upload 1 file. Max 50 MB."
           badge="Required"
           file={documents.marksheet?.file}
           meta={uploadMeta.marksheet}
           onUpload={() => handlePickFile('marksheet')}
           onDelete={() => handleDeleteFile('marksheet')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 
         {/* 2. Thanking Letter to the Donor */}
         <FileUploadField
           title="Thanking Letter to the Donor"
-          subtitle="Mention result, achievements & placements. Max 5 MB."
+          subtitle="Mention result, achievements & placements. Max 50 MB."
           badge="Optional"
           file={documents.thankingLetter?.file}
           meta={uploadMeta.thankingLetter}
           onUpload={() => handlePickFile('thankingLetter')}
           onDelete={() => handleDeleteFile('thankingLetter')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 
         {/* 3. Thanking Letter to the Volunteer */}
         <FileUploadField
           title="Thanking Letter to the Volunteer"
-          subtitle="Upload volunteer letter. Max 5 MB."
+          subtitle="Upload volunteer letter. Max 50 MB."
           badge="Optional"
           file={documents.thankingVolunteerLetter?.file}
           meta={uploadMeta.thankingVolunteerLetter}
           onUpload={() => handlePickFile('thankingVolunteerLetter')}
           onDelete={() => handleDeleteFile('thankingVolunteerLetter')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 
         {/* 4. Student Bank Passbook (First Page) */}
         <FileUploadField
           title="Student Bank Passbook (First Page)"
-          subtitle="Passbook first page with account & IFSC. Max 5 MB."
+          subtitle="Passbook first page with account & IFSC. Max 50 MB."
           badge="Optional"
           file={documents.passbook?.file}
           meta={uploadMeta.passbook}
           onUpload={() => handlePickFile('passbook')}
           onDelete={() => handleDeleteFile('passbook')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 
         {/* 5. Student Latest Selfie / Photo */}
         <FileUploadField
           title="Student Latest Selfie / Photo"
-          subtitle="Recent photograph or selfie. Max 5 MB."
+          subtitle="Recent photograph or selfie. Max 50 MB."
           badge="Optional"
           file={documents.photo?.file}
           meta={uploadMeta.photo}
           onUpload={() => handlePickFile('photo', ['image/jpeg', 'image/png'])}
           onDelete={() => handleDeleteFile('photo')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png']}
         />
 
         {/* 6. College Fees Receipt */}
         <FileUploadField
           title="College Fees Receipt"
-          subtitle="Fee payment receipt copy. Max 5 MB."
+          subtitle="Fee payment receipt copy. Max 50 MB."
           badge="Optional"
           file={documents.feesReceipt?.file}
           meta={uploadMeta.feesReceipt}
           onUpload={() => handlePickFile('feesReceipt')}
           onDelete={() => handleDeleteFile('feesReceipt')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 

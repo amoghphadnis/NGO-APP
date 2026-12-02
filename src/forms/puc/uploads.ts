@@ -18,42 +18,42 @@ export const PUC_UPLOAD_RULES: UploadRule[] = [
     key: PUC_FILE_KEYS.SSLC_MARKS_CARD,
     label: 'SSLC Marks Card',
     required: true,
-    maxSize: 2 * 1024 * 1024, // 2MB
+    maxSize: 50 * 1024 * 1024, // 50MB
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PUC_FILE_KEYS.STUDENT_PHOTO,
     label: 'Student Photo',
     required: true,
-    maxSize: 2 * 1024 * 1024, // 2MB
+    maxSize: 50 * 1024 * 1024, // 50MB
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png'],
   },
   {
     key: PUC_FILE_KEYS.ELECTRICITY_BILL,
     label: 'Electricity Bill',
     required: true,
-    maxSize: 2 * 1024 * 1024, // 2MB
+    maxSize: 50 * 1024 * 1024, // 50MB
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PUC_FILE_KEYS.RATION_CARD,
     label: 'Ration Card',
     required: true,
-    maxSize: 2 * 1024 * 1024, // 2MB
+    maxSize: 50 * 1024 * 1024, // 50MB
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PUC_FILE_KEYS.INCOME_CERTIFICATE,
     label: 'Income Certificate',
     required: true,
-    maxSize: 2 * 1024 * 1024, // 2MB
+    maxSize: 50 * 1024 * 1024, // 50MB
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PUC_FILE_KEYS.FAMILY_PHOTO,
     label: 'Family Photo',
     required: true,
-    maxSize: 2 * 1024 * 1024, // 2MB
+    maxSize: 50 * 1024 * 1024, // 50MB
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png'],
   },
   {
@@ -75,35 +75,35 @@ export const PUC_FORMAT11_UPLOAD_RULES: UploadRule[] = [
     key: PUC_FORMAT11_FILE_KEYS.STUDENT_SELFIE,
     label: 'Student Selfie',
     required: true,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024, // 50MB
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PUC_FORMAT11_FILE_KEYS.SSLC_MARKS_CARD,
     label: 'SSLC Marks Card',
     required: true,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024, // 50MB
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PUC_FORMAT11_FILE_KEYS.ELECTRICITY_BILL,
     label: 'Electricity Bill',
     required: true,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024, // 50MB
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PUC_FORMAT11_FILE_KEYS.RATION_CARD,
     label: 'Ration Card',
     required: true,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024, // 50MB
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
   {
     key: PUC_FORMAT11_FILE_KEYS.DWELLING_UNIT_PHOTO,
     label: 'Dwelling Unit Photo',
     required: true,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024, // 50MB
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png'],
   },
   {
@@ -117,7 +117,7 @@ export const PUC_FORMAT11_UPLOAD_RULES: UploadRule[] = [
     key: PUC_FORMAT11_FILE_KEYS.INCOME_CERTIFICATE,
     label: 'Income Certificate',
     required: true,
-    maxSize: 2 * 1024 * 1024,
+    maxSize: 50 * 1024 * 1024, // 50MB
     acceptedTypes: ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'],
   },
 ];
@@ -149,9 +149,10 @@ export function validateUpload(file: any, key: string): { valid: boolean; error?
 
   // If this is a document/image field but a video was selected, reject it immediately
   if (!isTargetingVideo && isVideo) {
+    const limitMB = Math.round(rule.maxSize / (1024 * 1024));
     return {
       valid: false,
-      error: `${rule.label} cannot be a video. Only images (JPG, PNG) and PDF files up to 2MB are allowed.`,
+      error: `${rule.label} cannot be a video. Only images (JPG, PNG) and PDF files up to ${limitMB}MB are allowed.`,
     };
   }
 

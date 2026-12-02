@@ -46,7 +46,7 @@ export default function RenewalProfessionalDocumentSection({ navigation }: any) 
   const handlePickFile = async (
     fieldKey: string,
     acceptedTypes: string[] = ['image/jpeg', 'image/png', 'application/pdf'],
-    maxSize: number = 5 * 1024 * 1024
+    maxSize: number = 50 * 1024 * 1024
   ) => {
     try {
       setUploadMeta((prev) => ({
@@ -159,84 +159,91 @@ export default function RenewalProfessionalDocumentSection({ navigation }: any) 
         {/* 1. Latest Mark sheet / Semester result */}
         <FileUploadField
           title="Latest Mark sheet / Semester result"
-          subtitle="Upload 1 file. Max 5 MB."
+          subtitle="Upload 1 file. Max 50 MB."
           badge="Required"
           file={documents.latestMarksheetFile?.file}
           meta={uploadMeta.latestMarksheetFile}
           onUpload={() => handlePickFile('latestMarksheetFile')}
           onDelete={() => handleDeleteFile('latestMarksheetFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 
         {/* 2. Student Bank Passbook first page */}
         <FileUploadField
           title="Student Bank Passbook first page"
-          subtitle="Passbook first page with account & IFSC. Max 5 MB."
+          subtitle="Passbook first page with account & IFSC. Max 50 MB."
           badge="Required"
           file={documents.studentPassbookFile?.file}
           meta={uploadMeta.studentPassbookFile}
           onUpload={() => handlePickFile('studentPassbookFile')}
           onDelete={() => handleDeleteFile('studentPassbookFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 
         {/* 3. Student Latest Selfie/photo */}
         <FileUploadField
           title="Student Latest Selfie/photo"
-          subtitle="Recent photograph or selfie. Max 5 MB."
+          subtitle="Recent photograph or selfie. Max 50 MB."
           badge="Required"
           file={documents.studentSelfieFile?.file}
           meta={uploadMeta.studentSelfieFile}
           onUpload={() => handlePickFile('studentSelfieFile', ['image/jpeg', 'image/png'])}
           onDelete={() => handleDeleteFile('studentSelfieFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png']}
         />
 
         {/* 4. Students photo in front of college */}
         <FileUploadField
           title="Students photo in front of college"
-          subtitle="Photograph standing in front of college. Max 5 MB."
+          subtitle="Photograph standing in front of college. Max 50 MB."
           badge="Required"
           file={documents.collegeFrontPhotoFile?.file}
           meta={uploadMeta.collegeFrontPhotoFile}
           onUpload={() => handlePickFile('collegeFrontPhotoFile', ['image/jpeg', 'image/png'])}
           onDelete={() => handleDeleteFile('collegeFrontPhotoFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png']}
         />
 
         {/* 5. Fees Receipt */}
         <FileUploadField
           title="Fees Receipt"
-          subtitle="College fee payment receipt copy. Max 5 MB."
+          subtitle="College fee payment receipt copy. Max 50 MB."
           badge="Required"
           file={documents.feesReceiptFile?.file}
           meta={uploadMeta.feesReceiptFile}
           onUpload={() => handlePickFile('feesReceiptFile')}
           onDelete={() => handleDeleteFile('feesReceiptFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 
         {/* 6. Thanking Letter to the Volunteer */}
         <FileUploadField
           title="Thanking Letter to the Volunteer"
-          subtitle="Upload volunteer letter. Max 5 MB."
+          subtitle="Upload volunteer letter. Max 50 MB."
           badge="Required"
           file={documents.thankingVolunteerLetterFile?.file}
           meta={uploadMeta.thankingVolunteerLetterFile}
           onUpload={() => handlePickFile('thankingVolunteerLetterFile')}
           onDelete={() => handleDeleteFile('thankingVolunteerLetterFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 
         {/* 7. Thanking Letter to the Donor */}
         <FileUploadField
           title="Thanking Letter to the Donor"
-          subtitle="Mention result, achievements & placements. Max 5 MB."
+          subtitle="Mention result, achievements & placements. Max 50 MB."
           badge="Required"
           file={documents.thankingDonorLetterFile?.file}
           meta={uploadMeta.thankingDonorLetterFile}
           onUpload={() => handlePickFile('thankingDonorLetterFile')}
           onDelete={() => handleDeleteFile('thankingDonorLetterFile')}
+          maxSize={50 * 1024 * 1024}
           acceptedTypes={['image/jpeg', 'image/png', 'application/pdf']}
         />
 

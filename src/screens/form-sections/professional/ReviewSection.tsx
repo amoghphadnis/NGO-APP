@@ -104,7 +104,7 @@ export default function ReviewSection({ navigation }: any) {
       const ac = formData.academic;
       const docs = (formData.documents as any) ?? {};
 
-      const hasPersonal = !!(p?.StudentName && p?.DateOfBirth && p?.Gender && p?.Caste);
+      const hasPersonal = !!(p?.StudentName && p?.DateOfBirth && p?.Gender);
       const hasContact = !!(c?.ContactNumber);
       const hasAddress = !!(a?.District && a?.Taluk && a?.ResidentialAddress);
       const hasFamily = !!(f?.FatherOccupation && f?.MotherOccupation && (f?.TotalFamilyMembers ?? 0) > 0 && (f?.FamilyAnnualIncome ?? 0) > 0);
@@ -404,7 +404,7 @@ export default function ReviewSection({ navigation }: any) {
             "Student Name": formData.personal.StudentName,
             "Date of Birth": formData.personal.DateOfBirth,
             "Gender": labelFor(dropdowns.genders, formData.personal.Gender),
-            "Caste Category": labelFor(dropdowns.castes, formData.personal.Caste),
+            "Caste Category": labelFor(dropdowns.castes, (formData.family as any)?.CasteCategoryID || formData.personal.Caste),
           },
           "person",
           () => navigation.navigate('personal')

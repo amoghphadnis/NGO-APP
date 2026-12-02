@@ -62,7 +62,7 @@ export default function RenewalPucGuidelinesSection({ navigation }: any) {
         <View style={styles.bulletItem}>
           <Text style={styles.bulletDot}>•</Text>
           <Text style={styles.bulletText}>
-            Please have the email address confirmed so you receive an acknowledgment email from us.
+            Ensure the online application is completed with accurate and relevant information.
           </Text>
         </View>
         <View style={styles.bulletItem}>

@@ -90,6 +90,7 @@ export default function FamilySection({ navigation }: any) {
       HouseTypeID: (familyData as any)?.HouseTypeID || 0,
       MonthlyRent: (familyData as any)?.MonthlyRent,
       ReferenceSourceID: (familyData as any)?.ReferenceSourceID || 0,
+      ReferenceSourceOther: (familyData as any)?.ReferenceSourceOther || '',
     },
     resolver: zodResolver(pucFormat11FamilySchema),
     mode: 'onChange',
@@ -97,10 +98,19 @@ export default function FamilySection({ navigation }: any) {
 
   const selectedHouseType = watch('HouseTypeID');
   const showMonthlyRent = selectedHouseType === 2 || selectedHouseType === 3;
+  const selectedReferenceSource = watch('ReferenceSourceID');
+  const showReferenceSourceOther =
+    referenceSourceOptions
+      .find((o) => o.value === selectedReferenceSource)
+      ?.label?.toLowerCase()
+      .includes('other') ?? selectedReferenceSource === 4;
 
   const onSubmit = (data: PucFormat11FamilyFormValues) => {
-    updateSectionData('family', data);
-    updateValidationState('family', { isValid: true, data });
+    const cleanedData = showReferenceSourceOther
+      ? data
+      : { ...data, ReferenceSourceOther: '' };
+    updateSectionData('family', cleanedData);
+    updateValidationState('family', { isValid: true, data: cleanedData });
     markStepComplete(2);
     navigation.navigate('academic');
   };
@@ -306,6 +316,22 @@ export default function FamilySection({ navigation }: any) {
             />
           )}
         />
+
+        {showReferenceSourceOther && (
+          <Controller
+            control={control}
+            name="ReferenceSourceOther"
+            render={({ field: { onChange, value } }) => (
+              <VPInputField
+                label="Other Source"
+                value={value || ''}
+                onChangeText={onChange}
+                placeholder="Please specify reference source"
+                error={formState.errors.ReferenceSourceOther?.message}
+              />
+            )}
+          />
+        )}
       </FormCard>
     </FormScreenLayout>
   );

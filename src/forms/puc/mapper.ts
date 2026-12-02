@@ -12,7 +12,6 @@
 import { appendFileToFormData } from '@/submission/attachFiles';
 import { PucFormat11FormValues } from '@/validation/pucFormat11Schemas';
 import dayjs from 'dayjs';
-import { PUC_FORMAT11_FILE_KEYS } from './fileKeys';
 
 function formatDate(date: string): string {
   return dayjs(date).format('YYYY-MM-DD');
@@ -21,15 +20,6 @@ function formatDate(date: string): string {
 function toString(value: string | number | undefined | null): string {
   if (value === undefined || value === null) return '';
   return String(value);
-}
-
-function appendIfPresent(
-  fd: FormData,
-  key: string,
-  value: string | number | undefined | null,
-): void {
-  if (value === undefined || value === null || value === '') return;
-  fd.append(key, toString(value));
 }
 
 /**
@@ -50,7 +40,7 @@ export function pucMapper(formData: PucFormat11FormValues): FormData {
   fd.append('Gender', genderVal);
   fd.append('GenderID', genderVal);
 
-  const casteVal = toString(formData.personal.Caste || 0);
+  const casteVal = toString((formData.family as any)?.CasteCategoryID || formData.personal.Caste || 0);
   fd.append('Caste', casteVal);
   fd.append('CasteCategoryID', casteVal);
 
@@ -60,15 +50,15 @@ export function pucMapper(formData: PucFormat11FormValues): FormData {
   fd.append('PlaceID', placeVal);
 
   // ── Contact ───────────────────────────────────────────────────────────
-  appendIfPresent(fd, 'Email', formData.contact.Email);
+  fd.append('Email', toString(formData.contact.Email || ''));
   fd.append('ContactNumber', formData.contact.ContactNumber);
-  appendIfPresent(fd, 'AlternateNumber', formData.contact.AlternateNumber);
+  fd.append('AlternateNumber', toString(formData.contact.AlternateNumber || ''));
 
   // ── Address ───────────────────────────────────────────────────────────
   const districtVal = toString(formData.address.District || 0);
   fd.append('District', districtVal);
   fd.append('DistrictID', districtVal);
-  appendIfPresent(fd, 'OtherDistrict', formData.address.OtherDistrict || '');
+  fd.append('OtherDistrict', toString(formData.address.OtherDistrict || ''));
   fd.append('Taluk', formData.address.Taluk);
   fd.append('Taluka', formData.address.Taluk);
   fd.append('ResidentialAddress', formData.address.ResidentialAddress);
@@ -76,8 +66,8 @@ export function pucMapper(formData: PucFormat11FormValues): FormData {
   fd.append('PinCode', toString((formData.address as any).PinCode || ''));
 
   // ── Family ────────────────────────────────────────────────────────────
-  appendIfPresent(fd, 'FatherName', (formData.family as any).FatherName || '');
-  appendIfPresent(fd, 'MotherName', (formData.family as any).MotherName || '');
+  fd.append('FatherName', toString((formData.family as any).FatherName || ''));
+  fd.append('MotherName', toString((formData.family as any).MotherName || ''));
   const fatherOccVal = toString(formData.family.FatherOccupation || 0);
   fd.append('FatherOccupation', fatherOccVal);
   fd.append('FatherOccupationID', fatherOccVal);
@@ -94,16 +84,17 @@ export function pucMapper(formData: PucFormat11FormValues): FormData {
   fd.append('FamilyAnnualIncome', familyIncomeVal);
   fd.append('FamilyIncome', familyIncomeVal);
 
-  appendIfPresent(fd, 'HouseTypeID', (formData.family as any).HouseTypeID || 1);
-  appendIfPresent(fd, 'MonthlyRent', (formData.family as any).MonthlyRent || '0');
-  appendIfPresent(fd, 'ReferenceSourceID', (formData.family as any).ReferenceSourceID || 1);
-  appendIfPresent(fd, 'ReferenceSourceOther', '');
+  fd.append('HouseTypeID', toString((formData.family as any).HouseTypeID || 1));
+  fd.append('MonthlyRent', toString((formData.family as any).MonthlyRent || '0'));
+  fd.append('ReferenceSourceID', toString((formData.family as any).ReferenceSourceID || 1));
+  // Always send ReferenceSourceOther (even when empty) so SQL parameterized queries receive @ReferenceSourceOther.
+  fd.append('ReferenceSourceOther', toString((formData.family as any).ReferenceSourceOther || ''));
 
   // ── Academic ──────────────────────────────────────────────────────────
   const percentageVal = toString(formData.academic.SSLCPercentage || 0);
   fd.append('SSLCPercentage', percentageVal);
   fd.append('SecuredPercentage', percentageVal);
-  appendIfPresent(fd, 'TotalMarks', (formData.academic as any).SSLCTotalMarks || '');
+  fd.append('TotalMarks', toString((formData.academic as any).SSLCTotalMarks ?? 0));
 
   const courseVal = toString(formData.academic.CourseJoined || 0);
   fd.append('CourseJoined', courseVal);
@@ -120,9 +111,9 @@ export function pucMapper(formData: PucFormat11FormValues): FormData {
   fd.append('ExpectedFees', collegeFeesVal);
 
   // ── Location ──────────────────────────────────────────────────────────
-  const mapLink = (formData.documents as any)?.GoogleMapLink || '';
-  appendIfPresent(fd, 'GoogleMapLink', mapLink);
-  appendIfPresent(fd, 'HouseVisitLink', mapLink);
+  const mapLink = toString((formData.documents as any)?.GoogleMapLink || '');
+  fd.append('GoogleMapLink', mapLink);
+  fd.append('HouseVisitLink', mapLink);
 
   // ── Documents ─────────────────────────────────────────────────────────
   // Primary (New_Students / VPStudentApiController) and Fallback (Format 1.1) keys:

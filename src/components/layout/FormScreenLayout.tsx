@@ -88,10 +88,12 @@ export default function FormScreenLayout({
       <Text style={styles.titleHeader}>{title}</Text>
 
       {/* Progress Header */}
-      <ProgressHeader 
-        step={displayStep}
-        total={displayTotal}
-      />
+      <View style={styles.progressContainer}>
+        <ProgressHeader
+          step={displayStep}
+          total={displayTotal}
+        />
+      </View>
 
       {/* Step Meta Information */}
       <View style={styles.stepMeta}>
@@ -128,9 +130,11 @@ export default function FormScreenLayout({
 
 const styles = StyleSheet.create({
   container: {
-    padding: platform.spacing.screenHorizontal,
     flex: 1,
     backgroundColor: colors.background,
+  },
+  progressContainer: {
+    paddingHorizontal: platform.spacing.screenHorizontal,
   },
   titleHeader: {
     fontSize: platform.normalize.fontSize.h1,

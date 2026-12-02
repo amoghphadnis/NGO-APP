@@ -8,7 +8,7 @@ export const APP_TITLES = {
   settings: 'Settings',
   privacyPolicy: 'Privacy Policy',
   termsAndConditions: 'Terms & Conditions',
-  renewalPuc: 'Renewal PUC',
+  renewalPuc: 'Renewal Application',
   renewalProfessional: 'Renewal Professional',
   renewalPayana: 'Renewal Payana',
   professionalApplication: 'Vidya Poshak Financial Assistance\nApplication form for Engineering and Medical students\n2026-2027',
