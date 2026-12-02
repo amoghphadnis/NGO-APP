@@ -32,3 +32,6 @@ trigger: always_on
 * Before running assembleRelease, always execute ./gradlew clean from inside the android directory to wipe the stale CMake cache.
 
 * Ensure R8 optimization/minification rules remain active during release compilation.
+
+## 4. Mandatory Version Bump Before Every Commit
+* For every commit that includes app code, configuration, or UI changes, always bump `expo.version` in `app.json` and `version` in `package.json` (e.g., `1.1.2` → `1.1.3`) and increment `expo.android.versionCode` in `app.json` (unless already bumped for the current uncommitted change set). EAS `autoIncrement` only updates `versionCode`, whereas `src/services/appUpdate.ts` compares `expo.version` against the Play Store listing.
