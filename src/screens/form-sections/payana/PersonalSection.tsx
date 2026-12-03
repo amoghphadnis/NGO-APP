@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { getPayanaDropdowns } from '@/api/payanaApi';
 import FormCard from '@/components/common/FormCard';
@@ -10,7 +10,9 @@ import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPDatePickerField from '@/components/common/VPDatePickerField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { spacing } from '@/theme/spacing';
 import {
   payanaUnifiedPersonalSchema,
@@ -68,7 +70,7 @@ export default function PayanaPersonalSection({ navigation }: any) {
   const existingContact = (formData as any).contact ?? {};
   const existingAddress = (formData as any).address ?? {};
 
-  const { control, handleSubmit, formState } = useForm<PayanaUnifiedPersonalFormValues>({
+  const { control, handleSubmit, formState, watch } = useForm<PayanaUnifiedPersonalFormValues>({
     defaultValues: {
       studentName: existingPersonal.studentName ?? '',
       dateOfBirth: existingPersonal.dateOfBirth ?? '',
@@ -108,7 +110,11 @@ export default function PayanaPersonalSection({ navigation }: any) {
     navigation.navigate('family');
   };
 
-  const isNextDisabled = !formState.isValid;
+  const isStepValid = useStepValidity(payanaUnifiedPersonalSchema, watch);
+
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
+  };
 
   return (
     <FormScreenLayout
@@ -116,8 +122,8 @@ export default function PayanaPersonalSection({ navigation }: any) {
       step={1}
       totalSteps={7}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
-      nextDisabled={isNextDisabled}
+      onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
     >
       <FormSectionHeader
         icon="person"
@@ -188,7 +194,11 @@ export default function PayanaPersonalSection({ navigation }: any) {
               placeholder="10-digit alternate number"
               keyboardType="phone-pad"
               maxLength={10}
-              error={formState.errors.alternateNumber?.message}
+              error={resolveAlternatePhoneError(
+                watch('contactNumber'),
+                value,
+                formState.errors.alternateNumber?.message
+              )}
               required
             />
           )}

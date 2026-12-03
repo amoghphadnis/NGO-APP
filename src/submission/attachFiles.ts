@@ -104,9 +104,24 @@ export function appendFileToFormData(
     return;
   }
 
-  const uploadable: UploadableFile = candidate;
+  const uploadable = candidate as UploadableFile & { webFile?: Blob };
   const fileName = uploadable.name || `${key}.jpg`;
   const fileType = uploadable.type || 'application/octet-stream';
+
+  // On web, browser FormData stringifies plain { uri, type, name } objects into "[object Object]".
+  // Prefer a real File/Blob when available (from web picker or base64 data URI).
+  if (typeof Blob !== 'undefined') {
+    if (uploadable.webFile instanceof Blob) {
+      formData.append(key, uploadable.webFile, fileName);
+      return;
+    }
+    if (typeof uploadable.uri === 'string' && uploadable.uri.startsWith('data:')) {
+      const bytes = base64ToUint8Array(uploadable.uri);
+      const blob = new Blob([bytes.buffer as ArrayBuffer], { type: fileType });
+      formData.append(key, blob, fileName);
+      return;
+    }
+  }
 
   formData.append(key, {
     uri: uploadable.uri,

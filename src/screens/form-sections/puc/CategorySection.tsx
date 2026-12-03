@@ -1,6 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { Alert } from 'react-native';
 
 import { getPUCDropdowns } from '@/api/pucApi';
 import FormCard from '@/components/common/FormCard';
@@ -8,6 +9,7 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { PucCategoryHousingFormValues, pucCategoryHousingSchema } from '@/validation/pucSchemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
 
@@ -65,6 +67,7 @@ export default function CategorySection({ navigation }: any) {
 
   const selectedHouseType = watch('houseTypeID');
   const showMonthlyRent = selectedHouseType === 2 || selectedHouseType === 3;
+  const isStepValid = useStepValidity(pucCategoryHousingSchema, watch);
 
   const onSubmit = (data: PucCategoryHousingFormValues) => {
     updateSectionData('category', data);
@@ -73,14 +76,18 @@ export default function CategorySection({ navigation }: any) {
     navigation.navigate('academic');
   };
 
-  const isNextDisabled = !formState.isValid || loadingDropdowns;
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
+  };
+
+  const isNextDisabled = loadingDropdowns || !isStepValid;
 
   return (
     <FormScreenLayout
       title="Category & Housing"
       step={5}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
+      onNext={handleSubmit(onSubmit, onInvalid)}
       nextDisabled={isNextDisabled}
     >
       {/* Category & Housing Details */}

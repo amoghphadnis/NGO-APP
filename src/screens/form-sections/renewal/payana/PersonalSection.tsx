@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
+import { Alert } from 'react-native';
 
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
@@ -7,7 +8,9 @@ import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPDatePickerField from '@/components/common/VPDatePickerField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import {
   RenewalPayanaPersonalFormValues,
   renewalPayanaPersonalSchema,
@@ -70,6 +73,7 @@ export default function RenewalPayanaPersonalSection({ navigation }: any) {
 
   const selectedDistrict = watch('district');
   const isOtherDistrict = selectedDistrict === '11';
+  const isStepValid = useStepValidity(renewalPayanaPersonalSchema, watch);
 
   const onSubmit = (data: RenewalPayanaPersonalFormValues) => {
     updateSectionData('personal', data);
@@ -78,13 +82,18 @@ export default function RenewalPayanaPersonalSection({ navigation }: any) {
     navigation.navigate('family');
   };
 
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
+  };
+
   return (
     <FormScreenLayout
       title="Student Details"
       step={1}
       totalSteps={7}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
+      onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
       nextLabel="Save & Continue"
     >
       <FormSectionHeader
@@ -268,7 +277,7 @@ export default function RenewalPayanaPersonalSection({ navigation }: any) {
               onChangeText={onChange}
               keyboardType="phone-pad"
               maxLength={10}
-              error={error?.message}
+              error={resolveAlternatePhoneError(watch('primaryNumber'), value, error?.message)}
             />
           )}
         />

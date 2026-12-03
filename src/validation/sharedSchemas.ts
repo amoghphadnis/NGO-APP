@@ -1,3 +1,4 @@
+import { optionalMobileSchema, requiredMobileSchema } from '@/utils/phoneInput';
 import { z } from 'zod';
 
 // Shared schemas used across both Professional and PUC forms
@@ -36,17 +37,8 @@ export const contactDetailsSchema = z.object({
     .string()
     .min(1, { message: 'Email is required' })
     .email('Enter a valid email address'),
-  phone: z
-    .string()
-    .min(10, { message: 'Please enter a valid 10-digit number' })
-    .max(10, { message: 'Please enter a valid 10-digit number' })
-    .regex(/^[0-9]{10}$/, 'Please enter a valid 10-digit number'),
-  alternatePhone: z
-    .string()
-    .optional()
-    .refine((val) => !val || /^[0-9]{10}$/.test(val), {
-      message: 'Please enter a valid 10-digit number',
-    }),
+  phone: requiredMobileSchema('Please enter a valid 10-digit mobile number'),
+  alternatePhone: optionalMobileSchema('Please enter a valid 10-digit alternate number'),
 });
 
 export const addressDetailsSchema = z.object({

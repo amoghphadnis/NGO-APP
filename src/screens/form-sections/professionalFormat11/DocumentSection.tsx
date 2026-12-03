@@ -83,6 +83,9 @@ export default function ProfessionalFormat11DocumentSection({ navigation }: any)
   };
 
   const totalSizeBytes = getTotalUploadSizeBytes(documentData);
+  const allRequiredUploaded = PROFESSIONAL_FORMAT11_UPLOAD_RULES.every(
+    (r) => !r.required || !!documentData[r.key]?.file
+  );
 
   return (
     <FormScreenLayout
@@ -91,6 +94,7 @@ export default function ProfessionalFormat11DocumentSection({ navigation }: any)
       totalSteps={7}
       onBack={navigation.goBack}
       onNext={onSubmit}
+      nextDisabled={!allRequiredUploaded}
       nextLabel="Review Application"
     >
       <FormSectionHeader

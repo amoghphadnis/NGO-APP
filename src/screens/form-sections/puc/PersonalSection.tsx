@@ -10,7 +10,9 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPDatePickerField from '@/components/common/VPDatePickerField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { colors } from '@/theme/colors';
+import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { spacing } from '@/theme/spacing';
 import { isPUCForm } from '@/types/forms';
 import { PucFormat11PersonalFormValues, pucFormat11PersonalSchema } from '@/validation/pucFormat11Schemas';
@@ -94,6 +96,7 @@ export default function PersonalSection({ navigation }: any) {
 
   const selectedDistrict = watch('District');
   const showOtherDistrict = selectedDistrict === 11;
+  const isStepValid = useStepValidity(pucFormat11PersonalSchema, watch);
 
   const onSubmit = (data: PucFormat11PersonalFormValues) => {
     // Keep personal, contact, and address synchronized for wire compatibility
@@ -126,7 +129,7 @@ export default function PersonalSection({ navigation }: any) {
     Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
   };
 
-  const isNextDisabled = loadingDropdowns;
+  const isNextDisabled = loadingDropdowns || !isStepValid;
 
   return (
     <FormScreenLayout
@@ -232,7 +235,11 @@ export default function PersonalSection({ navigation }: any) {
               placeholder="Enter 10-digit alternate number"
               keyboardType="phone-pad"
               maxLength={10}
-              error={formState.errors.AlternateNumber?.message}
+              error={resolveAlternatePhoneError(
+                watch('ContactNumber'),
+                value,
+                formState.errors.AlternateNumber?.message
+              )}
             />
           )}
         />

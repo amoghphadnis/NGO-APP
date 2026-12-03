@@ -6,7 +6,9 @@ import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { NewStudentContactFormValues, newStudentContactSchema } from '@/validation/newStudentSchemas';
 
 export default function ContactSection({ navigation }: any) {
@@ -18,11 +20,13 @@ export default function ContactSection({ navigation }: any) {
     email: '',
   };
 
-  const { control, handleSubmit, formState } = useForm<NewStudentContactFormValues>({
+  const { control, handleSubmit, formState, watch } = useForm<NewStudentContactFormValues>({
     defaultValues: contactData,
     resolver: zodResolver(newStudentContactSchema),
     mode: 'onChange',
   });
+
+  const isStepValid = useStepValidity(newStudentContactSchema, watch);
 
   const onSubmit = (data: NewStudentContactFormValues) => {
     updateSectionData('contact', data);
@@ -41,6 +45,7 @@ export default function ContactSection({ navigation }: any) {
       step={3}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
     >
       <FormSectionHeader
         icon="call"
@@ -78,7 +83,11 @@ export default function ContactSection({ navigation }: any) {
               placeholder="Enter 10-digit alternate number"
               keyboardType="phone-pad"
               maxLength={10}
-              error={formState.errors.alternateNumber?.message}
+              error={resolveAlternatePhoneError(
+                watch('contactNumber'),
+                value,
+                formState.errors.alternateNumber?.message
+              )}
               required
             />
           )}

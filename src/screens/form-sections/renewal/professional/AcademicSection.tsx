@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import DecimalInputField from '@/components/common/DecimalInputField';
 import FormCard from '@/components/common/FormCard';
@@ -9,6 +9,7 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
@@ -31,26 +32,28 @@ export default function RenewalProfessionalAcademicSection({ navigation }: any) 
 
   const savedData = (formData as any)?.academic || {};
 
-  const { control, handleSubmit, formState } =
+  const { control, handleSubmit, formState, watch } =
     useForm<RenewalProfessionalAcademicFormValues>({
       resolver: zodResolver(renewalProfessionalAcademicSchema),
       defaultValues: {
         studentAchievement: savedData.studentAchievement || '',
-        latestResultPercentage: savedData.latestResultPercentage ?? 0,
-        totalScholarshipAmount: savedData.totalScholarshipAmount ?? 0,
+        latestResultPercentage: savedData.latestResultPercentage ?? (null as any),
+        totalScholarshipAmount: savedData.totalScholarshipAmount ?? (null as any),
         donorName: savedData.donorName || '',
-        lettersWrittenToDonor: savedData.lettersWrittenToDonor ?? 0,
+        lettersWrittenToDonor: savedData.lettersWrittenToDonor ?? (null as any),
         courseStudyingApplying: savedData.courseStudyingApplying || '',
         currentCourseYear: savedData.currentCourseYear ?? 1,
         courseStream: savedData.courseStream || '',
         collegeName: savedData.collegeName || '',
         collegeContactNumber: savedData.collegeContactNumber || '',
         collegeType: savedData.collegeType || 'Government',
-        expectedCollegeFees: savedData.expectedCollegeFees ?? 0,
-        totalEducationalExpenses: savedData.totalEducationalExpenses ?? 0,
+        expectedCollegeFees: savedData.expectedCollegeFees ?? (null as any),
+        totalEducationalExpenses: savedData.totalEducationalExpenses ?? (null as any),
       },
       mode: 'onChange',
     });
+
+  const isStepValid = useStepValidity(renewalProfessionalAcademicSchema, watch);
 
   const onSubmit = (data: RenewalProfessionalAcademicFormValues) => {
     updateSectionData('academic', data);
@@ -59,13 +62,18 @@ export default function RenewalProfessionalAcademicSection({ navigation }: any) 
     navigation.navigate('bank');
   };
 
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
+  };
+
   return (
     <FormScreenLayout
       title="Academic Details"
       step={2}
       totalSteps={6}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
+      onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
       nextLabel="Save & Continue"
     >
       <FormSectionHeader
@@ -149,7 +157,7 @@ export default function RenewalProfessionalAcademicSection({ navigation }: any) 
           render={({ field: { onChange, value } }) => (
             <DecimalInputField
               label="How Many Letters You Wrote to Donor in Last Year"
-              value={value ?? 0}
+              value={value}
               onChangeValue={onChange}
               placeholder="e.g. 2"
               error={formState.errors.lettersWrittenToDonor?.message}
@@ -248,8 +256,9 @@ export default function RenewalProfessionalAcademicSection({ navigation }: any) 
               label="College Contact Number"
               value={value}
               onChangeText={onChange}
-              placeholder="College office phone number"
+              placeholder="10-digit college phone number"
               keyboardType="phone-pad"
+              maxLength={10}
               error={formState.errors.collegeContactNumber?.message}
               required
             />

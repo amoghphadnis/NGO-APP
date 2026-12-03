@@ -10,6 +10,8 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPDatePickerField from '@/components/common/VPDatePickerField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
+import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { professionalFormat11PersonalDetailsSchema } from '@/forms/professionalFormat11/validation';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 
@@ -86,7 +88,7 @@ export default function ProfessionalFormat11PersonalSection({ navigation }: any)
 
   const personalData = (formData as any)?.personal || {};
 
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit, formState, watch } = useForm({
     defaultValues: {
       StudentName: personalData.StudentName || '',
       Email: personalData.Email || '',
@@ -104,6 +106,8 @@ export default function ProfessionalFormat11PersonalSection({ navigation }: any)
     resolver: zodResolver(professionalFormat11PersonalDetailsSchema),
     mode: 'onChange',
   });
+
+  const isStepValid = useStepValidity(professionalFormat11PersonalDetailsSchema, watch);
 
   const onSubmit = (data: any) => {
     updateSectionData('personal', data);
@@ -126,6 +130,7 @@ export default function ProfessionalFormat11PersonalSection({ navigation }: any)
       totalSteps={7}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
     >
       <FormSectionHeader
         icon="person"
@@ -210,7 +215,11 @@ export default function ProfessionalFormat11PersonalSection({ navigation }: any)
               placeholder="Enter alternate 10-digit number"
               keyboardType="phone-pad"
               maxLength={10}
-              error={formState.errors.AlternateNumber?.message as string | undefined}
+              error={resolveAlternatePhoneError(
+                watch('ContactNumber'),
+                value,
+                formState.errors.AlternateNumber?.message as string | undefined
+              )}
             />
           )}
         />

@@ -9,6 +9,7 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { NewStudentAddressFormValues, newStudentAddressSchema } from '@/validation/newStudentSchemas';
 
@@ -47,6 +48,7 @@ export default function AddressSection({ navigation }: any) {
   });
 
   const selectedDistrictID = watch('districtID');
+  const isStepValid = useStepValidity(newStudentAddressSchema, watch);
 
   const onSubmit = (data: NewStudentAddressFormValues) => {
     updateSectionData('address', data);
@@ -65,7 +67,7 @@ export default function AddressSection({ navigation }: any) {
       step={4}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit, onInvalid)}
-      nextDisabled={loadingDropdowns}
+      nextDisabled={loadingDropdowns || !isStepValid}
     >
       <FormSectionHeader
         icon="location"

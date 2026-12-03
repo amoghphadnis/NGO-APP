@@ -1,8 +1,18 @@
-import { SEMI_PROFESSIONAL_UPLOAD_RULES } from '@/forms/semiProfessional/uploads';
 import { getFormConfig } from '@/forms/shared/registry';
 import { FormType } from '@/forms/shared/types';
 import { clearDraft, FormDraft, saveDraft } from '@/services/draftStorage';
-import { FormDataUnion, FormEngineState, NewStudentFormValues, PayanaFormValues, ProfessionalFormValues, PucFormValues, SemiProfessionalFormValues } from '@/types/forms';
+import {
+  buildInitialFormState,
+  InitialDocumentsMetaItem,
+} from '@/store/initialFormState';
+import {
+  FormDataUnion,
+  FormEngineState,
+  PayanaFormValues,
+  ProfessionalFormValues,
+  PucFormValues,
+  SemiProfessionalFormValues,
+} from '@/types/forms';
 import { create } from 'zustand';
 
 // Document interfaces for upload tracking
@@ -13,29 +23,32 @@ export interface DocumentFile {
   size?: number;
 }
 
-export interface DocumentsMetaItem {
-  isUploading: boolean;
-  uploaded: boolean;
-  error?: string | undefined;
-  progress: number;
-}
+export type DocumentsMetaItem = InitialDocumentsMetaItem;
 
 export interface DocumentsMeta {
   [key: string]: DocumentsMetaItem;
 }
 
-// Professional form upload state keys (9 documents)
-const PROFESSIONAL_UPLOAD_KEYS = [
-  'StudentSelfie',
-  'CETNEETRankSheet',
-  'DwellingUnitPhoto',
-  'MarksSheet12',
-  'RequestLetter',
-  'HouseVideo',
-  'ElectricityBill',
-  'IncomeCertificate',
-  'RationCard',
-] as const;
+const STEP_SECTION_OVERRIDES: Partial<Record<FormType, Record<string, string[]>>> = {
+  payana: {
+    personal: ['personal', 'contact', 'address'],
+    family: ['family', 'category'],
+  },
+  puc: {
+    personal: ['personal', 'contact', 'address'],
+  },
+};
+
+function getStepResetSectionKeys(formType: FormType, stepId: string): string[] {
+  return STEP_SECTION_OVERRIDES[formType]?.[stepId] ?? [stepId];
+}
+
+const createInitialSubmissionState = () => ({
+  isSubmitting: false,
+  isSubmitted: false,
+  error: undefined,
+  applicationId: undefined,
+});
 
 // Debounced draft persistence — coalesces rapid section/step updates
 // into a single AsyncStorage write.
@@ -57,569 +70,83 @@ function scheduleDraftSave(get: () => FormEngineStore) {
 }
 
 interface FormEngineStore extends FormEngineState {
+  stepResetCount: number;
   // Actions
   initializeForm: (formType: FormType) => void;
   restoreDraft: (draft: Pick<FormDraft, 'formData' | 'currentStep' | 'completedSteps'>) => void;
   setCurrentStep: (step: number) => void;
   markStepComplete: (step: number) => void;
-  updateSectionData: (section: keyof FormDataUnion | 'contact' | 'address' | 'academic' | 'category' | 'bank' | 'camp' | 'documents', data: unknown) => void;
-  updateValidationState: (step: string, validation: { isValid: boolean; errors?: Record<string, string>; data?: unknown }) => void;
+  updateSectionData: (
+    section:
+      | keyof FormDataUnion
+      | 'contact'
+      | 'address'
+      | 'academic'
+      | 'category'
+      | 'bank'
+      | 'camp'
+      | 'documents',
+    data: unknown
+  ) => void;
+  updateValidationState: (
+    step: string,
+    validation: { isValid: boolean; errors?: Record<string, string>; data?: unknown }
+  ) => void;
   updateUploadState: (documentKey: string, meta: Partial<DocumentsMetaItem>) => void;
   setSubmissionLoading: (loading: boolean) => void;
   setSubmissionError: (error: string | undefined) => void;
   setSubmissionSuccess: (success: boolean, applicationId?: string) => void;
+  resetCurrentStep: () => void;
+  resetActiveForm: () => void;
   resetForm: () => void;
-  
+
   // Getters
   getCurrentStepConfig: () => unknown;
   getFormProgress: () => number;
 }
+
+const DEFAULT_INITIAL_STATE = buildInitialFormState('professional');
 
 export const useFormEngineStore = create<FormEngineStore>((set, get) => ({
   // Current form state
   currentFormType: null,
   currentStep: 0,
   completedSteps: {},
-  
+  stepResetCount: 0,
+
   // Form data - initialized with safe defaults matching Zod schemas
-  formData: {
-    personal: {
-      Email: '',
-      StudentName: '',
-      DateOfBirth: '',
-      ContactNumber: '',
-      AlternateNumber: '',
-      ResidentialAddress: '',
-      GoogleMapLink: '',
-      AreaTypeID: 0,
-      DistrictID: 0,
-      OtherDistrict: '',
-      GenderID: 0,
-      CasteCategoryID: 0,
-    },
-    family: {
-      FatherName: '',
-      MotherName: '',
-      FatherOccupationID: 0,
-      MotherOccupationID: 0,
-      FamilyMembers: undefined as any,
-      HouseTypeID: 0,
-      MonthlyRent: undefined,
-      FamilyIncome: 0,
-    },
-    academic: {
-      PUPercentage: undefined as any,
-      CETRank: undefined,
-      NEETRank: undefined,
-      CourseApplying: '',
-      CourseStream: '',
-    },
-    documents: {
-      StudentSelfie: undefined,
-      CETNEETRankSheet: undefined,
-      DwellingUnitPhoto: undefined,
-      MarksSheet12: undefined,
-      RequestLetter: undefined,
-      HouseVideo: undefined,
-      ElectricityBill: undefined,
-      IncomeCertificate: undefined,
-      RationCard: undefined,
-    },
-  } as unknown as ProfessionalFormValues,
-  
+  formData: DEFAULT_INITIAL_STATE.formData,
+
   // Validation state
   validationState: {},
-  
+
   // Upload state
-  uploadState: PROFESSIONAL_UPLOAD_KEYS.reduce((acc, key) => ({
-    ...acc,
-    [key]: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-  }), {} as Record<string, DocumentsMetaItem>),
-  
+  uploadState: DEFAULT_INITIAL_STATE.uploadState,
+
   // Submission state
-  submissionState: {
-    isSubmitting: false,
-    isSubmitted: false,
-    error: undefined,
-    applicationId: undefined,
-  },
+  submissionState: createInitialSubmissionState(),
 
   // Actions
   initializeForm: (formType) => {
-    const config = getFormConfig(formType);
-    set({ currentFormType: formType });
-    
-    // Initialize form data based on form type using Zod schema defaults
-    let safeFormData: FormDataUnion;
-    let initialUploadState: Record<string, DocumentsMetaItem>;
-    
-    if (formType === 'professional') {
-      safeFormData = {
-        personal: {
-          Email: '',
-          StudentName: '',
-          DateOfBirth: '',
-          ContactNumber: '',
-          AlternateNumber: '',
-          ResidentialAddress: '',
-          GoogleMapLink: '',
-          AreaTypeID: 0,
-          DistrictID: 0,
-          OtherDistrict: '',
-          GenderID: 0,
-          CasteCategoryID: 0,
-        },
-        family: {
-          FatherName: '',
-          MotherName: '',
-          FatherOccupationID: 0,
-          MotherOccupationID: 0,
-          FamilyMembers: undefined as any,
-          HouseTypeID: 0,
-          MonthlyRent: undefined,
-          FamilyIncome: 0,
-        },
-        academic: {
-          PUPercentage: undefined as any,
-          CETRank: undefined,
-          NEETRank: undefined,
-          CourseApplying: '',
-          CourseStream: '',
-        },
-        documents: {
-          StudentSelfie: undefined,
-          CETNEETRankSheet: undefined,
-          DwellingUnitPhoto: undefined,
-          MarksSheet12: undefined,
-          RequestLetter: undefined,
-          HouseVideo: undefined,
-          ElectricityBill: undefined,
-          IncomeCertificate: undefined,
-          RationCard: undefined,
-        },
-      } as unknown as ProfessionalFormValues;
-      initialUploadState = PROFESSIONAL_UPLOAD_KEYS.reduce((acc, key) => ({
-        ...acc,
-        [key]: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-      }), {} as Record<string, DocumentsMetaItem>);
-    } else if (formType === 'semiProfessional') {
-      safeFormData = {
-        personal: {
-          email: '',
-          studentName: '',
-          dateOfBirth: '',
-          contactNumber: '',
-          alternateNumber: '',
-          genderID: 0,
-          casteCategoryID: 0,
-          areaTypeID: 0,
-          districtID: 0,
-          otherDistrict: '',
-          residentialAddress: '',
-          googleMapLink: '',
-        },
-        family: {
-          fatherName: '',
-          motherName: '',
-          fatherOccupationID: 0,
-          motherOccupationID: 0,
-          familyMembers: undefined as any,
-          houseTypeID: 0,
-          monthlyRent: undefined,
-          familyIncome: 0,
-        },
-        academic: {
-          puPercentage: undefined as any,
-          cetRank: undefined,
-          ptRank: undefined,
-          semiProfessionalCourseID: 0,
-          courseApplying: '',
-          courseStream: '',
-        },
-        documents: {
-          studentSelfie: undefined,
-          cetRankSheet: undefined,
-          ptRankSheet: undefined,
-          dwellingUnitPhoto: undefined,
-          marksSheet12: undefined,
-          houseVideo: undefined,
-          electricityBill: undefined,
-          incomeCertificate: undefined,
-          rationCard: undefined,
-        },
-      } as unknown as SemiProfessionalFormValues;
-      initialUploadState = SEMI_PROFESSIONAL_UPLOAD_RULES.reduce((acc, rule) => ({
-        ...acc,
-        [rule.key]: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-      }), {} as Record<string, DocumentsMetaItem>);
-    } else if (formType === 'payana') {
-      safeFormData = {
-        guidelines: { guidelinesAccepted: false },
-        personal: {
-          studentName: '',
-          dateOfBirth: '',
-          contactNumber: '',
-          alternateNumber: '',
-          email: '',
-          placeID: 0,
-          residentialAddress: '',
-          currentAddress: '',
-          districtID: 0,
-          taluka: '',
-          pincode: '',
-          genderID: 0,
-        },
-        contact: { contactNumber: '', alternateNumber: '', email: '' },
-        address: { residentialAddress: '', currentAddress: '', taluka: '', districtID: 0, otherDistrict: '', pincode: '', placeID: 0 },
-        family: {
-          fatherName: '',
-          motherName: '',
-          fatherOccupationID: undefined,
-          motherOccupationID: undefined,
-          familyMembers: '' as any,
-          familyIncome: '',
-          parentBank: '',
-          casteCategoryID: 0,
-        },
-        category: { casteCategoryID: 0, houseTypeID: 0 },
-        academic: {
-          courseID: 0,
-          collegeName: '',
-          collegeTypeID: 0,
-          collegeCNumber: '',
-          courseSA: '',
-          courseStream: '',
-          annualFees: '',
-          totalExpenses: '',
-          reference: '',
-          studentAchievements: '',
-          securedPercentage: '',
-        },
-        bank: { accountHolderName: '', bankAccountNo: '', ifscCode: '', bankName: '', branchName: '' },
-        documents: { latestMarksCard: undefined, studentPassbookFP: undefined, studentPhoto: undefined, dwellingUnit: undefined, aadhaarCard: undefined, houseVisitLink: '' },
-        agreement: { isAgreed: false },
-      } as unknown as PayanaFormValues;
-      initialUploadState = {
-        latestMarksCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        studentPassbookFP: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        studentPhoto: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        dwellingUnit: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        aadhaarCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-      };
-    } else if (formType === 'newStudent') {
-      safeFormData = {
-        personal: { studentName: '', dateOfBirth: '', genderID: 0 },
-        contact: { contactNumber: '', alternateNumber: '', email: '' },
-        address: { address: '', taluka: '', districtID: 0, pincode: '' },
-        family: { fatherName: '', motherName: '', fatherOccupationID: 0, motherOccupationID: 0, familyIncome: '', familyMembers: undefined as any },
-        category: { casteCategoryID: 0, areaTypeID: 0, houseTypeID: 0, monthlyRent: '', referenceSourceID: 0, referenceSourceOther: '' },
-        academic: { courseID: 0, collegeName: '', collegeTypeID: 0, expectedFees: '', securedPercentage: '', totalMarks: '' },
-        documents: { sslcMarksCard: undefined, studentPhoto: undefined, electricityBill: undefined, rationCards: undefined, incomeCertificate: undefined, familyPhoto: undefined, houseVideo: undefined, houseVisitLink: '' },
-      } as unknown as NewStudentFormValues;
-      initialUploadState = {
-        sslcMarksCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        studentPhoto: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        electricityBill: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        rationCards: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        incomeCertificate: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        familyPhoto: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        houseVideo: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-      };
-    } else if (formType === 'pucFormat11') {
-      // PUC Format 1.1 form (after login)
-      safeFormData = {
-        personal: { Email: '', StudentName: '', ContactNumber: '', AlternateNumber: '', Gender: 0, DateOfBirth: '', Caste: 0, Place: 0 },
-        address: { District: 0, OtherDistrict: '', Taluk: '', ResidentialAddress: '', PinCode: '' },
-        family: { FatherOccupation: 0, MotherOccupation: 0, TotalFamilyMembers: 0, FamilyAnnualIncome: 0, ParentsBankBalance: 0 },
-        academic: { SSLCPercentage: 0, CourseJoined: 0, CollegeName: '', CollegeType: 0, CollegeFees: 0, CollegeContactNumber: '', Achievement: '' },
-        bank: { AccountHolderName: '', AccountNumber: '', IFSCCode: '', BankName: '', BranchName: '' },
-        documents: { StudentSelfie: undefined, SSLCMarksCard: undefined, FeeReceipts: undefined, BankPassbook: undefined, AadhaarCard: undefined },
-      } as any;
-      initialUploadState = {
-        StudentSelfie: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        SSLCMarksCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        FeeReceipts: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        BankPassbook: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        AadhaarCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-      };
-    } else if (formType === 'professionalFormat11') {
-      // Professional Format 1.1 form (after login)
-      safeFormData = {
-        personal: {
-          StudentName: '',
-          Email: '',
-          DateOfBirth: '',
-          ContactNumber: '',
-          AlternateNumber: '',
-          Gender: 0,
-          Caste: 0,
-          District: 0,
-          Taluk: '',
-          Place: 0,
-          Pincode: '',
-          ResidentialAddress: '',
-        },
-        family: {
-          FatherOccupation: 0,
-          MotherOccupation: 0,
-          TotalFamilyMembers: 0,
-          FamilyAnnualIncome: 0,
-          ParentsBankBalance: 0,
-        },
-        academic: {
-          SecuredPercentage: 0,
-          CetNeetRank: '',
-          CourseJoined: 0,
-          CourseStream: '',
-          CollegeName: '',
-          CollegeType: 0,
-          CollegeFees: 0,
-          CollegeContactNumber: '',
-        },
-        bank: {
-          AccountHolderName: '',
-          AccountNumber: '',
-          IFSCCode: '',
-          BankName: '',
-          BranchName: '',
-        },
-        documents: {},
-      } as any;
-      initialUploadState = {
-        PucMarksCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        IncomeCertificate: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        RationCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        ElectricityBill: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        CollegeID: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        AdmissionProof: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        FeeReceipts: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        ExpenditureCertificate: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        StudentPhoto: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        PhotoInFrontOfCollege: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        DwellingUnitPhoto: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        CetNeetRankSheet: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        BankPassbook: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        AadhaarCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        SelfDeclarationLetter: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-      };
-    } else if (formType === 'renewalPuc') {
-      safeFormData = {
-        personal: {
-          email: '',
-          applicantName: '',
-          vpid: '',
-          whatsApp: '',
-          alternateNumber: '',
-          district: 0,
-          taluk: '',
-          address: '',
-          currentAddress: '',
-          otherDistrict: '',
-          gender: 'Female',
-          dob: '',
-        },
-        academic: {
-          latestResult: '',
-          scholarshipAmount: 0,
-          donorName: '',
-          lettersCount: 0,
-          course: '',
-          courseYear: '1st Year',
-          courseStream: '',
-          collegeName: '',
-          collegeContact: '',
-          collegeType: 'Aided',
-          collegeFees: 0,
-          totalExpenses: 0,
-          achievements: '',
-        },
-        camp: {
-          invitedToCamp: 'No',
-          attendedCamp: 'No',
-          campCount: 0,
-          campPlace: '',
-          campDate: '',
-          vdssAttended: 'No',
-          vdss_Topics: '',
-        },
-        bank: {
-          accountHolderName: '',
-          accountNumber: '',
-          ifsc: '',
-          bankName: '',
-          branchName: '',
-          parentBankBalance: 0,
-        },
-        documents: {},
-        agreement: { termsAccepted: false },
-      } as any;
-      initialUploadState = {
-        marksheet: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        thankingLetter: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        thankingVolunteerLetter: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        passbook: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        photo: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        feesReceipt: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        thankingVideo: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-      };
-    } else if (formType === 'renewalProfessional') {
-      safeFormData = {
-        personal: {
-          applicantName: '',
-          vpidNumber: '',
-          whatsAppNumber: '',
-          alternateNumber: '',
-          emailID: '',
-          district: '',
-          otherDistrict: '',
-          taluk: '',
-          residentialAddress: '',
-          gender: 'Female',
-        },
-        academic: {
-          studentAchievement: '',
-          latestResultPercentage: 0,
-          totalScholarshipAmount: 0,
-          donorName: '',
-          lettersWrittenToDonor: 0,
-          courseStudyingApplying: '',
-          currentCourseYear: 1,
-          courseStream: '',
-          collegeName: '',
-          collegeContactNumber: '',
-          collegeType: 'Government',
-          expectedCollegeFees: 0,
-          totalEducationalExpenses: 0,
-        },
-        bank: {
-          accountHolderName: '',
-          bankAccountNumber: '',
-          bankName: '',
-          ifscCode: '',
-          bankBranchName: '',
-          parentsBankBalance: 0,
-        },
-        documents: {},
-        agreement: { termsAccepted: false },
-      } as any;
-      initialUploadState = {
-        latestMarksheetFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        studentPassbookFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        studentSelfieFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        collegeFrontPhotoFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        feesReceiptFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        thankingVolunteerLetterFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        thankingDonorLetterFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        thankingVideoFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-      };
-    } else if (formType === 'renewalPayana') {
-      safeFormData = {
-        guidelines: { guidelinesAccepted: false },
-        personal: {
-          emailId: '',
-          district: '',
-          otherDistrict: '',
-          taluk: '',
-          payanaId: '',
-          studentName: '',
-          dateOfBirth: '',
-          residentialAddress: '',
-          currentAddress: '',
-          primaryNumber: '',
-          alternateNumber: '',
-          place: '',
-          caste: '',
-        },
-        family: {
-          fatherOccupation: '',
-          motherOccupation: '',
-          otherOccupation: '',
-          familyIncome: 0,
-          bankBalance: 0,
-          collegeName: '',
-          collegeType: '',
-          collegeContact: '',
-        },
-        academic: {
-          courseS: '',
-          courseStream: '',
-          annualFees: 0,
-          totalExpenses: 0,
-          scholarshipAmount: 0,
-          donorName: '',
-          lettersWritten: 0,
-          achievement: '',
-          percentage: 0,
-          cetNeetRank: undefined,
-        },
-        camp: {
-          invitedToCamp: 'No',
-          attendedCamp: 'No',
-          campCount: 0,
-          campPlace: '',
-          vdssAttended: 'No',
-          vdss_Topics: '',
-        },
-        bank: {
-          accountHolder: '',
-          accountNumber: '',
-          ifsc: '',
-          bankName: '',
-          branch: '',
-        },
-        documents: {},
-        agreement: { termsAccepted: false },
-      } as any;
-      initialUploadState = {
-        marksheetFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        feesReceiptFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        passbookFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        selfieFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        aadhaarFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        thankingLetterFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        cetNeetRankSheetFile: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-      };
-    } else {
-      // PUC public form (before login)
-      safeFormData = {
-        personal: { StudentName: '', DateOfBirth: '', Gender: 0, Caste: 0, Place: 0 },
-        contact: { Email: '', ContactNumber: '', AlternateNumber: '' },
-        address: { District: 0, OtherDistrict: '', Taluk: '', ResidentialAddress: '' },
-        family: { FatherOccupation: 0, MotherOccupation: 0, TotalFamilyMembers: undefined as any, FamilyAnnualIncome: 0 },
-        academic: { SSLCPercentage: undefined as any, CourseJoined: 0, CollegeName: '', CollegeType: 0, CollegeFees: 0 },
-        documents: { StudentSelfie: undefined, SSLCMarksCard: undefined, ElectricityBill: undefined, RationCard: undefined, DwellingUnitPhoto: undefined, HouseVideo: undefined, IncomeCertificate: undefined },
-      } as unknown as PucFormValues;
-      initialUploadState = {
-        StudentSelfie: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        SSLCMarksCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        ElectricityBill: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        RationCard: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        DwellingUnitPhoto: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        HouseVideo: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-        IncomeCertificate: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-      };
-    }
-
-    set({ 
-      formData: safeFormData,
+    const initial = buildInitialFormState(formType);
+    set({
+      currentFormType: formType,
+      formData: initial.formData,
       currentStep: 0,
       completedSteps: {},
       validationState: {},
-      uploadState: initialUploadState,
-      submissionState: {
-        isSubmitting: false,
-        isSubmitted: false,
-        error: undefined,
-        applicationId: undefined,
-      },
+      uploadState: initial.uploadState,
+      submissionState: createInitialSubmissionState(),
+      stepResetCount: 0,
     });
   },
 
-  restoreDraft: (draft) => set({
-    formData: draft.formData as FormDataUnion,
-    currentStep: draft.currentStep,
-    completedSteps: draft.completedSteps,
-  }),
+  restoreDraft: (draft) =>
+    set({
+      formData: draft.formData as FormDataUnion,
+      currentStep: draft.currentStep,
+      completedSteps: draft.completedSteps,
+    }),
 
   setCurrentStep: (step) => {
     set({ currentStep: step });
@@ -635,78 +162,117 @@ export const useFormEngineStore = create<FormEngineStore>((set, get) => ({
 
   updateSectionData: (section, data) => {
     set((state) => {
-    // Handle form-specific sections that don't exist in all forms
-    if (section === 'contact') {
-      // Contact section exists in puc, payana but NOT professional (merged into personal) or semiProfessional
-      if (state.currentFormType === 'semiProfessional' || state.currentFormType === 'professional') {
-        // These forms don't have a separate contact section - ignore
-        return state;
-      }
-      return {
-        formData: { ...state.formData, [section]: { ...state.formData[section as keyof FormDataUnion], ...(data as object) } } as FormDataUnion,
-      };
-    }
-    if (section === 'academic' || section === 'category' || section === 'bank') {
-      // Handle form-specific sections
-      if (state.currentFormType === 'professional' && section !== 'bank') {
+      // Handle form-specific sections that don't exist in all forms
+      if (section === 'contact') {
+        // Contact section exists in puc, payana but NOT professional (merged into personal) or semiProfessional
+        if (state.currentFormType === 'semiProfessional' || state.currentFormType === 'professional') {
+          return state;
+        }
         return {
-          formData: { ...state.formData, [section]: { ...(state.formData as ProfessionalFormValues)[section as keyof ProfessionalFormValues], ...(data as object) } } as FormDataUnion,
+          formData: {
+            ...state.formData,
+            [section]: { ...state.formData[section as keyof FormDataUnion], ...(data as object) },
+          } as FormDataUnion,
         };
       }
-      if (state.currentFormType === 'payana') {
-        return {
-          formData: { ...state.formData, [section]: { ...(state.formData as PayanaFormValues)[section as keyof PayanaFormValues], ...(data as object) } } as FormDataUnion,
-        };
-      }
-      if (state.currentFormType === 'semiProfessional') {
-        if (section === 'academic') {
+      if (section === 'academic' || section === 'category' || section === 'bank') {
+        if (state.currentFormType === 'professional' && section !== 'bank') {
           return {
-            formData: { ...state.formData, [section]: { ...(state.formData as SemiProfessionalFormValues)[section as keyof SemiProfessionalFormValues], ...(data as object) } } as FormDataUnion,
+            formData: {
+              ...state.formData,
+              [section]: {
+                ...(state.formData as ProfessionalFormValues)[section as keyof ProfessionalFormValues],
+                ...(data as object),
+              },
+            } as FormDataUnion,
           };
         }
-        // semiProfessional doesn't have category or bank - ignore
-        return state;
-      }
-      // PUC form handling (Format 1.1 — has bank section)
-      if (section === 'bank') {
+        if (state.currentFormType === 'payana') {
+          return {
+            formData: {
+              ...state.formData,
+              [section]: {
+                ...(state.formData as PayanaFormValues)[section as keyof PayanaFormValues],
+                ...(data as object),
+              },
+            } as FormDataUnion,
+          };
+        }
+        if (state.currentFormType === 'semiProfessional') {
+          if (section === 'academic') {
+            return {
+              formData: {
+                ...state.formData,
+                [section]: {
+                  ...(state.formData as SemiProfessionalFormValues)[
+                    section as keyof SemiProfessionalFormValues
+                  ],
+                  ...(data as object),
+                },
+              } as FormDataUnion,
+            };
+          }
+          return state;
+        }
+        // PUC form handling (Format 1.1 — has bank section)
+        if (section === 'bank') {
+          return {
+            formData: {
+              ...state.formData,
+              bank: { ...(state.formData as PucFormValues).bank, ...(data as object) },
+            } as FormDataUnion,
+          };
+        }
         return {
-          formData: { ...state.formData, bank: { ...(state.formData as PucFormValues).bank, ...(data as object) } } as FormDataUnion,
+          formData: {
+            ...state.formData,
+            [section]: {
+              ...(state.formData as PucFormValues)[section as keyof PucFormValues],
+              ...(data as object),
+            },
+          } as FormDataUnion,
+        };
+      }
+      if (section === 'documents') {
+        return {
+          formData: {
+            ...state.formData,
+            documents: { ...state.formData.documents, ...(data as object) },
+          } as FormDataUnion,
         };
       }
       return {
-        formData: { ...state.formData, [section]: { ...(state.formData as PucFormValues)[section as keyof PucFormValues], ...(data as object) } } as FormDataUnion,
+        formData: {
+          ...state.formData,
+          [section]: { ...state.formData[section as keyof FormDataUnion], ...(data as object) },
+        } as FormDataUnion,
       };
-    }
-    if (section === 'documents') {
-      return {
-        formData: { ...state.formData, documents: { ...state.formData.documents, ...(data as object) } } as FormDataUnion,
-      };
-    }
-    return {
-      formData: { ...state.formData, [section]: { ...state.formData[section as keyof FormDataUnion], ...(data as object) } } as FormDataUnion,
-    };
     });
     scheduleDraftSave(get);
   },
 
-  updateValidationState: (step, validation) => set((state) => ({
-    validationState: { ...state.validationState, [step]: validation },
-  })),
+  updateValidationState: (step, validation) =>
+    set((state) => ({
+      validationState: { ...state.validationState, [step]: validation },
+    })),
 
-  updateUploadState: (documentKey, meta) => set((state) => ({
-    uploadState: { 
-      ...state.uploadState, 
-      [documentKey]: { ...state.uploadState[documentKey], ...meta } 
-    },
-  })),
+  updateUploadState: (documentKey, meta) =>
+    set((state) => ({
+      uploadState: {
+        ...state.uploadState,
+        [documentKey]: { ...state.uploadState[documentKey], ...meta },
+      },
+    })),
 
-  setSubmissionLoading: (loading) => set((state) => ({
-    submissionState: { ...state.submissionState, isSubmitting: loading },
-  })),
+  setSubmissionLoading: (loading) =>
+    set((state) => ({
+      submissionState: { ...state.submissionState, isSubmitting: loading },
+    })),
 
-  setSubmissionError: (error) => set((state) => ({
-    submissionState: { ...state.submissionState, error, isSubmitting: false },
-  })),
+  setSubmissionError: (error) =>
+    set((state) => ({
+      submissionState: { ...state.submissionState, error, isSubmitting: false },
+    })),
 
   setSubmissionSuccess: (success, applicationId) => {
     set((state) => ({
@@ -715,78 +281,86 @@ export const useFormEngineStore = create<FormEngineStore>((set, get) => ({
         isSubmitted: success,
         applicationId,
         isSubmitting: false,
-        error: undefined
+        error: undefined,
       },
     }));
-    // A successful submission completes the draft
     const { currentFormType } = get();
     if (success && currentFormType) {
       clearDraft(currentFormType);
     }
   },
 
+  resetCurrentStep: () => {
+    const { currentFormType } = get();
+    if (!currentFormType) return;
+
+    const config = getFormConfig(currentFormType);
+    const {
+      currentStep,
+      formData,
+      completedSteps,
+      validationState,
+      uploadState,
+      stepResetCount,
+    } = get();
+    const stepId = config.steps[currentStep];
+    if (!stepId || stepId === 'review' || stepId === 'success') return;
+
+    const initial = buildInitialFormState(currentFormType);
+    const initialRecord = initial.formData as unknown as Record<string, unknown>;
+    const nextFormData = { ...(formData as unknown as Record<string, unknown>) };
+
+    for (const key of getStepResetSectionKeys(currentFormType, stepId)) {
+      if (key in initialRecord) {
+        nextFormData[key] = initialRecord[key];
+      }
+    }
+
+    const nextCompletedSteps = { ...completedSteps };
+    delete nextCompletedSteps[currentStep];
+
+    const nextValidationState = { ...validationState };
+    delete nextValidationState[stepId];
+
+    set({
+      formData: nextFormData as unknown as FormDataUnion,
+      completedSteps: nextCompletedSteps,
+      validationState: nextValidationState,
+      uploadState: stepId === 'documents' ? initial.uploadState : uploadState,
+      stepResetCount: stepResetCount + 1,
+    });
+    scheduleDraftSave(get);
+  },
+
+  resetActiveForm: () => {
+    const { currentFormType, stepResetCount } = get();
+    if (!currentFormType) return;
+    clearDraft(currentFormType);
+    const initial = buildInitialFormState(currentFormType);
+    set({
+      formData: initial.formData,
+      currentStep: 0,
+      completedSteps: {},
+      validationState: {},
+      uploadState: initial.uploadState,
+      submissionState: createInitialSubmissionState(),
+      stepResetCount: stepResetCount + 1,
+    });
+  },
+
   resetForm: () => {
     const { currentFormType } = get();
     if (currentFormType) clearDraft(currentFormType);
+    const fallback = buildInitialFormState('professional');
     set({
-    currentFormType: null,
-    currentStep: 0,
-    completedSteps: {},
-    formData: {
-      personal: {
-        Email: '',
-        StudentName: '',
-        DateOfBirth: '',
-        ContactNumber: '',
-        AlternateNumber: '',
-        ResidentialAddress: '',
-        GoogleMapLink: '',
-        AreaTypeID: 0,
-        DistrictID: 0,
-        OtherDistrict: '',
-        GenderID: 0,
-        CasteCategoryID: 0,
-      },
-      family: {
-        FatherName: '',
-        MotherName: '',
-        FatherOccupationID: 0,
-        MotherOccupationID: 0,
-        FamilyMembers: 1,
-        HouseTypeID: 0,
-        MonthlyRent: undefined,
-        FamilyIncome: 0,
-      },
-      academic: {
-        PUPercentage: 0,
-        CETRank: undefined,
-        NEETRank: undefined,
-        CourseApplying: '',
-        CourseStream: '',
-      },
-      documents: {
-        StudentSelfie: undefined,
-        CETNEETRankSheet: undefined,
-        DwellingUnitPhoto: undefined,
-        MarksSheet12: undefined,
-        RequestLetter: undefined,
-        HouseVideo: undefined,
-        ElectricityBill: undefined,
-        IncomeCertificate: undefined,
-        RationCard: undefined,
-      },
-    } as unknown as ProfessionalFormValues,
-    validationState: {},
-    uploadState: PROFESSIONAL_UPLOAD_KEYS.reduce((acc, key) => ({
-      ...acc,
-      [key]: { isUploading: false, uploaded: false, error: undefined, progress: 0 },
-    }), {} as Record<string, DocumentsMetaItem>),
-    submissionState: {
-      isSubmitting: false,
-      isSubmitted: false,
-      error: undefined,
-      applicationId: undefined,
-    },
+      currentFormType: null,
+      currentStep: 0,
+      completedSteps: {},
+      formData: fallback.formData,
+      validationState: {},
+      uploadState: fallback.uploadState,
+      submissionState: createInitialSubmissionState(),
+      stepResetCount: 0,
     });
   },
 

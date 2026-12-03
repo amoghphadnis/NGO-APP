@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import DecimalInputField from '@/components/common/DecimalInputField';
 import FormCard from '@/components/common/FormCard';
@@ -9,6 +9,7 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
@@ -32,26 +33,28 @@ export default function RenewalPucAcademicSection({ navigation }: any) {
 
   const savedData = (formData as any)?.academic || {};
 
-  const { control, handleSubmit, formState } =
+  const { control, handleSubmit, formState, watch } =
     useForm<RenewalPucAcademicFormValues>({
       resolver: zodResolver(renewalPucAcademicSchema),
       defaultValues: {
         latestResult: savedData.latestResult || '',
-        scholarshipAmount: savedData.scholarshipAmount ?? 0,
+        scholarshipAmount: savedData.scholarshipAmount ?? (null as any),
         donorName: savedData.donorName || '',
-        lettersCount: savedData.lettersCount ?? 0,
+        lettersCount: savedData.lettersCount ?? (null as any),
         course: savedData.course || '',
         courseYear: savedData.courseYear || '1st Year',
         courseStream: savedData.courseStream || '',
         collegeName: savedData.collegeName || '',
         collegeContact: savedData.collegeContact || '',
         collegeType: savedData.collegeType || 'Aided',
-        collegeFees: savedData.collegeFees ?? 0,
-        totalExpenses: savedData.totalExpenses ?? 0,
+        collegeFees: savedData.collegeFees ?? (null as any),
+        totalExpenses: savedData.totalExpenses ?? (null as any),
         achievements: savedData.achievements || '',
       },
       mode: 'onChange',
     });
+
+  const isStepValid = useStepValidity(renewalPucAcademicSchema, watch);
 
   const onSubmit = (data: RenewalPucAcademicFormValues) => {
     updateSectionData('academic', data);
@@ -60,13 +63,18 @@ export default function RenewalPucAcademicSection({ navigation }: any) {
     navigation.navigate('camp');
   };
 
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
+  };
+
   return (
     <FormScreenLayout
       title="Academic Details"
       step={2}
       totalSteps={7}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
+      onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
       nextLabel="Save & Continue"
     >
       <FormSectionHeader
@@ -132,7 +140,7 @@ export default function RenewalPucAcademicSection({ navigation }: any) {
           render={({ field: { onChange, value } }) => (
             <DecimalInputField
               label="How Many Letters You Wrote to Donor Last Year"
-              value={value ?? 0}
+              value={value}
               onChangeValue={onChange}
               placeholder="e.g. 2"
               error={formState.errors.lettersCount?.message}
@@ -214,8 +222,9 @@ export default function RenewalPucAcademicSection({ navigation }: any) {
               label="College Contact Number"
               value={value}
               onChangeText={onChange}
-              placeholder="College office phone number"
+              placeholder="10-digit college phone number"
               keyboardType="phone-pad"
+              maxLength={10}
               error={formState.errors.collegeContact?.message}
               required
             />

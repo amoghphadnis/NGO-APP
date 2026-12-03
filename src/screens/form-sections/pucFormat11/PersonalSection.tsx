@@ -10,8 +10,10 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPDatePickerField from '@/components/common/VPDatePickerField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { pucFormat11PersonalDetailsSchema } from '@/forms/pucFormat11/validation';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 
@@ -81,7 +83,7 @@ export default function PucFormat11PersonalSection({ navigation }: any) {
 
   const personalData = (formData as any)?.personal || {};
 
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit, formState, watch } = useForm({
     defaultValues: {
       Email: personalData.Email || '',
       StudentName: personalData.StudentName || '',
@@ -95,6 +97,8 @@ export default function PucFormat11PersonalSection({ navigation }: any) {
     resolver: zodResolver(pucFormat11PersonalDetailsSchema),
     mode: 'onChange',
   });
+
+  const isStepValid = useStepValidity(pucFormat11PersonalDetailsSchema, watch);
 
   const onSubmit = (data: any) => {
     updateSectionData('personal', data);
@@ -117,6 +121,7 @@ export default function PucFormat11PersonalSection({ navigation }: any) {
       totalSteps={8}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
     >
       <FormSectionHeader
         icon="person"
@@ -186,7 +191,11 @@ export default function PucFormat11PersonalSection({ navigation }: any) {
               placeholder="Enter alternate 10-digit number"
               keyboardType="phone-pad"
               maxLength={10}
-              error={formState.errors.AlternateNumber?.message}
+              error={resolveAlternatePhoneError(
+                watch('ContactNumber'),
+                value,
+                formState.errors.AlternateNumber?.message
+              )}
             />
           )}
         />

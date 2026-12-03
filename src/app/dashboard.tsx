@@ -1,5 +1,7 @@
 import { dashboardApi } from '@/api/dashboardApi';
 import AppFooter from '@/components/common/AppFooter';
+import DashboardStatCard from '@/components/common/DashboardStatCard';
+import LogoutButton, { confirmLogout } from '@/components/common/LogoutButton';
 import AppTopBar from '@/components/layout/AppTopBar';
 import { DASHBOARD_MENU_ITEMS, DASHBOARD_MENU_SECTIONS } from '@/config/appContent';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -7,7 +9,7 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { DashboardError, DashboardErrorCode, DashboardResponseDto } from '@/types/dashboard';
-import { canApproveReject, canAssignVolunteers } from '@/utils/roleUtils';
+import { canApproveReject, canAssignVolunteers, formatRoleLabel } from '@/utils/roleUtils';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -35,17 +37,17 @@ interface StatCardConfig {
 }
 
 const STAT_CARDS: StatCardConfig[] = [
-  { label: 'Pending PUC Apps',          field: 'pendingPUC',          icon: 'school-outline',         route: '/approval/puc' },
-  { label: 'Pending Payana Apps',       field: 'pendingPayana',        icon: 'bicycle-outline',        route: '/approval/payana' },
-  { label: 'Pending Prof Apps',         field: 'pendingProfessional',  icon: 'briefcase-outline',      route: '/approval/professional' },
-  { label: 'Pending Semi Prof Apps',    field: 'pendingSemiProfessional', icon: 'book-outline',        route: '/approval/semi-professional' },
+  { label: 'PUC',          field: 'pendingPUC',              icon: 'school-outline',    route: '/approval/puc' },
+  { label: 'Payana',       field: 'pendingPayana',           icon: 'bicycle-outline',   route: '/approval/payana' },
+  { label: 'Professional', field: 'pendingProfessional',     icon: 'briefcase-outline', route: '/approval/professional' },
+  { label: 'Semi Prof',    field: 'pendingSemiProfessional', icon: 'book-outline',      route: '/approval/semi-professional' },
 ];
 
 const VOLUNTEER_CARDS = [
-  { label: 'PUC Students', field: 'puc', icon: 'school-outline' as const, route: '/volunteer/puc' },
-  { label: 'Payana Students', field: 'payana', icon: 'bicycle-outline' as const, route: '/volunteer/payana' },
-  { label: 'Prof Students', field: 'prof', icon: 'briefcase-outline' as const, route: '/volunteer/professional' },
-  { label: 'Semi-Prof Students', field: 'semiProf', icon: 'book-outline' as const, route: '/volunteer/semi-professional' },
+  { label: 'PUC',          field: 'puc',      icon: 'school-outline' as const,    route: '/volunteer/puc' },
+  { label: 'Payana',       field: 'payana',   icon: 'bicycle-outline' as const,   route: '/volunteer/payana' },
+  { label: 'Professional', field: 'prof',     icon: 'briefcase-outline' as const, route: '/volunteer/professional' },
+  { label: 'Semi Prof',    field: 'semiProf', icon: 'book-outline' as const,      route: '/volunteer/semi-professional' },
 ];
 
 interface DrawerNavItem {
@@ -160,7 +162,7 @@ function DrawerSidebar({
             <Text style={styles.drawerAvatarText}>{initials}</Text>
           </View>
           <Text style={styles.drawerName}>{user?.UserName ?? '—'}</Text>
-          <Text style={styles.drawerRole}>{user?.Role ?? '—'}</Text>
+          <Text style={styles.drawerRole}>{formatRoleLabel(user?.Role)}</Text>
           <Text style={styles.drawerDistrict}>{user?.District ?? '—'}</Text>
         </View>
 
@@ -189,10 +191,6 @@ function DrawerSidebar({
             <>
               <Text style={styles.drawerSectionLabel}>PAYANA STUDENTS</Text>
               {renderNavItem({ icon: 'star-outline', label: 'New Payana Application', route: '/form-engine?formType=payana' })}
-              <View style={styles.drawerDivider} />
-
-              <Text style={styles.drawerSectionLabel}>STUDENT REGISTRATION</Text>
-              {renderNavItem({ icon: 'person-add-outline', label: 'PUC Student Registration', route: '/form-engine?formType=newStudent' })}
               <View style={styles.drawerDivider} />
 
               <Text style={styles.drawerSectionLabel}>FORMAT 1.1</Text>
@@ -258,15 +256,21 @@ function DrawerSidebar({
             <Ionicons name="bug-outline" size={20} color={colors.textSecondary} />
             <Text style={styles.drawerItemLabel}>Diagnostics</Text>
           </TouchableOpacity>
+        </ScrollView>
 
-          <View style={styles.drawerDivider} />
-
-          {/* Logout */}
-          <TouchableOpacity style={styles.drawerItem} onPress={onLogout} activeOpacity={0.7}>
+        {/* Pinned Logout Footer */}
+        <SafeAreaView edges={['bottom']} style={styles.drawerFooter}>
+          <TouchableOpacity
+            style={styles.drawerItem}
+            onPress={() => confirmLogout(onLogout)}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Logout"
+          >
             <Ionicons name="log-out-outline" size={20} color={colors.error} />
             <Text style={[styles.drawerItemLabel, { color: colors.error }]}>Logout</Text>
           </TouchableOpacity>
-        </ScrollView>
+        </SafeAreaView>
       </Animated.View>
     </View>
   );
@@ -324,13 +328,15 @@ export default function DashboardScreen() {
     [closeDrawer, router],
   );
 
+  const performLogout = useCallback(() => {
+    logout();
+    router.replace('/');
+  }, [logout, router]);
+
   const handleDrawerLogout = useCallback(() => {
     closeDrawer();
-    setTimeout(() => {
-      logout();
-      router.replace('/');
-    }, 260);
-  }, [closeDrawer, logout, router]);
+    setTimeout(performLogout, 260);
+  }, [closeDrawer, performLogout]);
 
   const fetchDashboard = useCallback(async () => {
     try {
@@ -375,43 +381,48 @@ export default function DashboardScreen() {
   const isVolunteer = user?.Role === 'Volunteer';
 
   const renderStatCard = ({ item }: { item: any }) => (
-    <TouchableOpacity
-      style={styles.statCard}
+    <DashboardStatCard
+      icon={item.icon}
+      title={item.label}
+      count={isVolunteer ? undefined : getCountForCard(item.field)}
+      subtitle={isVolunteer ? 'Assigned visits' : undefined}
+      loading={loading}
       onPress={() => (router.push as any)(item.route)}
-      activeOpacity={0.75}
-    >
-      <Ionicons name={item.icon} size={24} color={colors.primary} style={styles.statIcon} />
-      {!isVolunteer && (
-        <Text style={styles.statCount}>
-          {loading ? '—' : String(getCountForCard(item.field))}
-        </Text>
-      )}
-      <Text style={[styles.statLabel, isVolunteer && { marginTop: spacing.sm, fontWeight: '600' }]}>{item.label}</Text>
-      <Ionicons name="chevron-forward" size={14} color={colors.textSecondary} style={styles.statChevron} />
-    </TouchableOpacity>
+    />
   );
 
-  const renderHeader = () => (
+  const renderHeader = () => {
+    const userName = user?.UserName?.trim() || '—';
+    const userInitials = getInitials(user?.UserName?.trim() || 'VP') || 'VP';
+    const roleLabel = formatRoleLabel(user?.Role);
+    const districtLabel = user?.District?.trim() || '—';
+
+    return (
     <>
       <View style={styles.welcomeCard}>
-        <Text style={styles.welcomeTitle}>
-          Welcome to {user?.Role ?? '—'} Dashboard
-        </Text>
-        <View style={styles.profileGrid}>
-          <View style={styles.profileCard}>
-            <Ionicons name="person-outline" size={20} color={colors.primary} />
-            <Text style={styles.profileLabel}>USER NAME</Text>
-            <Text style={styles.profileValue}>{user?.UserName ?? '—'}</Text>
+        <View style={styles.welcomeHeaderRow}>
+          <View style={styles.welcomeAvatar}>
+            <Text style={styles.welcomeAvatarText}>{userInitials}</Text>
           </View>
-          <View style={styles.profileCard}>
-            <Ionicons name="briefcase-outline" size={20} color={colors.primary} />
-            <Text style={styles.profileLabel}>ROLE</Text>
-            <Text style={styles.profileValue}>{user?.Role ?? '—'}</Text>
+          <View style={styles.welcomeIdentity}>
+            <Text style={styles.welcomeGreeting}>Welcome back,</Text>
+            <Text style={styles.welcomeName} numberOfLines={2}>
+              {userName}
+            </Text>
           </View>
-          <View style={styles.profileCard}>
-            <Ionicons name="location-outline" size={20} color={colors.primary} />
-            <Text style={styles.profileLabel}>DISTRICT</Text>
-            <Text style={styles.profileValue}>{user?.District ?? '—'}</Text>
+          <LogoutButton onLogout={performLogout} />
+        </View>
+
+        <View style={styles.welcomeDivider} />
+
+        <View style={styles.welcomeMetaRow}>
+          <View style={styles.rolePill}>
+            <Ionicons name="briefcase-outline" size={14} color={colors.primary} />
+            <Text style={styles.rolePillText}>{roleLabel}</Text>
+          </View>
+          <View style={styles.districtPill}>
+            <Ionicons name="location-outline" size={14} color={colors.primary} />
+            <Text style={styles.districtPillText}>{districtLabel}</Text>
           </View>
         </View>
       </View>
@@ -464,7 +475,8 @@ export default function DashboardScreen() {
         <Text style={styles.sectionTitle}>Assigned House Visits</Text>
       )}
     </>
-  );
+    );
+  };
 
   const renderFooter = () => (
     <View style={styles.footerContainer}>
@@ -476,7 +488,7 @@ export default function DashboardScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       {/* Top Bar */}
-      <AppTopBar variant="menu" onMenuPress={openDrawer} badgeCount={notificationCount} />
+      <AppTopBar variant="menu" showBack onMenuPress={openDrawer} badgeCount={notificationCount} />
 
       {/* Main content */}
       <View style={styles.mainContent}>
@@ -577,59 +589,101 @@ const styles = StyleSheet.create({
   welcomeCard: {
     backgroundColor: colors.card,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
     padding: spacing.md,
     marginBottom: spacing.lg,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.07,
+        shadowOpacity: 0.06,
         shadowRadius: 6,
       },
       android: { elevation: 2 },
     }),
   },
-  welcomeTitle: {
+  welcomeHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm + spacing.xs,
+  },
+  welcomeAvatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.brandTint,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  welcomeAvatarText: {
+    fontSize: platform.normalize.fontSize.body,
+    lineHeight: platform.normalize.lineHeight.body,
+    color: colors.brandNavy,
+    fontWeight: '700',
+  },
+  welcomeIdentity: {
+    flex: 1,
+    minWidth: 0,
+  },
+  welcomeGreeting: {
+    fontSize: platform.normalize.fontSize.small,
+    lineHeight: platform.normalize.lineHeight.small,
+    color: colors.textSecondary,
+    fontWeight: '500',
+  },
+  welcomeName: {
     fontSize: platform.normalize.fontSize.h2,
     lineHeight: platform.normalize.lineHeight.h2,
     color: colors.textPrimary,
     fontWeight: '700',
   },
-  welcomeSub: {
-    fontSize: platform.normalize.fontSize.body,
-    lineHeight: platform.normalize.lineHeight.body,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
+  welcomeDivider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: spacing.sm + spacing.xs,
   },
-  profileGrid: {
+  welcomeMetaRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginTop: spacing.md,
+    flexWrap: 'wrap',
+    alignItems: 'center',
     gap: spacing.sm,
   },
-  profileCard: {
-    flex: 1,
-    backgroundColor: colors.background,
-    borderRadius: 12,
-    padding: spacing.sm,
+  rolePill: {
+    flexDirection: 'row',
     alignItems: 'center',
-    ...platform.elevation.card,
+    gap: spacing.xs + 2,
+    backgroundColor: colors.brandTint,
+    paddingHorizontal: spacing.sm + spacing.xs,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: 999,
+    maxWidth: '100%',
   },
-  profileLabel: {
-    fontSize: 10,
-    lineHeight: 12,
-    color: colors.textSecondary,
-    marginTop: spacing.xs,
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-  },
-  profileValue: {
-    fontSize: platform.normalize.fontSize.body,
-    lineHeight: platform.normalize.lineHeight.body,
-    color: colors.textPrimary,
+  rolePillText: {
+    fontSize: platform.normalize.fontSize.small,
+    lineHeight: platform.normalize.lineHeight.small,
+    color: colors.brandNavy,
     fontWeight: '600',
-    marginTop: spacing.xs,
-    textAlign: 'center',
+    flexShrink: 1,
+  },
+  districtPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + 2,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: spacing.sm + spacing.xs,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: 999,
+    maxWidth: '100%',
+  },
+  districtPillText: {
+    fontSize: platform.normalize.fontSize.small,
+    lineHeight: platform.normalize.lineHeight.small,
+    color: colors.textPrimary,
+    fontWeight: '500',
+    flexShrink: 1,
   },
   badge: {
     position: 'absolute',
@@ -654,41 +708,6 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontWeight: '600',
     marginBottom: spacing.sm,
-  },
-  statCard: {
-    flex: 1,
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    padding: spacing.md,
-    alignItems: 'center',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.07,
-        shadowRadius: 6,
-      },
-      android: { elevation: 2 },
-    }),
-  },
-  statIcon: {
-    marginBottom: spacing.xs,
-  },
-  statCount: {
-    fontSize: platform.normalize.fontSize.h1,
-    lineHeight: platform.normalize.lineHeight.h1,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  statLabel: {
-    fontSize: platform.normalize.fontSize.small,
-    lineHeight: platform.normalize.lineHeight.small,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginTop: spacing.xs,
-  },
-  statChevron: {
-    marginTop: spacing.xs,
   },
   skeletonGrid: {
     flexDirection: 'row',
@@ -861,6 +880,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
     marginHorizontal: spacing.md,
     marginVertical: spacing.sm,
+  },
+  drawerFooter: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.card,
   },
   quickActionCard: {
     flexDirection: 'row',

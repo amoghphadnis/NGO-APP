@@ -9,6 +9,7 @@ import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { pucFormat11AddressDetailsSchema } from '@/forms/pucFormat11/validation';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 
@@ -52,6 +53,7 @@ export default function PucFormat11AddressSection({ navigation }: any) {
   });
 
   const selectedDistrict = watch('District');
+  const isStepValid = useStepValidity(pucFormat11AddressDetailsSchema, watch);
 
   const onSubmit = (data: any) => {
     updateSectionData('address', data);
@@ -74,6 +76,7 @@ export default function PucFormat11AddressSection({ navigation }: any) {
       totalSteps={8}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
     >
       <FormSectionHeader
         icon="location"

@@ -10,6 +10,7 @@ import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPDatePickerField from '@/components/common/VPDatePickerField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { NewStudentPersonalFormValues, newStudentPersonalSchema } from '@/validation/newStudentSchemas';
 
@@ -39,7 +40,7 @@ export default function PersonalSection({ navigation }: any) {
     genderID: 0,
   };
 
-  const { control, handleSubmit, formState } = useForm<NewStudentPersonalFormValues>({
+  const { control, handleSubmit, formState, watch } = useForm<NewStudentPersonalFormValues>({
     defaultValues: {
       studentName: personalData.studentName,
       dateOfBirth: personalData.dateOfBirth,
@@ -48,6 +49,8 @@ export default function PersonalSection({ navigation }: any) {
     resolver: zodResolver(newStudentPersonalSchema),
     mode: 'onChange',
   });
+
+  const isStepValid = useStepValidity(newStudentPersonalSchema, watch);
 
   const onSubmit = (data: NewStudentPersonalFormValues) => {
     updateSectionData('personal', data);
@@ -66,7 +69,7 @@ export default function PersonalSection({ navigation }: any) {
       step={2}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit, onInvalid)}
-      nextDisabled={loadingDropdowns}
+      nextDisabled={loadingDropdowns || !isStepValid}
     >
       <FormSectionHeader
         icon="person"

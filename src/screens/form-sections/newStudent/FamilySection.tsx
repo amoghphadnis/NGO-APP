@@ -9,7 +9,9 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { formatNumericValue, parseIntegerInput } from '@/utils/decimalInput';
 import { NewStudentFamilyFormValues, newStudentFamilySchema } from '@/validation/newStudentSchemas';
 
 export default function FamilySection({ navigation }: any) {
@@ -46,11 +48,16 @@ export default function FamilySection({ navigation }: any) {
     familyMembers: undefined,
   };
 
-  const { control, handleSubmit, formState } = useForm<NewStudentFamilyFormValues>({
-    defaultValues: familyData,
+  const { control, handleSubmit, formState, watch } = useForm<NewStudentFamilyFormValues>({
+    defaultValues: {
+      ...familyData,
+      familyMembers: familyData.familyMembers ?? (null as any),
+    },
     resolver: zodResolver(newStudentFamilySchema),
     mode: 'onChange',
   });
+
+  const isStepValid = useStepValidity(newStudentFamilySchema, watch);
 
   const onSubmit = (data: NewStudentFamilyFormValues) => {
     updateSectionData('family', data);
@@ -69,7 +76,7 @@ export default function FamilySection({ navigation }: any) {
       step={5}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit, onInvalid)}
-      nextDisabled={loadingDropdowns}
+      nextDisabled={loadingDropdowns || !isStepValid}
     >
       <FormSectionHeader
         icon="people"
@@ -165,11 +172,8 @@ export default function FamilySection({ navigation }: any) {
           render={({ field: { onChange, value } }) => (
             <VPInputField
               label="Total Number of Family Members"
-              value={value === undefined || value === null || isNaN(value) ? '' : String(value)}
-              onChangeText={(text) => {
-                const clean = text.replace(/[^0-9]/g, '');
-                onChange(clean === '' ? undefined : parseInt(clean, 10));
-              }}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               placeholder="Enter number of family members"
               keyboardType="number-pad"
               error={formState.errors.familyMembers?.message}

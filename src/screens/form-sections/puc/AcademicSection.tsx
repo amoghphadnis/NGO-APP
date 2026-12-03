@@ -10,10 +10,12 @@ import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { isPUCForm } from '@/types/forms';
+import { formatNumericValue, parseIntegerInput } from '@/utils/decimalInput';
 import { PucFormat11AcademicFormValues, pucFormat11AcademicSchema } from '@/validation/pucFormat11Schemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
 
@@ -44,22 +46,22 @@ export default function AcademicSection({ navigation }: any) {
 
   const academicData = isPUCForm(formData)
     ? formData.academic
-    : { SSLCPercentage: undefined as any, SSLCTotalMarks: undefined as any, CourseJoined: 0, CollegeName: '', CollegeType: 0, CollegeFees: 0 };
+    : { SSLCPercentage: undefined as any, SSLCTotalMarks: undefined as any, CourseJoined: 0, CollegeName: '', CollegeType: 0, CollegeFees: undefined as any };
 
-  const { control, handleSubmit, formState } = useForm<PucFormat11AcademicFormValues>({
+  const { control, handleSubmit, formState, watch } = useForm<PucFormat11AcademicFormValues>({
     defaultValues: {
-      SSLCPercentage: academicData.SSLCPercentage || undefined,
-      SSLCTotalMarks: (academicData as any).SSLCTotalMarks || undefined,
+      SSLCPercentage: academicData.SSLCPercentage ?? (null as any),
+      SSLCTotalMarks: (academicData as any).SSLCTotalMarks ?? (null as any),
       CourseJoined: academicData.CourseJoined || 0,
       CollegeName: academicData.CollegeName,
       CollegeType: academicData.CollegeType || 0,
-      CollegeFees: academicData.CollegeFees || 0,
+      CollegeFees: academicData.CollegeFees ?? (null as any),
     },
     resolver: zodResolver(pucFormat11AcademicSchema),
     mode: 'onChange',
   });
 
-
+  const isStepValid = useStepValidity(pucFormat11AcademicSchema, watch);
 
   const onSubmit = (data: PucFormat11AcademicFormValues) => {
     updateSectionData('academic', data);
@@ -72,7 +74,7 @@ export default function AcademicSection({ navigation }: any) {
     Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
   };
 
-  const isNextDisabled = loadingDropdowns;
+  const isNextDisabled = loadingDropdowns || !isStepValid;
 
   return (
     <FormScreenLayout
@@ -146,11 +148,8 @@ export default function AcademicSection({ navigation }: any) {
           render={({ field: { onChange, value } }) => (
             <VPInputField
               label="Expected Fees"
-              value={value === undefined || value === null || isNaN(value) ? '' : String(value)}
-              onChangeText={(text) => {
-                const clean = text.replace(/[^0-9]/g, '');
-                onChange(clean === '' ? 0 : Number(clean));
-              }}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               placeholder="Enter expected fees"
               keyboardType="numeric"
               error={formState.errors.CollegeFees?.message}
@@ -182,11 +181,8 @@ export default function AcademicSection({ navigation }: any) {
           render={({ field: { onChange, value } }) => (
             <VPInputField
               label="SSLC Total Marks"
-              value={value === undefined || value === null || isNaN(value) ? '' : String(value)}
-              onChangeText={(text) => {
-                const clean = text.replace(/[^0-9]/g, '');
-                onChange(clean === '' ? undefined : Number(clean));
-              }}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               placeholder="Enter total marks obtained (e.g. 580)"
               keyboardType="numeric"
               maxLength={4}

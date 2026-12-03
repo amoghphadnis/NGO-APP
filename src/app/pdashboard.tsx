@@ -1,5 +1,7 @@
 import { dashboardApi } from '@/api/dashboardApi';
 import AppFooter from '@/components/common/AppFooter';
+import DashboardStatCard from '@/components/common/DashboardStatCard';
+import LogoutButton, { confirmLogout } from '@/components/common/LogoutButton';
 import AppTopBar from '@/components/layout/AppTopBar';
 import { DASHBOARD_MENU_ITEMS } from '@/config/appContent';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -7,7 +9,7 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { DashboardError, DashboardErrorCode, PDashboardResponseDto } from '@/types/dashboard';
-import { canAssignRoles, canAssignVolunteers, canManageSettings, canManageUsers, canViewDonors, isAdminRole } from '@/utils/roleUtils';
+import { canAssignRoles, canAssignVolunteers, canManageSettings, canManageUsers, canViewDonors, formatRoleLabel, isAdminRole } from '@/utils/roleUtils';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
@@ -35,10 +37,10 @@ interface StatCardConfig {
 }
 
 const STAT_CARDS: StatCardConfig[] = [
-  { label: 'Pending PUC Apps',          field: 'pendingPUC',          icon: 'school-outline',         route: '/approval/puc' },
-  { label: 'Pending Payana Apps',       field: 'pendingPayana',        icon: 'bicycle-outline',        route: '/approval/payana' },
-  { label: 'Pending Prof Apps',         field: 'pendingProfessional',  icon: 'briefcase-outline',      route: '/approval/professional' },
-  { label: 'Pending Semi Prof Apps',    field: 'pendingSemiProfessional', icon: 'book-outline',        route: '/approval/semi-professional' },
+  { label: 'PUC',          field: 'pendingPUC',              icon: 'school-outline',    route: '/approval/puc' },
+  { label: 'Payana',       field: 'pendingPayana',           icon: 'bicycle-outline',   route: '/approval/payana' },
+  { label: 'Professional', field: 'pendingProfessional',     icon: 'briefcase-outline', route: '/approval/professional' },
+  { label: 'Semi Prof',    field: 'pendingSemiProfessional', icon: 'book-outline',      route: '/approval/semi-professional' },
 ];
 
 // Admin / Admin(CEO) body cards — web-exact admin menu (no approval stats)
@@ -147,7 +149,7 @@ function DrawerSidebar({
             <Text style={styles.drawerAvatarText}>{initials}</Text>
           </View>
           <Text style={styles.drawerName}>{user?.UserName ?? '—'}</Text>
-          <Text style={styles.drawerRole}>{user?.Role ?? '—'}</Text>
+          <Text style={styles.drawerRole}>{formatRoleLabel(user?.Role)}</Text>
           <Text style={styles.drawerDistrict}>Global View</Text>
         </View>
 
@@ -248,14 +250,20 @@ function DrawerSidebar({
             <Ionicons name="bug-outline" size={20} color={colors.textSecondary} />
             <Text style={styles.drawerItemLabel}>Diagnostics</Text>
           </TouchableOpacity>
+        </ScrollView>
 
-          <View style={styles.drawerDivider} />
-
-          <TouchableOpacity style={styles.drawerItem} onPress={onLogout} activeOpacity={0.7}>
+        <SafeAreaView edges={['bottom']} style={styles.drawerFooter}>
+          <TouchableOpacity
+            style={styles.drawerItem}
+            onPress={() => confirmLogout(onLogout)}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel="Logout"
+          >
             <Ionicons name="log-out-outline" size={20} color={colors.error} />
             <Text style={[styles.drawerItemLabel, { color: colors.error }]}>Logout</Text>
           </TouchableOpacity>
-        </ScrollView>
+        </SafeAreaView>
       </Animated.View>
     </View>
   );
@@ -297,13 +305,15 @@ export default function PDashboardScreen() {
     [closeDrawer, router],
   );
 
+  const performLogout = useCallback(() => {
+    logout();
+    router.replace('/');
+  }, [logout, router]);
+
   const handleDrawerLogout = useCallback(() => {
     closeDrawer();
-    setTimeout(() => {
-      logout();
-      router.replace('/');
-    }, 260);
-  }, [closeDrawer, logout, router]);
+    setTimeout(performLogout, 260);
+  }, [closeDrawer, performLogout]);
 
   const fetchDashboard = useCallback(async () => {
     try {
@@ -346,31 +356,30 @@ export default function PDashboardScreen() {
   };
 
   const renderStatCard = ({ item }: { item: any }) => (
-    <TouchableOpacity
-      style={styles.statCard}
+    <DashboardStatCard
+      icon={item.icon}
+      title={item.label}
+      count={item.field !== undefined ? getCountForCard(item.field) : undefined}
+      subtitle={item.field === undefined ? 'Tap to open' : undefined}
+      loading={loading}
       onPress={() => (router.push as any)(item.route)}
-      activeOpacity={0.75}
-    >
-      <Ionicons name={item.icon} size={24} color={colors.primary} style={styles.statIcon} />
-      {item.field !== undefined ? (
-        <Text style={styles.statCount}>
-          {loading ? '—' : String(getCountForCard(item.field))}
-        </Text>
-      ) : null}
-      <Text style={[styles.statLabel, item.field === undefined && { marginTop: spacing.sm, fontWeight: '600' }]}>{item.label}</Text>
-      <Ionicons name="chevron-forward" size={14} color={colors.textSecondary} style={styles.statChevron} />
-    </TouchableOpacity>
+    />
   );
 
   const renderHeader = () => (
     <>
       <View style={styles.welcomeCard}>
-        <Text style={styles.welcomeTitle}>
-          {user?.Role ?? '—'} Dashboard
-        </Text>
-        <Text style={styles.welcomeSub}>
-          Welcome, {user?.UserName ?? '—'}!  ·  Global View
-        </Text>
+        <View style={styles.welcomeHeaderRow}>
+          <View style={styles.welcomeIdentity}>
+            <Text style={styles.welcomeTitle}>
+              {formatRoleLabel(user?.Role)} Dashboard
+            </Text>
+            <Text style={styles.welcomeSub}>
+              Welcome, {user?.UserName ?? '—'}!  ·  Global View
+            </Text>
+          </View>
+          <LogoutButton onLogout={performLogout} />
+        </View>
       </View>
 
       {error && (
@@ -420,7 +429,7 @@ export default function PDashboardScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <AppTopBar variant="menu" onMenuPress={openDrawer} />
+      <AppTopBar variant="menu" showBack onMenuPress={openDrawer} />
 
       <View style={styles.mainContent}>
         <FlatList
@@ -517,12 +526,24 @@ const styles = StyleSheet.create({
   welcomeCard: {
     backgroundColor: colors.card,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
     padding: spacing.md,
     marginBottom: spacing.lg,
     ...Platform.select({
       ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.07, shadowRadius: 6 },
       android: { elevation: 2 },
     }),
+  },
+  welcomeHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  welcomeIdentity: {
+    flex: 1,
+    minWidth: 0,
   },
   welcomeTitle: {
     fontSize: platform.normalize.fontSize.h2,
@@ -543,32 +564,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginBottom: spacing.sm,
   },
-  statCard: {
-    flex: 1,
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    padding: spacing.md,
-    alignItems: 'center',
-    ...Platform.select({
-      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.07, shadowRadius: 6 },
-      android: { elevation: 2 },
-    }),
-  },
-  statIcon: { marginBottom: spacing.xs },
-  statCount: {
-    fontSize: platform.normalize.fontSize.h1,
-    lineHeight: platform.normalize.lineHeight.h1,
-    color: colors.primary,
-    fontWeight: '700',
-  },
-  statLabel: {
-    fontSize: platform.normalize.fontSize.small,
-    lineHeight: platform.normalize.lineHeight.small,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginTop: spacing.xs,
-  },
-  statChevron: { marginTop: spacing.xs },
   skeletonGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -731,6 +726,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.border,
     marginHorizontal: spacing.md,
     marginVertical: spacing.sm,
+  },
+  drawerFooter: {
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.card,
   },
   quickActionCard: {
     flexDirection: 'row',

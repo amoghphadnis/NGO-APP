@@ -30,7 +30,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
-import { canAssignRoles } from '@/utils/roleUtils';
+import { canAssignRoles, formatRoleLabel } from '@/utils/roleUtils';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 
 export default function AssignRoleScreen() {
@@ -162,7 +162,7 @@ export default function AssignRoleScreen() {
             label="User"
             value={selectedUserId ?? undefined}
             options={users.map((u) => ({
-              label: `${u.Name} (${u.Role || 'no role'})`,
+              label: `${u.Name} (${u.Role ? formatRoleLabel(u.Role) : 'no role'})`,
               value: u.Id,
             }))}
             onChange={setSelectedUserId}
@@ -172,14 +172,14 @@ export default function AssignRoleScreen() {
 
           {selectedUser && (
             <Text style={styles.currentRole}>
-              Current role: {selectedUser.Role || 'None'}
+              Current role: {selectedUser.Role ? formatRoleLabel(selectedUser.Role) : 'None'}
             </Text>
           )}
 
           <ModalSelectField<string>
             label="New Role"
             value={selectedRole ?? undefined}
-            options={roles.map((r) => ({ label: r.Name, value: r.Name }))}
+            options={roles.map((r) => ({ label: formatRoleLabel(r.Name), value: r.Name }))}
             onChange={setSelectedRole}
             modalTitle="Select Role"
             required

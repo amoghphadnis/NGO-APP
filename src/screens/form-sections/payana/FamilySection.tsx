@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { getPayanaDropdowns } from '@/api/payanaApi';
 import FormCard from '@/components/common/FormCard';
@@ -9,6 +9,7 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { spacing } from '@/theme/spacing';
 import {
@@ -58,7 +59,7 @@ export default function PayanaFamilySection({ navigation }: any) {
   const existingFamily = (formData as any).family ?? {};
   const existingCategory = (formData as any).category ?? {};
 
-  const { control, handleSubmit, formState } = useForm<PayanaUnifiedFamilyFormValues>({
+  const { control, handleSubmit, formState, watch } = useForm<PayanaUnifiedFamilyFormValues>({
     defaultValues: {
       fatherName: existingFamily.fatherName ?? '',
       motherName: existingFamily.motherName ?? '',
@@ -84,7 +85,11 @@ export default function PayanaFamilySection({ navigation }: any) {
     navigation.navigate('academic');
   };
 
-  const isNextDisabled = !formState.isValid;
+  const isStepValid = useStepValidity(payanaUnifiedFamilySchema, watch);
+
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
+  };
 
   return (
     <FormScreenLayout
@@ -92,8 +97,8 @@ export default function PayanaFamilySection({ navigation }: any) {
       step={2}
       totalSteps={7}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
-      nextDisabled={isNextDisabled}
+      onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
     >
       <FormSectionHeader
         icon="people"

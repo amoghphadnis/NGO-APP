@@ -27,7 +27,14 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { DocumentFile, UploadedDocument } from '@/types/documents';
+import {
+    BANK_ACCOUNT_MAX_LENGTH,
+    IFSC_LENGTH,
+    sanitizeBankAccountDigits,
+    sanitizeIfscInput,
+} from '@/utils/bankInput';
 import { pickDocument } from '@/utils/filePicker';
+import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { RenewalPucFormValues, renewalPucSchema } from '@/validation/renewalPucSchemas';
 
 const GENDER_OPTIONS = ['Female', 'Male'] as const;
@@ -461,7 +468,11 @@ export default function RenewalPUCForm({ navigation }: Props) {
                   placeholder="10-digit alternate number (optional)"
                   keyboardType="phone-pad"
                   maxLength={10}
-                  error={formState.errors.alternateNumber?.message}
+                  error={resolveAlternatePhoneError(
+                    watch('whatsApp'),
+                    value,
+                    formState.errors.alternateNumber?.message
+                  )}
                 />
               )}
             />
@@ -743,8 +754,9 @@ export default function RenewalPUCForm({ navigation }: Props) {
                   label="College Contact Number"
                   value={value ?? ''}
                   onChangeText={onChange}
-                  placeholder="e.g. 0836-2378123"
+                  placeholder="10-digit college phone number"
                   keyboardType="phone-pad"
+                  maxLength={10}
                   error={formState.errors.collegeContact?.message}
                   required
                 />
@@ -1020,9 +1032,10 @@ export default function RenewalPUCForm({ navigation }: Props) {
                 <VPInputField
                   label="Bank Account Number"
                   value={value}
-                  onChangeText={onChange}
+                  onChangeText={(text) => onChange(sanitizeBankAccountDigits(text))}
                   placeholder="Enter account number"
                   keyboardType="number-pad"
+                  maxLength={BANK_ACCOUNT_MAX_LENGTH}
                   error={formState.errors.accountNumber?.message}
                   required
                 />
@@ -1037,10 +1050,10 @@ export default function RenewalPUCForm({ navigation }: Props) {
                 <VPInputField
                   label="IFSC Code"
                   value={value}
-                  onChangeText={(text) => onChange(text.toUpperCase())}
+                  onChangeText={(text) => onChange(sanitizeIfscInput(text))}
                   placeholder="e.g. SBIN0001234"
                   autoCapitalize="characters"
-                  maxLength={11}
+                  maxLength={IFSC_LENGTH}
                   error={formState.errors.ifsc?.message}
                   required
                 />
@@ -1583,7 +1596,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#64748b',
     borderRadius: 8,
-    paddingVertical: spacing.md,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1596,7 +1610,8 @@ const styles = StyleSheet.create({
     flex: 2,
     backgroundColor: '#059669',
     borderRadius: 8,
-    paddingVertical: spacing.md,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

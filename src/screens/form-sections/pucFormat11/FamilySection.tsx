@@ -9,6 +9,7 @@ import DecimalInputField from '@/components/common/DecimalInputField';
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { pucFormat11FamilyDetailsSchema } from '@/forms/pucFormat11/validation';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 
@@ -46,17 +47,19 @@ export default function PucFormat11FamilySection({ navigation }: any) {
 
   const familyData = (formData as any)?.family || {};
 
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit, formState, watch } = useForm({
     defaultValues: {
       FatherOccupation: familyData.FatherOccupation || 0,
       MotherOccupation: familyData.MotherOccupation || 0,
-      TotalFamilyMembers: familyData.TotalFamilyMembers || 0,
-      FamilyAnnualIncome: familyData.FamilyAnnualIncome || 0,
-      ParentsBankBalance: familyData.ParentsBankBalance || 0,
+      TotalFamilyMembers: familyData.TotalFamilyMembers ?? (null as any),
+      FamilyAnnualIncome: familyData.FamilyAnnualIncome ?? (null as any),
+      ParentsBankBalance: familyData.ParentsBankBalance ?? (null as any),
     },
     resolver: zodResolver(pucFormat11FamilyDetailsSchema),
     mode: 'onChange',
   });
+
+  const isStepValid = useStepValidity(pucFormat11FamilyDetailsSchema, watch);
 
   const onSubmit = (data: any) => {
     updateSectionData('family', data);
@@ -79,6 +82,7 @@ export default function PucFormat11FamilySection({ navigation }: any) {
       totalSteps={8}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
     >
       <FormSectionHeader
         icon="people"
@@ -127,7 +131,7 @@ export default function PucFormat11FamilySection({ navigation }: any) {
             <DecimalInputField
               label="Total Number of Family Members"
               value={value}
-              onChangeValue={(v) => onChange(v ?? 0)}
+              onChangeValue={onChange}
               placeholder="Enter total family members"
               error={formState.errors.TotalFamilyMembers?.message as string | undefined}
               required
@@ -142,7 +146,7 @@ export default function PucFormat11FamilySection({ navigation }: any) {
             <DecimalInputField
               label="Family Annual Income (All Sources)"
               value={value}
-              onChangeValue={(v) => onChange(v ?? 0)}
+              onChangeValue={onChange}
               placeholder="Enter annual income in ₹"
               error={formState.errors.FamilyAnnualIncome?.message as string | undefined}
               required
@@ -157,7 +161,7 @@ export default function PucFormat11FamilySection({ navigation }: any) {
             <DecimalInputField
               label="Parents' Bank Balance (Max. Updated Entry)"
               value={value}
-              onChangeValue={(v) => onChange(v ?? 0)}
+              onChangeValue={onChange}
               placeholder="Enter balance in ₹"
               error={formState.errors.ParentsBankBalance?.message as string | undefined}
               helperText="Current bank balance of parents/guardian"

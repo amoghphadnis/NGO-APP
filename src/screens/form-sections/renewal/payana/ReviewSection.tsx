@@ -211,10 +211,10 @@ export default function RenewalPayanaReviewSection({ navigation }: any) {
         <ReviewRow label="Total Educational Expenses" value={academic.totalExpenses ? `₹${academic.totalExpenses}` : ''} />
         <ReviewRow label="Last Year Scholarship Amount" value={academic.scholarshipAmount ? `₹${academic.scholarshipAmount}` : ''} />
         <ReviewRow label="Donor Name" value={academic.donorName} />
-        <ReviewRow label="Letters Written to Donor" value={academic.lettersWritten !== undefined ? String(academic.lettersWritten) : ''} />
-        <ReviewRow label="Secured Percentage" value={academic.percentage ? `${academic.percentage}%` : ''} />
+        <ReviewRow label="Letters Written to Donor" value={academic.lettersWritten != null ? String(academic.lettersWritten) : ''} />
+        <ReviewRow label="Secured Percentage" value={academic.percentage != null ? `${academic.percentage}%` : ''} />
         <ReviewRow label="Achievements" value={academic.achievement} />
-        <ReviewRow label="CET / NEET Rank" value={academic.cetNeetRank !== undefined ? String(academic.cetNeetRank) : ''} />
+        <ReviewRow label="CET / NEET Rank" value={academic.cetNeetRank != null ? String(academic.cetNeetRank) : ''} />
       </FormCard>
 
       {/* 4. Bridge Camp Details */}
@@ -449,7 +449,8 @@ const styles = StyleSheet.create({
   },
   resetBtn: {
     flex: 1,
-    paddingVertical: 14,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#d1d5db',
@@ -464,7 +465,8 @@ const styles = StyleSheet.create({
   },
   submitBtn: {
     flex: 2,
-    paddingVertical: 14,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
     borderRadius: 8,
     backgroundColor: colors.primary,
     alignItems: 'center',

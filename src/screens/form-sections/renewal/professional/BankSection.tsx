@@ -1,14 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import DecimalInputField from '@/components/common/DecimalInputField';
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import {
+  BANK_ACCOUNT_MAX_LENGTH,
+  IFSC_LENGTH,
+  sanitizeBankAccountDigits,
+  sanitizeIfscInput,
+} from '@/utils/bankInput';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import {
@@ -22,7 +29,7 @@ export default function RenewalProfessionalBankSection({ navigation }: any) {
 
   const savedData = (formData as any)?.bank || {};
 
-  const { control, handleSubmit, formState } =
+  const { control, handleSubmit, formState, watch } =
     useForm<RenewalProfessionalBankFormValues>({
       resolver: zodResolver(renewalProfessionalBankSchema),
       defaultValues: {
@@ -31,10 +38,12 @@ export default function RenewalProfessionalBankSection({ navigation }: any) {
         bankName: savedData.bankName || '',
         ifscCode: savedData.ifscCode || '',
         bankBranchName: savedData.bankBranchName || '',
-        parentsBankBalance: savedData.parentsBankBalance ?? 0,
+        parentsBankBalance: savedData.parentsBankBalance ?? (null as any),
       },
       mode: 'onChange',
     });
+
+  const isStepValid = useStepValidity(renewalProfessionalBankSchema, watch);
 
   const onSubmit = (data: RenewalProfessionalBankFormValues) => {
     updateSectionData('bank', data);
@@ -43,13 +52,18 @@ export default function RenewalProfessionalBankSection({ navigation }: any) {
     navigation.navigate('documents');
   };
 
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
+  };
+
   return (
     <FormScreenLayout
       title="Account Details"
       step={3}
       totalSteps={6}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
+      onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
       nextLabel="Save & Continue"
     >
       <FormSectionHeader
@@ -92,9 +106,10 @@ export default function RenewalProfessionalBankSection({ navigation }: any) {
             <VPInputField
               label="Bank Account Number"
               value={value}
-              onChangeText={onChange}
+              onChangeText={(text) => onChange(sanitizeBankAccountDigits(text))}
               placeholder="Enter bank account number"
               keyboardType="number-pad"
+              maxLength={BANK_ACCOUNT_MAX_LENGTH}
               error={formState.errors.bankAccountNumber?.message}
               required
             />
@@ -125,10 +140,10 @@ export default function RenewalProfessionalBankSection({ navigation }: any) {
             <VPInputField
               label="IFSC Code"
               value={value}
-              onChangeText={onChange}
+              onChangeText={(text) => onChange(sanitizeIfscInput(text))}
               placeholder="e.g. SBIN0001234"
               autoCapitalize="characters"
-              maxLength={11}
+              maxLength={IFSC_LENGTH}
               error={formState.errors.ifscCode?.message}
               required
             />
@@ -158,7 +173,7 @@ export default function RenewalProfessionalBankSection({ navigation }: any) {
           render={({ field: { onChange, value } }) => (
             <DecimalInputField
               label="Parents Bank Balance (Earning Member)"
-              value={value ?? 0}
+              value={value}
               onChangeValue={onChange}
               placeholder="Enter balance in ₹"
               error={formState.errors.parentsBankBalance?.message}

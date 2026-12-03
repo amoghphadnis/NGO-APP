@@ -8,6 +8,8 @@ export interface DocumentFile {
   name: string;
   type: string;
   size?: number;
+  /** Native Web File/Blob preserved from expo-document-picker / expo-image-picker. */
+  webFile?: Blob;
 }
 
 export interface UploadedDocument {

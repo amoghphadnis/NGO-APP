@@ -10,6 +10,8 @@ import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPDatePickerField from '@/components/common/VPDatePickerField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
+import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { SemiProfPersonalFormValues, semiProfPersonalSchema } from '@/validation/semiProfessionalSchemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
 
@@ -100,6 +102,7 @@ export default function PersonalSection({ navigation }: PersonalSectionProps) {
   const emailSuccess = !!watchedEmail && !formState.errors.email;
   const selectedDistrict = watch('districtID');
   const showOtherDistrict = selectedDistrict === 11;
+  const isStepValid = useStepValidity(semiProfPersonalSchema, watch);
 
   const onSubmit = (data: SemiProfPersonalFormValues) => {
     updateSectionData('personal', data);
@@ -112,7 +115,7 @@ export default function PersonalSection({ navigation }: PersonalSectionProps) {
     Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
   };
 
-  const isNextDisabled = loadingDropdowns;
+  const isNextDisabled = loadingDropdowns || !isStepValid;
 
   return (
     <FormScreenLayout
@@ -208,7 +211,11 @@ export default function PersonalSection({ navigation }: PersonalSectionProps) {
               placeholder="Enter 10-digit alternate number"
               keyboardType="phone-pad"
               maxLength={10}
-              error={formState.errors.alternateNumber?.message}
+              error={resolveAlternatePhoneError(
+                watch('contactNumber'),
+                value,
+                formState.errors.alternateNumber?.message
+              )}
               required
             />
           )}

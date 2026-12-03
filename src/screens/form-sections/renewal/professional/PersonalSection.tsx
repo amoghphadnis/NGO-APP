@@ -1,14 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import {
@@ -58,6 +60,7 @@ export default function RenewalProfessionalPersonalSection({ navigation }: any) 
 
   const selectedDistrict = watch('district');
   const isOtherDistrict = selectedDistrict === 'Other';
+  const isStepValid = useStepValidity(renewalProfessionalPersonalSchema, watch);
 
   const onSubmit = (data: RenewalProfessionalPersonalFormValues) => {
     updateSectionData('personal', data);
@@ -66,13 +69,18 @@ export default function RenewalProfessionalPersonalSection({ navigation }: any) 
     navigation.navigate('academic');
   };
 
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
+  };
+
   return (
     <FormScreenLayout
       title="Student's Information"
       step={1}
       totalSteps={6}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
+      onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
       nextLabel="Save & Continue"
     >
       <FormSectionHeader
@@ -146,7 +154,11 @@ export default function RenewalProfessionalPersonalSection({ navigation }: any) 
               placeholder="Alternate contact number"
               keyboardType="phone-pad"
               maxLength={10}
-              error={formState.errors.alternateNumber?.message}
+              error={resolveAlternatePhoneError(
+                watch('whatsAppNumber'),
+                value,
+                formState.errors.alternateNumber?.message
+              )}
             />
           )}
         />

@@ -7,6 +7,8 @@ import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
+import { formatNumericValue, parseIntegerInput } from '@/utils/decimalInput';
 import { AcademicDetailsFormValues, academicDetailsSchema } from '@/validation/professionalSchemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
 
@@ -21,17 +23,19 @@ export default function AcademicSection({ navigation }: any) {
     CourseStream: '',
   };
 
-  const { control, handleSubmit, formState } = useForm<AcademicDetailsFormValues>({
+  const { control, handleSubmit, formState, watch } = useForm<AcademicDetailsFormValues>({
     defaultValues: {
-      PUPercentage: academicData.PUPercentage || undefined,
-      CETRank: academicData.CETRank,
-      NEETRank: academicData.NEETRank,
+      PUPercentage: academicData.PUPercentage ?? (null as any),
+      CETRank: academicData.CETRank ?? (null as any),
+      NEETRank: academicData.NEETRank ?? (null as any),
       CourseApplying: academicData.CourseApplying ?? '',
       CourseStream: academicData.CourseStream ?? '',
     },
     resolver: zodResolver(academicDetailsSchema),
     mode: 'onChange',
   });
+
+  const isStepValid = useStepValidity(academicDetailsSchema, watch);
 
   const onSubmit = (data: AcademicDetailsFormValues) => {
     updateSectionData('academic', data);
@@ -44,7 +48,7 @@ export default function AcademicSection({ navigation }: any) {
     Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
   };
 
-  const isNextDisabled = false;
+  const isNextDisabled = !isStepValid;
 
   return (
     <FormScreenLayout
@@ -86,12 +90,8 @@ export default function AcademicSection({ navigation }: any) {
           render={({ field: { onChange, value } }) => (
             <VPInputField
               label="CET Rank (Mandatory for students seeking admission to an Engineering course)"
-              value={value === undefined || value === null ? '' : String(value)}
-              onChangeText={(text) => {
-                const cleanText = text.replace(/[^0-9]/g, '');
-                const num = cleanText === '' ? undefined : parseInt(cleanText, 10);
-                onChange(num);
-              }}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               placeholder="Enter CET rank"
               keyboardType="numeric"
               error={formState.errors.CETRank?.message}
@@ -105,12 +105,8 @@ export default function AcademicSection({ navigation }: any) {
           render={({ field: { onChange, value } }) => (
             <VPInputField
               label="NEET Rank"
-              value={value === undefined || value === null ? '' : String(value)}
-              onChangeText={(text) => {
-                const cleanText = text.replace(/[^0-9]/g, '');
-                const num = cleanText === '' ? undefined : parseInt(cleanText, 10);
-                onChange(num);
-              }}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               placeholder="Enter NEET rank (optional)"
               keyboardType="numeric"
               error={formState.errors.NEETRank?.message}

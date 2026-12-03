@@ -1,4 +1,5 @@
 import AppFooter from '@/components/common/AppFooter';
+import ConfirmActionButton from '@/components/common/ConfirmActionButton';
 import StickyActionFooter from '@/components/common/StickyActionFooter';
 import AppTopBar from '@/components/layout/AppTopBar';
 import ProgressHeader from '@/components/layout/ProgressHeader';
@@ -6,6 +7,8 @@ import { getFormConfig } from '@/forms/shared/registry';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
+import { spacing } from '@/theme/spacing';
+import { exitFormToDashboard } from '@/utils/navigateToDashboard';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -28,6 +31,8 @@ interface FormScreenLayoutProps {
   showNext?: boolean;
   loading?: boolean;
   remainingSteps?: number;
+  onResetForm?: () => void;
+  onCancelForm?: () => void;
 }
 
 export default function FormScreenLayout({
@@ -45,9 +50,32 @@ export default function FormScreenLayout({
   showNext = true,
   loading = false,
   remainingSteps,
+  onResetForm,
+  onCancelForm,
 }: FormScreenLayoutProps) {
-  const { currentFormType, currentStep: storeStep, completedSteps } =
-    useFormEngineStore();
+  const {
+    currentFormType,
+    currentStep: storeStep,
+    completedSteps,
+    resetActiveForm,
+    resetForm,
+  } = useFormEngineStore();
+
+  const currentStepId = currentFormType
+    ? getFormConfig(currentFormType).steps[storeStep]
+    : undefined;
+  const showHeaderActions = Boolean(
+    onResetForm ||
+      onCancelForm ||
+      (currentFormType && showNext && currentStepId !== 'success')
+  );
+  const handleReset = onResetForm ?? resetActiveForm;
+  const handleCancel =
+    onCancelForm ??
+    (() => {
+      resetForm();
+      exitFormToDashboard();
+    });
 
   // Inside the form engine, derive the displayed step/total from the active
   // form config so every section shows consistent "Step X of N" numbering.
@@ -92,14 +120,37 @@ export default function FormScreenLayout({
         <ProgressHeader
           step={displayStep}
           total={displayTotal}
+          remainingSteps={actualRemainingSteps}
         />
       </View>
 
       {/* Step Meta Information */}
-      <View style={styles.stepMeta}>
-        <Text style={styles.stepMetaText}>
-          {progress.toFixed(1)}% Complete · {actualRemainingSteps} steps remaining
+      <View style={[styles.stepMeta, showHeaderActions && styles.stepMetaRow]}>
+        <Text style={[styles.stepMetaText, showHeaderActions && styles.stepMetaTextLeft]}>
+          {progress.toFixed(1)}% Complete
         </Text>
+        {showHeaderActions && (
+          <View style={styles.headerActions}>
+            <ConfirmActionButton
+              label="Reset"
+              icon="refresh-outline"
+              variant="warning"
+              title="Reset Entire Form?"
+              message="All details entered across all steps will be cleared and the form will restart from Step 1."
+              confirmLabel="Reset Form"
+              onConfirm={handleReset}
+            />
+            <ConfirmActionButton
+              label="Cancel"
+              icon="close-outline"
+              variant="danger"
+              title="Cancel Application?"
+              message="All entered details and saved progress will be cleared and you will return to the dashboard."
+              confirmLabel="Yes, Cancel"
+              onConfirm={handleCancel}
+            />
+          </View>
+        )}
       </View>
 
       {/* Scrollable Content Area */}
@@ -149,11 +200,26 @@ const styles = StyleSheet.create({
     paddingHorizontal: platform.spacing.screenHorizontal,
     paddingBottom: platform.spacing.sectionSpacing,
   },
+  stepMetaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: platform.spacing.labelSpacing,
+  },
   stepMetaText: {
     fontSize: platform.normalize.fontSize.caption,
     lineHeight: platform.normalize.lineHeight.caption,
     color: colors.textSecondary,
     textAlign: 'center',
+  },
+  stepMetaTextLeft: {
+    flex: 1,
+    textAlign: 'left',
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
   },
   scrollContent: {
     paddingHorizontal: platform.spacing.screenHorizontal,

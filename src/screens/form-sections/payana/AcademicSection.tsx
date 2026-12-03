@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import { getPayanaDropdowns } from '@/api/payanaApi';
 import FormCard from '@/components/common/FormCard';
@@ -9,9 +9,11 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { sanitizeDecimalInput } from '@/utils/decimalInput';
 import {
   payanaUnifiedAcademicSchema,
   PayanaUnifiedAcademicFormValues,
@@ -44,7 +46,7 @@ export default function PayanaAcademicSection({ navigation }: any) {
 
   const existingAcademic = (formData as any).academic ?? {};
 
-  const { control, handleSubmit, formState } = useForm<PayanaUnifiedAcademicFormValues>({
+  const { control, handleSubmit, formState, watch } = useForm<PayanaUnifiedAcademicFormValues>({
     defaultValues: {
       collegeName: existingAcademic.collegeName ?? '',
       collegeTypeID: existingAcademic.collegeTypeID ? Number(existingAcademic.collegeTypeID) : undefined,
@@ -68,7 +70,11 @@ export default function PayanaAcademicSection({ navigation }: any) {
     navigation.navigate('bank');
   };
 
-  const isNextDisabled = !formState.isValid;
+  const isStepValid = useStepValidity(payanaUnifiedAcademicSchema, watch);
+
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
+  };
 
   return (
     <FormScreenLayout
@@ -76,8 +82,8 @@ export default function PayanaAcademicSection({ navigation }: any) {
       step={3}
       totalSteps={7}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
-      nextDisabled={isNextDisabled}
+      onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
     >
       {/* 1. Education Details */}
       <FormSectionHeader
@@ -129,8 +135,9 @@ export default function PayanaAcademicSection({ navigation }: any) {
               label="College / School Contact Number"
               value={value}
               onChangeText={onChange}
-              placeholder="e.g. 0836-2378123"
+              placeholder="10-digit college phone number"
               keyboardType="phone-pad"
+              maxLength={10}
               error={formState.errors.collegeCNumber?.message}
             />
           )}
@@ -267,9 +274,10 @@ export default function PayanaAcademicSection({ navigation }: any) {
             <VPInputField
               label="Secured percentage in the academic year 2025-2026"
               value={String(value || '')}
-              onChangeText={onChange}
+              onChangeText={(text) => onChange(sanitizeDecimalInput(text))}
               placeholder="e.g. 85.5"
               keyboardType="decimal-pad"
+              inputMode="decimal"
               error={formState.errors.securedPercentage?.message}
               required
             />

@@ -19,11 +19,15 @@ interface GuidelinesFormData {
 }
 
 export default function ProfessionalFormat11GuidelinesSection({ navigation }: any) {
-  const { markStepComplete, updateValidationState } = useFormEngineStore();
+  const { markStepComplete, updateValidationState, completedSteps, validationState } =
+    useFormEngineStore();
+  const initialAccepted = Boolean(
+    completedSteps[0] || (validationState?.guidelines as { isValid?: boolean } | undefined)?.isValid
+  );
 
-  const { control, handleSubmit, formState } = useForm<GuidelinesFormData>({
+  const { control, handleSubmit, formState, watch } = useForm<GuidelinesFormData>({
     defaultValues: {
-      guidelinesAccepted: false,
+      guidelinesAccepted: initialAccepted,
     },
     resolver: zodResolver(professionalFormat11GuidelinesSchema),
     mode: 'onChange',
@@ -35,7 +39,7 @@ export default function ProfessionalFormat11GuidelinesSection({ navigation }: an
     navigation.navigate('personal');
   };
 
-  const isNextDisabled = !formState.isValid;
+  const isNextDisabled = !watch('guidelinesAccepted');
 
   const checklistItems = [
     { num: '1.', title: 'PUC-II Year Marks Card *' },
@@ -71,7 +75,7 @@ export default function ProfessionalFormat11GuidelinesSection({ navigation }: an
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit)}
       nextDisabled={isNextDisabled}
-      nextLabel="Accept & Continue"
+      nextLabel="Accept"
     >
       <ApplicationTitleBanner />
 

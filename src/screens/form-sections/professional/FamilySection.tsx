@@ -10,6 +10,8 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
+import { formatNumericValue, parseIntegerInput } from '@/utils/decimalInput';
 import { ProfessionalFamilyDetailsFormValues, professionalFamilyDetailsSchema } from '@/validation/professionalSchemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
 
@@ -51,7 +53,7 @@ export default function FamilySection({ navigation }: any) {
     FamilyMembers: undefined,
     HouseTypeID: 0,
     MonthlyRent: undefined,
-    FamilyIncome: 0,
+    FamilyIncome: undefined as any,
   };
 
   const { control, handleSubmit, formState, watch } = useForm<ProfessionalFamilyDetailsFormValues>({
@@ -60,10 +62,10 @@ export default function FamilySection({ navigation }: any) {
       MotherName: familyData.MotherName ?? '',
       FatherOccupationID: familyData.FatherOccupationID ?? 0,
       MotherOccupationID: familyData.MotherOccupationID ?? 0,
-      FamilyMembers: familyData.FamilyMembers || undefined,
+      FamilyMembers: familyData.FamilyMembers ?? (null as any),
       HouseTypeID: familyData.HouseTypeID ?? 0,
-      MonthlyRent: familyData.MonthlyRent,
-      FamilyIncome: familyData.FamilyIncome ?? 0,
+      MonthlyRent: familyData.MonthlyRent ?? (null as any),
+      FamilyIncome: familyData.FamilyIncome ?? (null as any),
     },
     resolver: zodResolver(professionalFamilyDetailsSchema),
     mode: 'onChange',
@@ -71,6 +73,7 @@ export default function FamilySection({ navigation }: any) {
 
   const selectedHouseType = watch('HouseTypeID');
   const showMonthlyRent = selectedHouseType === 2 || selectedHouseType === 3;
+  const isStepValid = useStepValidity(professionalFamilyDetailsSchema, watch);
 
   const onSubmit = (data: ProfessionalFamilyDetailsFormValues) => {
     updateSectionData('family', data);
@@ -83,7 +86,7 @@ export default function FamilySection({ navigation }: any) {
     Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
   };
 
-  const isNextDisabled = loadingDropdowns;
+  const isNextDisabled = loadingDropdowns || !isStepValid;
 
   return (
     <FormScreenLayout
@@ -181,12 +184,8 @@ export default function FamilySection({ navigation }: any) {
           render={({ field: { onChange, value } }) => (
             <VPInputField
               label="Total Number of Family Members"
-              value={value === undefined || value === null ? '' : String(value)}
-              onChangeText={(text) => {
-                const cleanText = text.replace(/[^0-9]/g, '');
-                const num = cleanText === '' ? undefined : parseInt(cleanText, 10);
-                onChange(num);
-              }}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               placeholder="Enter total family members"
               keyboardType="numeric"
               maxLength={2}

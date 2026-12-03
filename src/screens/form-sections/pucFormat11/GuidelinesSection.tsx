@@ -19,11 +19,15 @@ interface GuidelinesFormData {
 }
 
 export default function PucFormat11GuidelinesSection({ navigation }: any) {
-  const { markStepComplete, updateValidationState } = useFormEngineStore();
+  const { markStepComplete, updateValidationState, completedSteps, validationState } =
+    useFormEngineStore();
+  const initialAccepted = Boolean(
+    completedSteps[0] || (validationState?.guidelines as { isValid?: boolean } | undefined)?.isValid
+  );
 
-  const { control, handleSubmit, formState } = useForm<GuidelinesFormData>({
+  const { control, handleSubmit, formState, watch } = useForm<GuidelinesFormData>({
     defaultValues: {
-      guidelinesAccepted: false,
+      guidelinesAccepted: initialAccepted,
     },
     resolver: zodResolver(pucFormat11GuidelinesSchema),
     mode: 'onChange',
@@ -35,7 +39,7 @@ export default function PucFormat11GuidelinesSection({ navigation }: any) {
     navigation.navigate('personal');
   };
 
-  const isNextDisabled = !formState.isValid;
+  const isNextDisabled = !watch('guidelinesAccepted');
 
   return (
     <FormScreenLayout
@@ -45,7 +49,7 @@ export default function PucFormat11GuidelinesSection({ navigation }: any) {
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit)}
       nextDisabled={isNextDisabled}
-      nextLabel="Accept & Continue"
+      nextLabel="Accept"
     >
       <ApplicationTitleBanner />
 

@@ -285,6 +285,7 @@ function DonorModal({ donor, visible, onClose, onSaved }: DonorModalProps) {
               value={contact}
               onChangeText={setContact}
               keyboardType="phone-pad"
+              maxLength={10}
             />
             <VPInputField
               label="Address"

@@ -111,17 +111,24 @@ export default function RenewalProfessionalDocumentSection({ navigation }: any) 
 
   const totalBytes = getTotalUploadSizeBytes(documents);
 
+  const requiredFields = [
+    { key: 'latestMarksheetFile', label: 'Latest Mark sheet / Semester result' },
+    { key: 'studentPassbookFile', label: 'Student Bank Passbook first page' },
+    { key: 'studentSelfieFile', label: 'Student Latest Selfie/photo' },
+    { key: 'collegeFrontPhotoFile', label: 'Students photo in front of college' },
+    { key: 'feesReceiptFile', label: 'Fees Receipt' },
+    { key: 'thankingVolunteerLetterFile', label: 'Thanking Letter to the Volunteer' },
+    { key: 'thankingDonorLetterFile', label: 'Thanking Letter to the Donor' },
+  ];
+  const allRequiredUploaded = requiredFields.every((f) => !!documents[f.key]?.file?.uri);
+
   const onSubmit = () => {
-    if (!documents.latestMarksheetFile?.file?.uri) {
-      Alert.alert('Required Document Missing', 'Please upload your Latest Mark Sheet / Semester Result to proceed.');
-      return;
-    }
-    if (!documents.studentPassbookFile?.file?.uri) {
-      Alert.alert('Required Document Missing', 'Please upload your Student Bank Passbook first page to proceed.');
-      return;
-    }
-    if (!documents.studentSelfieFile?.file?.uri) {
-      Alert.alert('Required Document Missing', 'Please upload your Student Latest Selfie/photo to proceed.');
+    const missing = requiredFields.filter((f) => !documents[f.key]?.file?.uri);
+    if (missing.length > 0) {
+      Alert.alert(
+        'Required Document Missing',
+        `Please upload the following required documents before proceeding:\n\n• ${missing.map((m) => m.label).join('\n• ')}`
+      );
       return;
     }
 
@@ -138,6 +145,7 @@ export default function RenewalProfessionalDocumentSection({ navigation }: any) 
       totalSteps={6}
       onBack={navigation.goBack}
       onNext={onSubmit}
+      nextDisabled={!allRequiredUploaded}
       nextLabel="Review Application"
     >
       <FormSectionHeader
@@ -269,7 +277,7 @@ export default function RenewalProfessionalDocumentSection({ navigation }: any) 
         <FileUploadField
           title="Thanking Video for the Donor"
           subtitle="30 sec to 1 min selfie video. Max 100 MB."
-          badge="Required"
+          badge="Optional"
           file={documents.thankingVideoFile?.file}
           meta={uploadMeta.thankingVideoFile}
           onUpload={() =>

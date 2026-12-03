@@ -16,6 +16,17 @@ const DONOR_ROLES = ['Program Manager'] as const;
 
 const ADMIN_ROLES = ['Admin', 'Admin(CEO)'] as const;
 
+const ROLE_DISPLAY_LABELS: Record<string, string> = {
+  'branch executives': 'Branch Executive',
+};
+
+/** Format a backend role string for UI display without altering API values. */
+export function formatRoleLabel(role?: string): string {
+  const trimmed = role?.trim();
+  if (!trimmed) return '—';
+  return ROLE_DISPLAY_LABELS[trimmed.toLowerCase()] ?? trimmed;
+}
+
 function hasRole(roles: readonly string[], role?: string): boolean {
   if (!role) return false;
   return roles.some((r) => r.toLowerCase() === role.toLowerCase());

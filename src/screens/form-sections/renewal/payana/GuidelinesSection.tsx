@@ -10,8 +10,13 @@ import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 
 export default function RenewalPayanaGuidelinesSection({ navigation }: any) {
-  const { markStepComplete, updateValidationState } = useFormEngineStore();
-  const [accepted, setAccepted] = useState(false);
+  const { markStepComplete, updateValidationState, completedSteps, validationState } =
+    useFormEngineStore();
+  const [accepted, setAccepted] = useState(() =>
+    Boolean(
+      completedSteps[0] || (validationState?.guidelines as { isValid?: boolean } | undefined)?.isValid
+    )
+  );
 
   const onNext = () => {
     updateValidationState('guidelines', { isValid: true, data: { guidelinesAccepted: accepted } });
@@ -27,7 +32,7 @@ export default function RenewalPayanaGuidelinesSection({ navigation }: any) {
       onBack={navigation.goBack}
       onNext={onNext}
       nextDisabled={!accepted}
-      nextLabel="Accept & Continue"
+      nextLabel="Accept"
     >
       {/* Title Card */}
       <View style={styles.titleCard}>

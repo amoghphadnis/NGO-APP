@@ -1,3 +1,4 @@
+import { useAuthStore } from '@/store/useAuthStore';
 import { router } from 'expo-router';
 
 const PMANAGER_ROLES = ['Program Manager', 'Admin', 'Admin(CEO)'];
@@ -23,5 +24,18 @@ export function safeGoBack(fallbackRoute: string = '/pdashboard'): void {
     router.back();
   } else {
     router.replace(fallbackRoute as any);
+  }
+}
+
+/**
+ * Navigates out of a form after cancellation: sends authenticated users to
+ * their role dashboard and public users back to the form selection screen.
+ */
+export function exitFormToDashboard(): void {
+  const { isLoggedIn, user } = useAuthStore.getState();
+  if (isLoggedIn) {
+    navigateToDashboard(user?.Role);
+  } else {
+    router.replace('/form-selection');
   }
 }

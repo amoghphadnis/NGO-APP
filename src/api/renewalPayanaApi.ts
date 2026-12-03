@@ -17,7 +17,7 @@ export async function createRenewalPayanaStudent(
   payload: FormData
 ): Promise<NormalizedApiResponse<any>> {
   try {
-    const response = await api.post('/payanarenewal/create', payload);
+    const response = await api.post('/payana-renewal/create', payload);
     return normalizeApiResponse(response.data);
   } catch (error: any) {
     console.error('[createRenewalPayanaStudent] Error:', error);
@@ -40,7 +40,7 @@ export async function getPayanaRenewalDropdowns(): Promise<
   }>
 > {
   try {
-    const response = await api.get('/payanarenewal/dropdowns');
+    const response = await api.get('/payana-renewal/dropdowns');
     const dropdownData = response.data.Data || response.data;
     const norm = normalizePayanaDropdowns(dropdownData);
     return {
@@ -134,7 +134,7 @@ export async function submitPayanaRenewal(
   appendFileToFormData(fd, 'CET_NEET_RankSheetPath', values.cetNeetRankSheetFile);
 
   try {
-    const response = await api.post('/payanarenewal/create', fd);
+    const response = await api.post('/payana-renewal/create', fd);
     const data = response.data;
     if (!data.Success && !data.success) {
       throw new Error(data.Message || data.message || 'Submission failed');

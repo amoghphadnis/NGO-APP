@@ -29,7 +29,14 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { DocumentFile, UploadedDocument } from '@/types/documents';
+import {
+    BANK_ACCOUNT_MAX_LENGTH,
+    IFSC_LENGTH,
+    sanitizeBankAccountDigits,
+    sanitizeIfscInput,
+} from '@/utils/bankInput';
 import { pickDocument } from '@/utils/filePicker';
+import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import {
     RenewalProfessionalFormValues,
     renewalProfessionalSchema,
@@ -389,6 +396,7 @@ export default function RenewalProfessionalForm({ navigation }: Props) {
                   onChangeText={onChange}
                   placeholder="10-digit number"
                   keyboardType="phone-pad"
+                  maxLength={10}
                   error={formState.errors.whatsAppNumber?.message}
                   required
                 />
@@ -404,7 +412,12 @@ export default function RenewalProfessionalForm({ navigation }: Props) {
                   onChangeText={onChange}
                   placeholder="Optional"
                   keyboardType="phone-pad"
-                  error={formState.errors.alternateNumber?.message}
+                  maxLength={10}
+                  error={resolveAlternatePhoneError(
+                    watch('whatsAppNumber'),
+                    value,
+                    formState.errors.alternateNumber?.message
+                  )}
                 />
               )}
             />
@@ -623,6 +636,7 @@ export default function RenewalProfessionalForm({ navigation }: Props) {
                   onChangeText={onChange}
                   placeholder="Optional"
                   keyboardType="phone-pad"
+                  maxLength={10}
                   error={formState.errors.collegeContactNumber?.message}
                 />
               )}
@@ -699,9 +713,10 @@ export default function RenewalProfessionalForm({ navigation }: Props) {
                 <VPInputField
                   label="Bank Account Number"
                   value={value}
-                  onChangeText={onChange}
+                  onChangeText={(text) => onChange(sanitizeBankAccountDigits(text))}
                   placeholder="Account number"
                   keyboardType="number-pad"
+                  maxLength={BANK_ACCOUNT_MAX_LENGTH}
                   error={formState.errors.bankAccountNumber?.message}
                   required
                 />
@@ -728,9 +743,10 @@ export default function RenewalProfessionalForm({ navigation }: Props) {
                 <VPInputField
                   label="IFSC Code"
                   value={value}
-                  onChangeText={(t) => onChange(t.toUpperCase())}
+                  onChangeText={(t) => onChange(sanitizeIfscInput(t))}
                   placeholder="e.g. SBIN0001234"
                   autoCapitalize="characters"
+                  maxLength={IFSC_LENGTH}
                   error={formState.errors.ifscCode?.message}
                   required
                 />
@@ -1088,9 +1104,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    paddingVertical: spacing.md,
-    borderRadius: 16,
-    minHeight: 56,
+    paddingVertical: spacing.sm,
+    borderRadius: 12,
+    minHeight: platform.touchTarget.buttonHeight,
     gap: spacing.sm,
   },
   submitButtonDisabled: { opacity: 0.65 },

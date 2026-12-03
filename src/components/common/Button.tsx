@@ -1,5 +1,6 @@
 import { ActivityIndicator, TouchableOpacity, Text, StyleSheet, ViewStyle } from 'react-native';
 import { colors } from '@/theme/colors';
+import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 
@@ -33,7 +34,7 @@ export default function Button({ title, onPress, disabled, loading, style }: But
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 48,
+    minHeight: platform.touchTarget.buttonHeight,
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.lg,
     borderRadius: 12,

@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
@@ -48,6 +49,7 @@ export default function RenewalPayanaCampSection({ navigation }: any) {
 
   const attendedCamp = watch('attendedCamp');
   const vdssAttended = watch('vdssAttended');
+  const isStepValid = useStepValidity(renewalPayanaCampSchema, watch);
 
   const onSubmit = (data: RenewalPayanaCampFormValues) => {
     updateSectionData('camp', data);
@@ -56,13 +58,18 @@ export default function RenewalPayanaCampSection({ navigation }: any) {
     navigation.navigate('bank');
   };
 
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
+  };
+
   return (
     <FormScreenLayout
       title="Bridge Camp & Activities"
       step={4}
       totalSteps={7}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
+      onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
       nextLabel="Save & Continue"
     >
       <FormSectionHeader

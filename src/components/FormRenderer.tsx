@@ -223,7 +223,8 @@ export default function FormRenderer({ navigation, route }: FormRendererProps) {
   const router = useRouter();
   // All hooks must run unconditionally (rules-of-hooks): never add hook calls
   // below the early returns in this component.
-  const { currentStep, setCurrentStep, initializeForm, restoreDraft } = useFormEngineStore();
+  const { currentStep, stepResetCount, setCurrentStep, initializeForm, restoreDraft } =
+    useFormEngineStore();
   const { formType = 'professional' } = route.params || {};
 
   // Initialize form — restore a saved offline draft when one exists.
@@ -326,5 +327,10 @@ export default function FormRenderer({ navigation, route }: FormRendererProps) {
     }
   };
 
-  return <ComponentToRender navigation={sectionNavigation} />;
+  return (
+    <ComponentToRender
+      key={`${formType}-${currentStepId}-${stepResetCount}`}
+      navigation={sectionNavigation}
+    />
+  );
 }

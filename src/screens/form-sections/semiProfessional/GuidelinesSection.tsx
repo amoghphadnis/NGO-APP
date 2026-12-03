@@ -26,7 +26,11 @@ interface GuidelinesFormData {
 }
 
 export default function GuidelinesSection({ navigation }: any) {
-  const { markStepComplete, updateValidationState } = useFormEngineStore();
+  const { markStepComplete, updateValidationState, completedSteps, validationState } =
+    useFormEngineStore();
+  const initialAccepted = Boolean(
+    completedSteps[0] || (validationState?.guidelines as { isValid?: boolean } | undefined)?.isValid
+  );
   const [lastDate, setLastDate] = useState<string>('30 Dec 2026');
 
   useEffect(() => {
@@ -39,9 +43,9 @@ export default function GuidelinesSection({ navigation }: any) {
     };
   }, []);
 
-  const { control, handleSubmit, formState } = useForm<GuidelinesFormData>({
+  const { control, handleSubmit, watch } = useForm<GuidelinesFormData>({
     defaultValues: {
-      guidelinesAccepted: false,
+      guidelinesAccepted: initialAccepted,
     },
     resolver: zodResolver(guidelinesSchema),
     mode: 'onChange',
@@ -53,7 +57,7 @@ export default function GuidelinesSection({ navigation }: any) {
     navigation.navigate('personal');
   };
 
-  const isNextDisabled = !formState.isValid;
+  const isNextDisabled = !watch('guidelinesAccepted');
 
   return (
     <FormScreenLayout
@@ -63,7 +67,7 @@ export default function GuidelinesSection({ navigation }: any) {
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit)}
       nextDisabled={isNextDisabled}
-      nextLabel="Accept & Continue"
+      nextLabel="Accept"
     >
       <ApplicationTitleBanner />
 

@@ -7,10 +7,17 @@ import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { isPUCForm } from '@/types/forms';
+import {
+  BANK_ACCOUNT_MAX_LENGTH,
+  IFSC_LENGTH,
+  sanitizeBankAccountDigits,
+  sanitizeIfscInput,
+} from '@/utils/bankInput';
 import { PucFormat11BankFormValues, pucFormat11BankSchema } from '@/validation/pucFormat11Schemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
 
@@ -21,7 +28,7 @@ export default function BankSection({ navigation }: any) {
     ? formData.bank
     : { ParentsBankBalance: 0, AccountHolderName: '', AccountNumber: '', IFSCCode: '', BankName: '', BranchName: '' };
 
-  const { control, handleSubmit, formState } = useForm<PucFormat11BankFormValues>({
+  const { control, handleSubmit, formState, watch } = useForm<PucFormat11BankFormValues>({
     defaultValues: {
       ParentsBankBalance: bankData.ParentsBankBalance || 0,
       AccountHolderName: bankData.AccountHolderName,
@@ -34,6 +41,8 @@ export default function BankSection({ navigation }: any) {
     mode: 'onChange',
   });
 
+  const isStepValid = useStepValidity(pucFormat11BankSchema, watch);
+
   const onSubmit = (data: PucFormat11BankFormValues) => {
     updateSectionData('bank', data);
     updateValidationState('bank', { isValid: true, data });
@@ -45,7 +54,7 @@ export default function BankSection({ navigation }: any) {
     Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
   };
 
-  const isNextDisabled = false;
+  const isNextDisabled = !isStepValid;
 
   return (
     <FormScreenLayout
@@ -101,9 +110,10 @@ export default function BankSection({ navigation }: any) {
             <VPInputField
               label="Account Number"
               value={value}
-              onChangeText={onChange}
+              onChangeText={(text) => onChange(sanitizeBankAccountDigits(text))}
               placeholder="Enter bank account number"
               keyboardType="numeric"
+              maxLength={BANK_ACCOUNT_MAX_LENGTH}
               error={formState.errors.AccountNumber?.message}
               required
             />
@@ -117,9 +127,10 @@ export default function BankSection({ navigation }: any) {
             <VPInputField
               label="IFSC Code"
               value={value}
-              onChangeText={onChange}
-              placeholder="Enter IFSC code"
-              autoCapitalize="none"
+              onChangeText={(text) => onChange(sanitizeIfscInput(text))}
+              placeholder="e.g. SBIN0001234"
+              autoCapitalize="characters"
+              maxLength={IFSC_LENGTH}
               error={formState.errors.IFSCCode?.message}
               required
             />

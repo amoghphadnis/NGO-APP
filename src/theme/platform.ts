@@ -82,9 +82,9 @@ export const platform = {
   
   // Touch target normalization
   touchTarget: {
-    minSize: 48,
-    buttonHeight: 56,
-    iconButtonSize: 48,
+    minSize: 44,
+    buttonHeight: 44,
+    iconButtonSize: 44,
   },
   
   // Spacing normalization to ensure consistent density

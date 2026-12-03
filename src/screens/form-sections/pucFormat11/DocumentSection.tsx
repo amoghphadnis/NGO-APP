@@ -121,6 +121,7 @@ export default function PucFormat11DocumentSection({ navigation }: any) {
 
   const uploadedFiles = Object.values(documentData).map((d: any) => d?.file).filter(Boolean);
   const totalSizeBytes = getTotalUploadSizeBytes(documentData);
+  const allRequiredUploaded = PUC_FORMAT11_DOC_KEYS.every((key) => !!documentData[key]?.file);
 
   return (
     <FormScreenLayout
@@ -129,6 +130,7 @@ export default function PucFormat11DocumentSection({ navigation }: any) {
       totalSteps={8}
       onBack={navigation.goBack}
       onNext={onSubmit}
+      nextDisabled={!allRequiredUploaded}
       nextLabel="Review Application"
     >
       <FormSectionHeader
