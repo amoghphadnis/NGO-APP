@@ -1,4 +1,4 @@
-import { parseDecimalInput, sanitizeDecimalInput } from '../decimalInput';
+import { formatNumericValue, parseDecimalInput, parseIntegerInput, sanitizeDecimalInput } from '../decimalInput';
 
 describe('sanitizeDecimalInput', () => {
   it('keeps digits and decimal point', () => {
@@ -9,6 +9,8 @@ describe('sanitizeDecimalInput', () => {
   it('preserves a trailing decimal point mid-typing', () => {
     expect(sanitizeDecimalInput('85.')).toBe('85.');
     expect(sanitizeDecimalInput('.')).toBe('.');
+    expect(sanitizeDecimalInput('85,')).toBe('85.');
+    expect(sanitizeDecimalInput('85,5')).toBe('85.5');
   });
 
   it('strips non-numeric characters', () => {
@@ -35,5 +37,24 @@ describe('parseDecimalInput', () => {
   it('returns undefined for empty or unparseable input', () => {
     expect(parseDecimalInput('')).toBeUndefined();
     expect(parseDecimalInput('.')).toBeUndefined();
+  });
+});
+
+describe('parseIntegerInput', () => {
+  it('parses digits and returns null when cleared', () => {
+    expect(parseIntegerInput('580')).toBe(580);
+    expect(parseIntegerInput('5a8b0')).toBe(580);
+    expect(parseIntegerInput('')).toBeNull();
+    expect(parseIntegerInput('abc')).toBeNull();
+  });
+});
+
+describe('formatNumericValue', () => {
+  it('formats numbers including 0 and renders empty string for null/undefined/NaN', () => {
+    expect(formatNumericValue(580)).toBe('580');
+    expect(formatNumericValue(0)).toBe('0');
+    expect(formatNumericValue(null)).toBe('');
+    expect(formatNumericValue(undefined)).toBe('');
+    expect(formatNumericValue(NaN)).toBe('');
   });
 });

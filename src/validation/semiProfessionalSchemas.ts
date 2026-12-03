@@ -1,4 +1,5 @@
 import { UploadedDocument } from '@/types/documents';
+import { addDistinctAlternatePhoneCheck, requiredMobileSchema } from '@/utils/phoneInput';
 import { z } from 'zod';
 
 // Semi Professional Personal schema — aligned with web form Section-1
@@ -6,8 +7,8 @@ export const semiProfPersonalSchema = z.object({
   email: z.string().email({ message: 'Valid email is required' }),
   studentName: z.string().min(1, { message: 'Student name is required' }),
   dateOfBirth: z.string().min(1, { message: 'Date of birth is required' }),
-  contactNumber: z.string().min(10, { message: 'Valid 10-digit contact number required' }).max(10),
-  alternateNumber: z.string().min(10, { message: 'Valid 10-digit alternate number required' }).max(10),
+  contactNumber: requiredMobileSchema('Enter a valid 10-digit contact number'),
+  alternateNumber: requiredMobileSchema('Enter a valid 10-digit alternate number'),
   genderID: z.number().min(1, { message: 'Gender is required' }),
   casteCategoryID: z.number({ message: 'Caste & Category is required' }).min(1, { message: 'Caste & Category is required' }),
   areaTypeID: z.number().min(1, { message: 'Place is required' }),
@@ -26,7 +27,7 @@ export const semiProfPersonalSchema = z.object({
     message: 'Other district name is required when "Other" is selected',
     path: ['otherDistrict'],
   }
-);
+).superRefine(addDistinctAlternatePhoneCheck('contactNumber', 'alternateNumber'));
 
 // Semi Professional Family schema — aligned with web form (parents names, house type, income)
 export const semiProfFamilySchema = z.object({
@@ -37,7 +38,7 @@ export const semiProfFamilySchema = z.object({
   familyMembers: z.number({ message: 'Total family members is required' }).min(1, { message: 'At least 1 family member required' }),
   houseTypeID: z.number().min(1, { message: 'House type is required' }),
   // Web parity: monthly rent is shown for rented houses but not required
-  monthlyRent: z.number().min(0).optional(),
+  monthlyRent: z.number().min(0, { message: 'Monthly rent cannot be negative' }).nullish(),
   familyIncome: z.number({ message: 'Total monthly family income is required' }).min(0, { message: 'Family income cannot be negative' }),
 });
 

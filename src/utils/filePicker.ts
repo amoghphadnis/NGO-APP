@@ -33,6 +33,7 @@ export const pickDocument = async (types?: string | string[]) => {
       name: asset.name || 'unknown',
       type: asset.mimeType || 'application/octet-stream',
       size: asset.size || 0,
+      ...((asset as any).file ? { webFile: (asset as any).file } : {}),
     };
   } catch (err) {
     console.error('[filePicker] Document picker error:', err);

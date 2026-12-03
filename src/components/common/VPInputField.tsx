@@ -3,6 +3,7 @@ import { View, Text, TextInput, StyleSheet, TextInputProps, Platform } from 'rea
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { a11yPatterns } from '@/utils/accessibility';
+import { sanitizePhoneDigits } from '@/utils/phoneInput';
 
 interface VPInputFieldProps extends Omit<TextInputProps, 'style'> {
   label?: string;
@@ -48,6 +49,12 @@ export default function VPInputField({
 }: VPInputFieldProps) {
   const hasError = !!error;
   const hasSuccess = !!successText && !hasError;
+  const isPhoneInput = keyboardType === 'phone-pad';
+  const effectiveMaxLength = maxLength ?? (isPhoneInput ? 10 : undefined);
+  const handleChangeText = (text: string) => {
+    if (!onChangeText) return;
+    onChangeText(isPhoneInput ? sanitizePhoneDigits(text, effectiveMaxLength ?? 10) : text);
+  };
 
   return (
     <View style={styles.container}>
@@ -70,11 +77,11 @@ export default function VPInputField({
 
         <TextInput
           value={value ?? ''}
-          onChangeText={onChangeText ?? (() => {})}
+          onChangeText={handleChangeText}
           placeholder={placeholder}
           secureTextEntry={secureTextEntry}
           keyboardType={keyboardType}
-          maxLength={maxLength}
+          maxLength={effectiveMaxLength}
           multiline={multiline}
           editable={!disabled && editable !== false}
           style={[

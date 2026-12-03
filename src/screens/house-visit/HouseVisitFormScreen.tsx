@@ -26,7 +26,9 @@ import { houseVisitApi } from '@/api/houseVisitApi';
 import { HouseVisitEditApi, houseVisitEditApis } from '@/api/houseVisitEditApi';
 import AppFooter from '@/components/common/AppFooter';
 import BrandLogo from '@/components/common/BrandLogo';
+import ConfirmActionButton from '@/components/common/ConfirmActionButton';
 import AppTopBar from '@/components/layout/AppTopBar';
+import { exitFormToDashboard } from '@/utils/navigateToDashboard';
 import { generateSubmissionId, error as logError, info as logInfo, truncateStack } from '@/diagnostics';
 import { MAX_MESSAGE_LENGTH } from '@/diagnostics/diagnosticTypes';
 import { FormType } from '@/forms/shared/types';
@@ -121,44 +123,16 @@ const RadioGroup = React.memo(function RadioGroup({ label, options, value, onSel
   );
 });
 
-export default function HouseVisitFormScreen() {
-  const router = useRouter();
-  const params = useLocalSearchParams<{ studentId: string; source: string; studentName?: string; houseVisitId?: string; program?: string }>();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const submitLock = useRef(false);
-  const [isPhotoLoading, setIsPhotoLoading] = useState(false);
-  const [isLoadingEdit, setIsLoadingEdit] = useState(false);
-  const [existingFiles, setExistingFiles] = useState<string[]>([]);
-
-  const studentId = parseInt(params.studentId || '0', 10);
-  const source = params.source || 'puc';
-  const initialStudentName = params.studentName ? decodeURIComponent(params.studentName) : '';
-
-  // Edit mode detection
-  const editMode = Boolean(params.houseVisitId);
-  const houseVisitId = editMode ? parseInt(params.houseVisitId!, 10) : 0;
-  const editProgram = (params.program || source) as HouseVisitProgram;
-  const editApi: HouseVisitEditApi | null = editMode ? houseVisitEditApis[editProgram] ?? null : null;
-
-  const SOURCE_MAP: Record<string, string> = {
-    puc: 'PUC',
-    professional: 'Professional',
-    payana: 'Payana',
-    semiProfessional: 'SemiProfessional',
-  };
-  const normalizedSource = SOURCE_MAP[source.toLowerCase()] || source.toUpperCase();
-
-  // DateTime picker state
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [showDeclarationDatePicker, setShowDeclarationDatePicker] = useState(false);
-
-  // Form state - all fields from HTML reference
-  const [formData, setFormData] = useState({
+export function createInitialHouseVisitFormData(
+  defaultStudentName = '',
+  clearDates = false
+) {
+  return {
     // Section A
-    studentName: initialStudentName,
+    studentName: defaultStudentName,
     courseInstitution: '',
     address: '',
-    visitDate: new Date().toISOString(), // Store as ISO string
+    visitDate: clearDates ? '' : new Date().toISOString(),
     fieldSupervisor: '',
     personsInteracted: '',
 
@@ -227,7 +201,7 @@ export default function HouseVisitFormScreen() {
 
     // Section L: Declaration
     declaration: '',
-    declarationDate: new Date().toISOString().split('T')[0],
+    declarationDate: clearDates ? '' : new Date().toISOString().split('T')[0],
     uploadedFiles: [] as DocumentFile[],
 
     // House Photo & Approval
@@ -236,7 +210,60 @@ export default function HouseVisitFormScreen() {
 
     // Edit mode: FamilyIDs for existing family members
     familyMemberIds: [] as number[],
-  });
+  };
+}
+
+export default function HouseVisitFormScreen() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{ studentId: string; source: string; studentName?: string; houseVisitId?: string; program?: string }>();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitLock = useRef(false);
+  const [isPhotoLoading, setIsPhotoLoading] = useState(false);
+  const [isLoadingEdit, setIsLoadingEdit] = useState(false);
+  const [existingFiles, setExistingFiles] = useState<string[]>([]);
+
+  const studentId = parseInt(params.studentId || '0', 10);
+  const source = params.source || 'puc';
+  const initialStudentName = params.studentName ? decodeURIComponent(params.studentName) : '';
+
+  // Edit mode detection
+  const editMode = Boolean(params.houseVisitId);
+  const houseVisitId = editMode ? parseInt(params.houseVisitId!, 10) : 0;
+  const editProgram = (params.program || source) as HouseVisitProgram;
+  const editApi: HouseVisitEditApi | null = editMode ? houseVisitEditApis[editProgram] ?? null : null;
+
+  const SOURCE_MAP: Record<string, string> = {
+    puc: 'PUC',
+    professional: 'Professional',
+    payana: 'Payana',
+    semiProfessional: 'SemiProfessional',
+  };
+  const normalizedSource = SOURCE_MAP[source.toLowerCase()] || source.toUpperCase();
+
+  // DateTime picker state
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [showDeclarationDatePicker, setShowDeclarationDatePicker] = useState(false);
+
+  // Form state - all fields from HTML reference
+  const [formData, setFormData] = useState(() =>
+    createInitialHouseVisitFormData(initialStudentName)
+  );
+
+  const handleResetForm = () => {
+    setShowDatePicker(false);
+    setShowDeclarationDatePicker(false);
+    setFormData((prev) => ({
+      ...createInitialHouseVisitFormData('', true),
+      familyMemberIds: editMode ? prev.familyMemberIds : [],
+    }));
+  };
+
+  const handleCancelForm = () => {
+    setShowDatePicker(false);
+    setShowDeclarationDatePicker(false);
+    setFormData(createInitialHouseVisitFormData('', true));
+    exitFormToDashboard();
+  };
 
   // ── Edit mode: load existing data ───────────────────────────────────────
   useEffect(() => {
@@ -450,8 +477,8 @@ export default function HouseVisitFormScreen() {
     // Synchronous re-entry guard — prevents double-tap before React re-renders.
     if (submitLock.current) return;
 
-    if (!formData.studentName || !formData.address || !formData.volunteerApprovalStatus) {
-      Alert.alert('Error', 'Please fill in required fields (Student Name, Address, Student Approval Status)');
+    if (!formData.studentName?.trim() || !formData.address?.trim() || !formData.declaration?.trim() || !formData.volunteerApprovalStatus) {
+      Alert.alert('Error', 'Please fill in required fields (Student Name, Address, Declaration Confirmation, Student Approval Status)');
       return;
     }
 
@@ -686,8 +713,30 @@ export default function HouseVisitFormScreen() {
         {!isLoadingEdit && (
           <>
         <View style={styles.infoBanner}>
-          <Ionicons name="information-circle" size={20} color={colors.primary} />
-          <Text style={styles.infoText}>{editMode ? `House Visit #${houseVisitId} | ${editProgram}` : `Student ID: ${studentId} | Type: ${source.toUpperCase()}`}</Text>
+          <View style={styles.infoBannerMain}>
+            <Ionicons name="information-circle" size={20} color={colors.primary} />
+            <Text style={styles.infoText}>{editMode ? `House Visit #${houseVisitId} | ${editProgram}` : `Student ID: ${studentId} | Type: ${source.toUpperCase()}`}</Text>
+          </View>
+          <View style={styles.infoBannerActions}>
+            <ConfirmActionButton
+              label="Reset"
+              icon="refresh-outline"
+              variant="warning"
+              title="Reset Form?"
+              message="All fields in this house visit form will be cleared."
+              confirmLabel="Reset Form"
+              onConfirm={handleResetForm}
+            />
+            <ConfirmActionButton
+              label="Cancel"
+              icon="close-outline"
+              variant="danger"
+              title="Cancel House Visit?"
+              message="All entered details will be cleared and you will return to the dashboard."
+              confirmLabel="Yes, Cancel"
+              onConfirm={handleCancelForm}
+            />
+          </View>
         </View>
 
         {/* Section A: Basic Details */}
@@ -997,8 +1046,10 @@ const styles = StyleSheet.create({
   headerTitle: { flex: 1, fontSize: 18, fontWeight: '600', color: '#FFFFFF' },
   scrollView: { flex: 1 },
   content: { padding: spacing.md },
-  infoBanner: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.primary + '10', padding: spacing.md, borderRadius: 8, marginBottom: spacing.md, gap: spacing.sm },
-  infoText: { fontSize: 14, color: colors.textPrimary, fontWeight: '500' },
+  infoBanner: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', backgroundColor: colors.primary + '10', padding: spacing.md, borderRadius: 8, marginBottom: spacing.md, gap: spacing.sm },
+  infoBannerMain: { flex: 1, minWidth: 160, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  infoBannerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  infoText: { flex: 1, fontSize: 14, color: colors.textPrimary, fontWeight: '500' },
   sectionCard: { backgroundColor: '#FFFFFF', borderRadius: 12, marginBottom: spacing.md, borderWidth: 1, borderColor: colors.border, padding: spacing.md },
   sectionTitle: { fontSize: 16, fontWeight: '600', color: colors.primary, marginBottom: spacing.md },
   formGroup: { marginBottom: spacing.md },
@@ -1014,7 +1065,7 @@ const styles = StyleSheet.create({
   familyLabel: { fontSize: 14, fontWeight: '600', color: colors.textSecondary, marginBottom: spacing.sm },
   addButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, padding: spacing.sm, borderRadius: 8, gap: spacing.xs },
   addButtonText: { color: '#FFFFFF', fontWeight: '500' },
-  submitButton: { backgroundColor: colors.primary, padding: spacing.md, borderRadius: 12, alignItems: 'center', marginTop: spacing.lg },
+  submitButton: { backgroundColor: colors.primary, minHeight: 44, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: spacing.lg },
   submitButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '600' },
   uploadSection: { marginTop: spacing.md, padding: spacing.md, backgroundColor: colors.background, borderRadius: 8, borderWidth: 1, borderColor: colors.border },
   uploadButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, padding: spacing.sm, borderRadius: 8, gap: spacing.xs, marginTop: spacing.sm },

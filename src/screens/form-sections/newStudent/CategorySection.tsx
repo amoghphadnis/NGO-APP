@@ -9,6 +9,7 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { NewStudentCategoryFormValues, newStudentCategorySchema } from '@/validation/newStudentSchemas';
 
@@ -56,7 +57,7 @@ export default function CategorySection({ navigation }: any) {
     referenceSourceOther: '',
   };
 
-  const { control, handleSubmit, formState, watch } = useForm<NewStudentCategoryFormValues>({
+  const { control, handleSubmit, setError, formState, watch } = useForm<NewStudentCategoryFormValues>({
     defaultValues: categoryData,
     resolver: zodResolver(newStudentCategorySchema),
     mode: 'onChange',
@@ -69,8 +70,16 @@ export default function CategorySection({ navigation }: any) {
     .find((o) => o.value === selectedReference)
     ?.label?.toLowerCase()
     .includes('other') ?? false;
+  const schemaValid = useStepValidity(newStudentCategorySchema, watch);
+  const referenceOtherValue = watch('referenceSourceOther');
+  const isStepValid = schemaValid && (!showReferenceOther || !!referenceOtherValue?.trim());
 
   const onSubmit = (data: NewStudentCategoryFormValues) => {
+    if (showReferenceOther && (!data.referenceSourceOther || !data.referenceSourceOther.trim())) {
+      setError('referenceSourceOther', { type: 'manual', message: 'Please specify reference source' });
+      onInvalid();
+      return;
+    }
     updateSectionData('category', data);
     updateValidationState('category', { isValid: true, data });
     markStepComplete(5);
@@ -87,7 +96,7 @@ export default function CategorySection({ navigation }: any) {
       step={6}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit, onInvalid)}
-      nextDisabled={loadingDropdowns}
+      nextDisabled={loadingDropdowns || !isStepValid}
     >
       <FormSectionHeader
         icon="pricetag"

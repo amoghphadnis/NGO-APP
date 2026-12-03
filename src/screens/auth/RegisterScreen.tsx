@@ -20,6 +20,7 @@ import ModalSelectField from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { formatRoleLabel } from '@/utils/roleUtils';
 
 // Public self-registration is limited to field roles. Staff roles
 // (Admin, Employee, Program Manager, Account Manager, Admin(CEO),
@@ -29,7 +30,7 @@ const ROLES = [
   'Volunteer',
 ];
 
-const ROLE_OPTIONS = ROLES.map((r) => ({ label: r, value: r }));
+const ROLE_OPTIONS = ROLES.map((r) => ({ label: formatRoleLabel(r), value: r }));
 
 const DISTRICTS = [
   { label: 'Dharwad', value: 1 },

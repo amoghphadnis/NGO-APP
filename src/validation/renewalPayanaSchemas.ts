@@ -1,4 +1,11 @@
 import { UploadedDocument } from '@/types/documents';
+import { requiredBankAccountSchema, requiredIfscSchema } from '@/utils/bankInput';
+import {
+  addDistinctAlternatePhoneCheck,
+  optionalMobileSchema,
+  optionalPhone10Schema,
+  requiredMobileSchema,
+} from '@/utils/phoneInput';
 import { z } from 'zod';
 
 const requiredDocument = z.custom<UploadedDocument>(
@@ -20,11 +27,17 @@ export const renewalPayanaPersonalSchema = z.object({
   dateOfBirth: z.string().min(1, { message: 'Date of birth is required' }),
   residentialAddress: z.string().min(1, { message: 'Residential address is required' }),
   currentAddress: z.string().min(1, { message: 'Current address is required' }),
-  primaryNumber: z.string().min(10, { message: 'WhatsApp number must be 10 digits' }).max(10),
-  alternateNumber: z.string().max(10).optional().or(z.literal('')),
+  primaryNumber: requiredMobileSchema('Enter a valid 10-digit WhatsApp number'),
+  alternateNumber: optionalMobileSchema('Enter a valid 10-digit alternate number'),
   place: z.string().min(1, { message: 'Place is required' }),
   caste: z.string().min(1, { message: 'Caste is required' }),
-});
+}).refine(
+  (data) => data.district !== '11' || (!!data.otherDistrict && data.otherDistrict.trim().length > 0),
+  {
+    message: 'Other district name is required',
+    path: ['otherDistrict'],
+  }
+).superRefine(addDistinctAlternatePhoneCheck('primaryNumber', 'alternateNumber'));
 
 export type RenewalPayanaPersonalFormValues = z.infer<typeof renewalPayanaPersonalSchema>;
 
@@ -32,26 +45,32 @@ export const renewalPayanaFamilySchema = z.object({
   fatherOccupation: z.string().min(1, { message: 'Father occupation is required' }),
   motherOccupation: z.string().min(1, { message: 'Mother occupation is required' }),
   otherOccupation: z.string().optional().or(z.literal('')),
-  familyIncome: z.number().min(0, { message: 'Family income must be a number' }),
-  bankBalance: z.number().min(0).optional(),
+  familyIncome: z.number({ message: 'Family annual income is required' }).min(0, { message: 'Family income must be a number' }),
+  bankBalance: z.number().min(0).nullish(),
   collegeName: z.string().min(1, { message: 'College/School name is required' }),
   collegeType: z.string().min(1, { message: 'College/School type is required' }),
-  collegeContact: z.string().max(10).optional().or(z.literal('')),
-});
+  collegeContact: optionalPhone10Schema('Enter a valid 10-digit college contact number'),
+}).refine(
+  (data) => data.motherOccupation !== '7' || (!!data.otherOccupation && data.otherOccupation.trim().length > 0),
+  {
+    message: "Please specify mother's occupation",
+    path: ['otherOccupation'],
+  }
+);
 
 export type RenewalPayanaFamilyFormValues = z.infer<typeof renewalPayanaFamilySchema>;
 
 export const renewalPayanaAcademicSchema = z.object({
   courseS: z.string().min(1, { message: 'Course is required' }),
   courseStream: z.string().min(1, { message: 'Course stream is required' }),
-  annualFees: z.number().min(0, { message: 'Annual fees must be a number' }),
-  totalExpenses: z.number().min(0, { message: 'Total expenses must be a number' }),
-  scholarshipAmount: z.number().min(0, { message: 'Scholarship amount must be a number' }),
+  annualFees: z.number({ message: 'Annual fees is required' }).min(0, { message: 'Annual fees must be a number' }),
+  totalExpenses: z.number({ message: 'Total expenses is required' }).min(0, { message: 'Total expenses must be a number' }),
+  scholarshipAmount: z.number({ message: 'Scholarship amount is required' }).min(0, { message: 'Scholarship amount must be a number' }),
   donorName: z.string().min(1, { message: 'Donor name is required' }),
-  lettersWritten: z.number().min(0).optional(),
+  lettersWritten: z.number().min(0).nullish(),
   achievement: z.string().optional().or(z.literal('')),
-  percentage: z.number().min(0, { message: 'Secured percentage is required' }),
-  cetNeetRank: z.number().optional(),
+  percentage: z.number({ message: 'Secured percentage is required' }).min(0, { message: 'Secured percentage is required' }).max(100, { message: 'Percentage cannot exceed 100' }),
+  cetNeetRank: z.number().min(0).nullish(),
 });
 
 export type RenewalPayanaAcademicFormValues = z.infer<typeof renewalPayanaAcademicSchema>;
@@ -59,18 +78,42 @@ export type RenewalPayanaAcademicFormValues = z.infer<typeof renewalPayanaAcadem
 export const renewalPayanaCampSchema = z.object({
   invitedToCamp: z.string().min(1, { message: 'This field is required' }),
   attendedCamp: z.string().min(1, { message: 'This field is required' }),
-  campCount: z.number().min(0).optional(),
+  campCount: z.number().min(0).nullish(),
   campPlace: z.string().optional().or(z.literal('')),
   vdssAttended: z.string().optional().or(z.literal('')),
   vdss_Topics: z.string().optional().or(z.literal('')),
+}).superRefine((data, ctx) => {
+  if (data.attendedCamp === 'Yes') {
+    if (!data.campCount || data.campCount < 1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Please select how many camps you attended',
+        path: ['campCount'],
+      });
+    }
+    if (!data.campPlace || data.campPlace.trim().length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Camp place is required',
+        path: ['campPlace'],
+      });
+    }
+  }
+  if (data.vdssAttended === 'Yes' && (!data.vdss_Topics || data.vdss_Topics.trim().length === 0)) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Please list topics covered in VDSS sessions',
+      path: ['vdss_Topics'],
+    });
+  }
 });
 
 export type RenewalPayanaCampFormValues = z.infer<typeof renewalPayanaCampSchema>;
 
 export const renewalPayanaBankSchema = z.object({
   accountHolder: z.string().min(1, { message: 'Account holder name is required' }),
-  accountNumber: z.string().min(1, { message: 'Account number is required' }),
-  ifsc: z.string().min(1, { message: 'IFSC code is required' }),
+  accountNumber: requiredBankAccountSchema(),
+  ifsc: requiredIfscSchema(),
   bankName: z.string().min(1, { message: 'Bank name is required' }),
   branch: z.string().min(1, { message: 'Branch name is required' }),
 });
@@ -114,8 +157,8 @@ export const renewalPayanaSchema = z.object({
   dateOfBirth: z.string().optional().or(z.literal('')),
   residentialAddress: z.string().optional().or(z.literal('')),
   currentAddress: z.string().optional().or(z.literal('')),
-  primaryNumber: z.string().max(10).optional().or(z.literal('')),
-  alternateNumber: z.string().max(10).optional().or(z.literal('')),
+  primaryNumber: optionalMobileSchema('Enter a valid 10-digit WhatsApp number'),
+  alternateNumber: optionalMobileSchema('Enter a valid 10-digit alternate number'),
   place: z.string().optional().or(z.literal('')),
   caste: z.string().optional().or(z.literal('')),
 
@@ -129,7 +172,7 @@ export const renewalPayanaSchema = z.object({
   // College
   collegeName: z.string().optional().or(z.literal('')),
   collegeType: z.string().optional().or(z.literal('')),
-  collegeContact: z.string().max(10).optional().or(z.literal('')),
+  collegeContact: optionalPhone10Schema('Enter a valid 10-digit college contact number'),
 
   // Current year (2026-27)
   courseS: z.string().optional().or(z.literal('')),
@@ -155,8 +198,8 @@ export const renewalPayanaSchema = z.object({
 
   // Bank details
   accountHolder: z.string().min(1, { message: 'Account holder name is required' }),
-  accountNumber: z.string().min(1, { message: 'Account number is required' }),
-  ifsc: z.string().min(1, { message: 'IFSC code is required' }),
+  accountNumber: requiredBankAccountSchema(),
+  ifsc: requiredIfscSchema(),
   bankName: z.string().min(1, { message: 'Bank name is required' }),
   branch: z.string().min(1, { message: 'Branch name is required' }),
 
@@ -171,6 +214,6 @@ export const renewalPayanaSchema = z.object({
 
   // Terms Acceptance
   termsAccepted: z.boolean().optional(),
-});
+}).superRefine(addDistinctAlternatePhoneCheck('primaryNumber', 'alternateNumber'));
 
 export type RenewalPayanaFormValues = z.infer<typeof renewalPayanaSchema>;

@@ -275,6 +275,7 @@ import {
   canManageUsers,
   canViewApprovals,
   canViewDonors,
+  formatRoleLabel,
   isAdminRole,
 } from '@/utils/roleUtils';
 
@@ -357,5 +358,14 @@ describe('field-work role checks', () => {
     expect(canCreatePayana('Branch Executives')).toBe(true);
     expect(canCreatePayana('Admin')).toBe(false);
     expect(canCreatePayana('Volunteer')).toBe(false);
+  });
+
+  test('formatRoleLabel formats Branch Executives as singular without altering other roles', () => {
+    expect(formatRoleLabel('Branch Executives')).toBe('Branch Executive');
+    expect(formatRoleLabel('branch executives')).toBe('Branch Executive');
+    expect(formatRoleLabel('Program Manager')).toBe('Program Manager');
+    expect(formatRoleLabel('Volunteer')).toBe('Volunteer');
+    expect(formatRoleLabel(undefined)).toBe('—');
+    expect(formatRoleLabel('   ')).toBe('—');
   });
 });

@@ -1,12 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
+import { Alert } from 'react-native';
 
+import DecimalInputField from '@/components/common/DecimalInputField';
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { formatNumericValue, parseIntegerInput } from '@/utils/decimalInput';
 import {
   RenewalPayanaAcademicFormValues,
   renewalPayanaAcademicSchema,
@@ -26,23 +30,25 @@ export default function RenewalPayanaAcademicSection({ navigation }: any) {
 
   const savedData = (formData as any)?.academic || {};
 
-  const { control, handleSubmit } =
+  const { control, handleSubmit, watch } =
     useForm<RenewalPayanaAcademicFormValues>({
       resolver: zodResolver(renewalPayanaAcademicSchema),
       defaultValues: {
         courseS: savedData.courseS || '',
         courseStream: savedData.courseStream || '',
-        annualFees: savedData.annualFees !== undefined ? Number(savedData.annualFees) : ('' as any),
-        totalExpenses: savedData.totalExpenses !== undefined ? Number(savedData.totalExpenses) : ('' as any),
-        scholarshipAmount: savedData.scholarshipAmount !== undefined ? Number(savedData.scholarshipAmount) : ('' as any),
+        annualFees: savedData.annualFees != null && savedData.annualFees !== '' ? Number(savedData.annualFees) : (null as any),
+        totalExpenses: savedData.totalExpenses != null && savedData.totalExpenses !== '' ? Number(savedData.totalExpenses) : (null as any),
+        scholarshipAmount: savedData.scholarshipAmount != null && savedData.scholarshipAmount !== '' ? Number(savedData.scholarshipAmount) : (null as any),
         donorName: savedData.donorName || '',
-        lettersWritten: savedData.lettersWritten !== undefined ? Number(savedData.lettersWritten) : undefined,
+        lettersWritten: savedData.lettersWritten != null && savedData.lettersWritten !== '' ? Number(savedData.lettersWritten) : (null as any),
         achievement: savedData.achievement || '',
-        percentage: savedData.percentage !== undefined ? Number(savedData.percentage) : ('' as any),
-        cetNeetRank: savedData.cetNeetRank !== undefined && savedData.cetNeetRank !== '' ? Number(savedData.cetNeetRank) : undefined,
+        percentage: savedData.percentage != null && savedData.percentage !== '' ? Number(savedData.percentage) : (null as any),
+        cetNeetRank: savedData.cetNeetRank != null && savedData.cetNeetRank !== '' ? Number(savedData.cetNeetRank) : (null as any),
       },
       mode: 'onChange',
     });
+
+  const isStepValid = useStepValidity(renewalPayanaAcademicSchema, watch);
 
   const onSubmit = (data: RenewalPayanaAcademicFormValues) => {
     updateSectionData('academic', data);
@@ -51,13 +57,18 @@ export default function RenewalPayanaAcademicSection({ navigation }: any) {
     navigation.navigate('camp');
   };
 
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
+  };
+
   return (
     <FormScreenLayout
       title="Academic Details"
       step={3}
       totalSteps={7}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
+      onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
       nextLabel="Save & Continue"
     >
       {/* Current Year Details */}
@@ -106,8 +117,8 @@ export default function RenewalPayanaAcademicSection({ navigation }: any) {
             <VPInputField
               label="Annual College / School Fees (₹) *"
               placeholder="e.g. 15000"
-              value={value !== undefined ? String(value) : ''}
-              onChangeText={(text) => onChange(text ? Number(text) : 0)}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               keyboardType="numeric"
               error={error?.message}
             />
@@ -122,8 +133,8 @@ export default function RenewalPayanaAcademicSection({ navigation }: any) {
             <VPInputField
               label="Total Educational Expenses for the Year (₹) *"
               placeholder="e.g. 25000"
-              value={value !== undefined ? String(value) : ''}
-              onChangeText={(text) => onChange(text ? Number(text) : 0)}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               keyboardType="numeric"
               error={error?.message}
             />
@@ -147,8 +158,8 @@ export default function RenewalPayanaAcademicSection({ navigation }: any) {
             <VPInputField
               label="Total Scholarship Amount Received Last Year (₹) *"
               placeholder="e.g. 10000"
-              value={value !== undefined ? String(value) : ''}
-              onChangeText={(text) => onChange(text ? Number(text) : 0)}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               keyboardType="numeric"
               error={error?.message}
             />
@@ -191,12 +202,11 @@ export default function RenewalPayanaAcademicSection({ navigation }: any) {
           control={control}
           name="percentage"
           render={({ field: { onChange, value }, fieldState: { error } }) => (
-            <VPInputField
+            <DecimalInputField
               label="Secured Percentage in 2025-2026 (%) *"
               placeholder="e.g. 85.5"
-              value={value !== undefined ? String(value) : ''}
-              onChangeText={(text) => onChange(text ? Number(text) : 0)}
-              keyboardType="decimal-pad"
+              value={value}
+              onChangeValue={onChange}
               error={error?.message}
             />
           )}
@@ -227,8 +237,8 @@ export default function RenewalPayanaAcademicSection({ navigation }: any) {
             <VPInputField
               label="CET / NEET Rank"
               placeholder="Enter rank if applicable"
-              value={value !== undefined ? String(value) : ''}
-              onChangeText={(text) => onChange(text ? Number(text) : undefined)}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               keyboardType="numeric"
               error={error?.message}
             />

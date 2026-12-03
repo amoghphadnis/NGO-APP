@@ -1,3 +1,4 @@
+import { addDistinctAlternatePhoneCheck, requiredMobileSchema } from '@/utils/phoneInput';
 import { z } from 'zod';
 
 // New Student Registration schemas (web: /VPStudent/CreateStudent)
@@ -10,12 +11,12 @@ export const newStudentPersonalSchema = z.object({
 });
 
 export const newStudentContactSchema = z.object({
-  contactNumber: z.string().min(10, { message: 'Valid 10-digit contact number required' }).max(10),
-  alternateNumber: z.string().min(10, { message: 'Valid 10-digit alternate number required' }).max(10),
+  contactNumber: requiredMobileSchema('Enter a valid 10-digit contact number'),
+  alternateNumber: requiredMobileSchema('Enter a valid 10-digit alternate number'),
   email: z.string().optional().refine((v) => !v || z.string().email().safeParse(v).success, {
     message: 'Enter a valid email address',
   }),
-});
+}).superRefine(addDistinctAlternatePhoneCheck('contactNumber', 'alternateNumber'));
 
 export const newStudentAddressSchema = z.object({
   address: z.string().min(1, { message: 'Address is required' }),
@@ -58,7 +59,16 @@ export const newStudentAcademicSchema = z.object({
   collegeName: z.string().min(1, { message: 'College name is required' }),
   collegeTypeID: z.number().min(1, { message: 'College type is required' }),
   expectedFees: z.string().min(1, { message: 'Expected fees are required' }),
-  securedPercentage: z.string().min(1, { message: 'Secured percentage is required' }),
+  securedPercentage: z
+    .string()
+    .min(1, { message: 'Secured percentage is required' })
+    .refine(
+      (v) => {
+        const num = parseFloat(v);
+        return !isNaN(num) && num >= 0 && num <= 100;
+      },
+      { message: 'Enter a valid percentage between 0 and 100' }
+    ),
   totalMarks: z.string().min(1, { message: 'Total marks are required' }),
 });
 

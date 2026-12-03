@@ -20,6 +20,7 @@ function mapAssetToDocumentFile(
     name,
     type,
     size: asset.fileSize || 0,
+    ...((asset as any).file ? { webFile: (asset as any).file } : {}),
   };
 }
 

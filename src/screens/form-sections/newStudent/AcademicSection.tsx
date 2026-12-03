@@ -9,7 +9,9 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { sanitizeDecimalInput } from '@/utils/decimalInput';
 import { NewStudentAcademicFormValues, newStudentAcademicSchema } from '@/validation/newStudentSchemas';
 
 export default function AcademicSection({ navigation }: any) {
@@ -46,11 +48,13 @@ export default function AcademicSection({ navigation }: any) {
     totalMarks: '',
   };
 
-  const { control, handleSubmit, formState } = useForm<NewStudentAcademicFormValues>({
+  const { control, handleSubmit, formState, watch } = useForm<NewStudentAcademicFormValues>({
     defaultValues: academicData,
     resolver: zodResolver(newStudentAcademicSchema),
     mode: 'onChange',
   });
+
+  const isStepValid = useStepValidity(newStudentAcademicSchema, watch);
 
   const onSubmit = (data: NewStudentAcademicFormValues) => {
     updateSectionData('academic', data);
@@ -69,7 +73,7 @@ export default function AcademicSection({ navigation }: any) {
       step={7}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit, onInvalid)}
-      nextDisabled={loadingDropdowns}
+      nextDisabled={loadingDropdowns || !isStepValid}
     >
       <FormSectionHeader
         icon="school"
@@ -151,9 +155,10 @@ export default function AcademicSection({ navigation }: any) {
             <VPInputField
               label="Secured Percentage"
               value={value}
-              onChangeText={onChange}
+              onChangeText={(text) => onChange(sanitizeDecimalInput(text))}
               placeholder="e.g., 85.5"
               keyboardType="decimal-pad"
+              inputMode="decimal"
               error={formState.errors.securedPercentage?.message}
               required
             />

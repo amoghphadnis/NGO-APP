@@ -37,7 +37,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
-import { canManageUsers, isDistrictScopedRole } from '@/utils/roleUtils';
+import { canManageUsers, formatRoleLabel, isDistrictScopedRole } from '@/utils/roleUtils';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 
 type Tab = 'pending' | 'active';
@@ -133,7 +133,7 @@ export default function UserManagementScreen() {
           <Text style={styles.subText} numberOfLines={1}>{item.Email}</Text>
         </View>
         <View style={styles.roleBadge}>
-          <Text style={styles.roleBadgeText}>{item.Role || '—'}</Text>
+          <Text style={styles.roleBadgeText}>{formatRoleLabel(item.Role)}</Text>
         </View>
       </View>
 
@@ -396,11 +396,12 @@ function EditUserModal({ user, roles, districts, onClose, onSaved }: EditUserMod
               value={form.Mobile ?? ''}
               onChangeText={(t) => setForm({ ...form, Mobile: t })}
               keyboardType="phone-pad"
+              maxLength={10}
             />
             <ModalSelectField<string>
               label="Role"
               value={form.Role}
-              options={roles.map((r) => ({ label: r.Name, value: r.Name }))}
+              options={roles.map((r) => ({ label: formatRoleLabel(r.Name), value: r.Name }))}
               onChange={(v) => setForm({ ...form, Role: v })}
               modalTitle="Select Role"
               required

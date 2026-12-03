@@ -8,6 +8,7 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
@@ -49,6 +50,7 @@ export default function RenewalPucCampSection({ navigation }: any) {
 
   const attendedCamp = watch('attendedCamp');
   const vdssAttended = watch('vdssAttended');
+  const isStepValid = useStepValidity(renewalPucCampSchema, watch);
 
   const onSubmit = (data: RenewalPucCampFormValues) => {
     updateSectionData('camp', data);
@@ -64,6 +66,7 @@ export default function RenewalPucCampSection({ navigation }: any) {
       totalSteps={7}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit)}
+      nextDisabled={!isStepValid}
       nextLabel="Save & Continue"
     >
       <FormSectionHeader
@@ -149,7 +152,7 @@ export default function RenewalPucCampSection({ navigation }: any) {
               render={({ field: { onChange, value } }) => (
                 <ModalSelectField
                   label="If attended: How many residential camps did you attend?"
-                  value={value}
+                  value={value ?? undefined}
                   onChange={(val) => onChange(Number(val))}
                   options={CAMP_COUNT_OPTIONS}
                   placeholder="Select camp count"

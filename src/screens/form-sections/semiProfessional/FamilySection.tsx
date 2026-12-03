@@ -10,6 +10,8 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
+import { formatNumericValue, parseIntegerInput } from '@/utils/decimalInput';
 import { SemiProfFamilyFormValues, semiProfFamilySchema } from '@/validation/semiProfessionalSchemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
 
@@ -81,10 +83,10 @@ export default function FamilySection({ navigation }: any) {
       motherName: familyData.motherName ?? '',
       fatherOccupationID: familyData.fatherOccupationID ?? 0,
       motherOccupationID: familyData.motherOccupationID ?? 0,
-      familyMembers: familyData.familyMembers || undefined,
+      familyMembers: familyData.familyMembers ?? (null as any),
       houseTypeID: familyData.houseTypeID ?? 0,
-      monthlyRent: familyData.monthlyRent,
-      familyIncome: familyData.familyIncome || undefined,
+      monthlyRent: familyData.monthlyRent ?? (null as any),
+      familyIncome: familyData.familyIncome ?? (null as any),
     },
     resolver: zodResolver(semiProfFamilySchema),
     mode: 'onChange',
@@ -92,6 +94,7 @@ export default function FamilySection({ navigation }: any) {
 
   const watchedHouseType = watch('houseTypeID');
   const showMonthlyRent = watchedHouseType === 2;
+  const isStepValid = useStepValidity(semiProfFamilySchema, watch);
 
   const onSubmit = (data: SemiProfFamilyFormValues) => {
     updateSectionData('family', data);
@@ -104,7 +107,7 @@ export default function FamilySection({ navigation }: any) {
     Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
   };
 
-  const isNextDisabled = loadingDropdowns;
+  const isNextDisabled = loadingDropdowns || !isStepValid;
 
   return (
     <FormScreenLayout
@@ -202,12 +205,8 @@ export default function FamilySection({ navigation }: any) {
           render={({ field: { onChange, value } }) => (
             <VPInputField
               label="Total Number of Family Members"
-              value={value === undefined || value === null || isNaN(value) ? '' : String(value)}
-              onChangeText={(text) => {
-                const cleanText = text.replace(/[^0-9]/g, '');
-                const num = cleanText === '' ? undefined : parseInt(cleanText, 10);
-                onChange(num);
-              }}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               placeholder="Enter total family members"
               keyboardType="numeric"
               maxLength={2}
@@ -243,7 +242,7 @@ export default function FamilySection({ navigation }: any) {
               <DecimalInputField
                 label="Monthly Rent"
                 value={typeof value === 'number' ? value : undefined}
-                onChangeValue={(v) => onChange(v ?? '')}
+                onChangeValue={onChange}
                 placeholder="Enter monthly rent"
                 prefix="₹"
                 error={formState.errors.monthlyRent?.message}

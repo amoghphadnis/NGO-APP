@@ -29,6 +29,7 @@ export default function GuidelinesSection({ navigation }: any) {
       step={1}
       onBack={navigation.goBack}
       onNext={onSubmit}
+      nextLabel="Accept"
       nextDisabled={!accepted}
     >
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>

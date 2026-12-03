@@ -10,6 +10,8 @@ import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
+import { formatNumericValue, parseIntegerInput } from '@/utils/decimalInput';
 import { SemiProfAcademicFormValues, semiProfAcademicSchema } from '@/validation/semiProfessionalSchemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
 
@@ -70,11 +72,11 @@ export default function AcademicSection({ navigation }: any) {
     courseStream: '',
   };
 
-  const { control, handleSubmit, setValue, formState } = useForm<SemiProfAcademicFormValues>({
+  const { control, handleSubmit, setValue, formState, watch } = useForm<SemiProfAcademicFormValues>({
     defaultValues: {
-      puPercentage: academicData.puPercentage || undefined,
-      cetRank: academicData.cetRank,
-      ptRank: academicData.ptRank,
+      puPercentage: academicData.puPercentage ?? (null as any),
+      cetRank: academicData.cetRank ?? (null as any),
+      ptRank: academicData.ptRank ?? (null as any),
       semiProfessionalCourseID: academicData.semiProfessionalCourseID ?? 0,
       courseApplying: academicData.courseApplying ?? '',
       courseStream: academicData.courseStream ?? '',
@@ -82,6 +84,8 @@ export default function AcademicSection({ navigation }: any) {
     resolver: zodResolver(semiProfAcademicSchema),
     mode: 'onChange',
   });
+
+  const isStepValid = useStepValidity(semiProfAcademicSchema, watch);
 
   const onSubmit = (data: SemiProfAcademicFormValues) => {
     updateSectionData('academic', data);
@@ -94,7 +98,7 @@ export default function AcademicSection({ navigation }: any) {
     Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
   };
 
-  const isNextDisabled = false;
+  const isNextDisabled = loadingCourses || !isStepValid;
 
   return (
     <FormScreenLayout
@@ -135,11 +139,8 @@ export default function AcademicSection({ navigation }: any) {
           render={({ field: { onChange, value } }) => (
             <VPInputField
               label="CET Rank"
-              value={value?.toString() ?? ''}
-              onChangeText={(text) => {
-                const num = parseInt(text.replace(/[^0-9]/g, ''), 10);
-                onChange(isNaN(num) ? undefined : num);
-              }}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               placeholder="Enter your CET rank"
               keyboardType="numeric"
               error={formState.errors.cetRank?.message}
@@ -154,11 +155,8 @@ export default function AcademicSection({ navigation }: any) {
           render={({ field: { onChange, value } }) => (
             <VPInputField
               label="Agriculture/ Veterinary/ Horticulture (PT Rank)"
-              value={value?.toString() ?? ''}
-              onChangeText={(text) => {
-                const num = parseInt(text.replace(/[^0-9]/g, ''), 10);
-                onChange(isNaN(num) ? undefined : num);
-              }}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               placeholder="Enter your PT rank"
               keyboardType="numeric"
               error={formState.errors.ptRank?.message}

@@ -3,6 +3,7 @@
  * Only defined values are appended so the backend keeps existing values for omitted fields.
  */
 
+import { appendFileToFormData } from '@/submission/attachFiles';
 import { DocumentFile } from '@/types/documents';
 
 export type MultipartScalar = string | number | boolean | null | undefined;
@@ -23,11 +24,7 @@ export function appendDocumentFile(fd: FormData, key: string, file?: DocumentFil
   if (!file?.uri) {
     return;
   }
-  fd.append(key, {
-    uri: file.uri,
-    name: file.name,
-    type: file.type,
-  } as unknown as Blob);
+  appendFileToFormData(fd, key, file);
 }
 
 export function appendDocumentFiles(

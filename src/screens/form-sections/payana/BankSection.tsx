@@ -1,14 +1,21 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import {
+  BANK_ACCOUNT_MAX_LENGTH,
+  IFSC_LENGTH,
+  sanitizeBankAccountDigits,
+  sanitizeIfscInput,
+} from '@/utils/bankInput';
 import {
   payanaUnifiedBankSchema,
   PayanaUnifiedBankFormValues,
@@ -24,7 +31,7 @@ export default function PayanaBankSection({ navigation }: any) {
 
   const existingBank = (formData as any).bank ?? {};
 
-  const { control, handleSubmit, formState } = useForm<PayanaUnifiedBankFormValues>({
+  const { control, handleSubmit, formState, watch } = useForm<PayanaUnifiedBankFormValues>({
     defaultValues: {
       accountHolderName: existingBank.accountHolderName ?? '',
       bankAccountNo: existingBank.bankAccountNo ?? '',
@@ -43,7 +50,11 @@ export default function PayanaBankSection({ navigation }: any) {
     navigation.navigate('documents');
   };
 
-  const isNextDisabled = !formState.isValid;
+  const isStepValid = useStepValidity(payanaUnifiedBankSchema, watch);
+
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
+  };
 
   return (
     <FormScreenLayout
@@ -51,8 +62,8 @@ export default function PayanaBankSection({ navigation }: any) {
       step={4}
       totalSteps={7}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
-      nextDisabled={isNextDisabled}
+      onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
     >
       <FormSectionHeader
         icon="card"
@@ -95,9 +106,10 @@ export default function PayanaBankSection({ navigation }: any) {
             <VPInputField
               label="Bank Account Number"
               value={value}
-              onChangeText={onChange}
+              onChangeText={(text) => onChange(sanitizeBankAccountDigits(text))}
               placeholder="Enter bank account number"
               keyboardType="number-pad"
+              maxLength={BANK_ACCOUNT_MAX_LENGTH}
               error={formState.errors.bankAccountNo?.message}
               required
             />
@@ -112,10 +124,10 @@ export default function PayanaBankSection({ navigation }: any) {
             <VPInputField
               label="IFSC Code"
               value={value}
-              onChangeText={(text) => onChange(text.toUpperCase())}
+              onChangeText={(text) => onChange(sanitizeIfscInput(text))}
               placeholder="e.g. SBIN0001234"
               autoCapitalize="characters"
-              maxLength={11}
+              maxLength={IFSC_LENGTH}
               error={formState.errors.ifscCode?.message}
               required
             />

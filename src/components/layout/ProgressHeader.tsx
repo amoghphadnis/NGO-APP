@@ -6,14 +6,22 @@ import { typography } from '@/theme/typography';
 interface ProgressHeaderProps {
   step: number;
   total: number;
+  remainingSteps?: number;
 }
 
-export default function ProgressHeader({ step, total }: ProgressHeaderProps) {
+export default function ProgressHeader({ step, total, remainingSteps }: ProgressHeaderProps) {
   const percentage = (step / total) * 100;
+  const remainingLabel =
+    remainingSteps !== undefined
+      ? ` (${remainingSteps} ${remainingSteps === 1 ? 'step' : 'steps'} remaining)`
+      : '';
 
   return (
     <View style={styles.container}>
-      <Text style={styles.label}>Step {step} of {total}</Text>
+      <Text style={styles.label}>
+        Step {step} of {total}
+        {remainingLabel}
+      </Text>
       <View style={styles.bar}>
         <View style={[styles.fill, { width: `${percentage}%` }]} />
       </View>
@@ -23,7 +31,7 @@ export default function ProgressHeader({ step, total }: ProgressHeaderProps) {
 
 const styles = StyleSheet.create({
   container: {
-    marginBottom: spacing.lg,
+    marginBottom: spacing.sm + 4,
   },
   label: {
     marginBottom: spacing.sm,

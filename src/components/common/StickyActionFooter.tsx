@@ -73,6 +73,7 @@ const styles = StyleSheet.create({
   backButton: {
     flex: 1,
     minHeight: platform.touchTarget.buttonHeight,
+    backgroundColor: colors.primary,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -88,7 +89,7 @@ const styles = StyleSheet.create({
   nextButton: {
     flex: 1,
     minHeight: platform.touchTarget.buttonHeight,
-    backgroundColor: colors.primary,
+    backgroundColor: '#16A34A',
     ...Platform.select({
       ios: {
         shadowColor: '#000',

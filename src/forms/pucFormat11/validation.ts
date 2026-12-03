@@ -4,6 +4,8 @@
  */
 
 import { UploadedDocument } from '@/types/documents';
+import { requiredBankAccountSchema, requiredIfscSchema } from '@/utils/bankInput';
+import { addDistinctAlternatePhoneCheck } from '@/utils/phoneInput';
 import { z } from 'zod';
 
 export const pucFormat11GuidelinesSchema = z.object({
@@ -47,7 +49,7 @@ export const pucFormat11PersonalDetailsSchema = z.object({
   Place: z
     .number()
     .min(1, { message: 'Area / Place type is required' }),
-});
+}).superRefine(addDistinctAlternatePhoneCheck('ContactNumber', 'AlternateNumber'));
 
 export const pucFormat11AddressDetailsSchema = z.object({
   District: z
@@ -56,12 +58,20 @@ export const pucFormat11AddressDetailsSchema = z.object({
   OtherDistrict: z.string().optional(),
   Taluk: z
     .string()
+    .trim()
     .min(1, { message: 'Taluk is required' }),
   ResidentialAddress: z
     .string()
+    .trim()
     .min(5, { message: 'Detailed residential address is required' }),
   PinCode: z.string().optional(),
-});
+}).refine(
+  (data) => data.District !== 11 || (!!data.OtherDistrict && data.OtherDistrict.trim().length > 0),
+  {
+    message: 'Other district name is required',
+    path: ['OtherDistrict'],
+  }
+);
 
 export const pucFormat11FamilyDetailsSchema = z.object({
   FatherOccupation: z
@@ -110,13 +120,8 @@ export const pucFormat11BankDetailsSchema = z.object({
   AccountHolderName: z
     .string()
     .min(1, { message: 'Bank account holder name is required' }),
-  AccountNumber: z
-    .string()
-    .min(1, { message: 'Bank account number is required' }),
-  IFSCCode: z
-    .string()
-    .min(1, { message: 'IFSC code is required' })
-    .regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, { message: 'Please enter a valid 11-character IFSC code (e.g. SBIN0001234)' }),
+  AccountNumber: requiredBankAccountSchema(),
+  IFSCCode: requiredIfscSchema(),
   BankName: z
     .string()
     .min(1, { message: 'Bank name is required' }),

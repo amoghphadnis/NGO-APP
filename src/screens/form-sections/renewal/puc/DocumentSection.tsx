@@ -122,6 +122,8 @@ export default function RenewalPucDocumentSection({ navigation }: any) {
     navigation.navigate('review');
   };
 
+  const isNextDisabled = !documents.marksheet?.file?.uri;
+
   return (
     <FormScreenLayout
       title="Documents Upload"
@@ -129,6 +131,7 @@ export default function RenewalPucDocumentSection({ navigation }: any) {
       totalSteps={7}
       onBack={navigation.goBack}
       onNext={onSubmit}
+      nextDisabled={isNextDisabled}
       nextLabel="Review Application"
     >
       <FormSectionHeader

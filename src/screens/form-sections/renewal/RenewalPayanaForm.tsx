@@ -31,7 +31,15 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { DocumentFile, UploadedDocument } from '@/types/documents';
+import {
+    BANK_ACCOUNT_MAX_LENGTH,
+    IFSC_LENGTH,
+    sanitizeBankAccountDigits,
+    sanitizeIfscInput,
+} from '@/utils/bankInput';
+import { sanitizeDecimalInput } from '@/utils/decimalInput';
 import { pickDocument } from '@/utils/filePicker';
+import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { RenewalPayanaFormValues, renewalPayanaSchema } from '@/validation/renewalPayanaSchemas';
 
 type FileKey =
@@ -435,6 +443,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
                   onChangeText={onChange}
                   placeholder="10-digit number"
                   keyboardType="phone-pad"
+                  maxLength={10}
                   error={formState.errors.primaryNumber?.message}
                   required
                 />
@@ -450,7 +459,12 @@ export default function RenewalPayanaForm({ navigation }: Props) {
                   onChangeText={onChange}
                   placeholder="Optional"
                   keyboardType="phone-pad"
-                  error={formState.errors.alternateNumber?.message}
+                  maxLength={10}
+                  error={resolveAlternatePhoneError(
+                    watch('primaryNumber'),
+                    value !== undefined ? String(value) : '',
+                    formState.errors.alternateNumber?.message
+                  )}
                   required
                 />
               )}
@@ -584,6 +598,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
                   onChangeText={onChange}
                   placeholder="Optional"
                   keyboardType="phone-pad"
+                  maxLength={10}
                   error={formState.errors.collegeContact?.message}
                 />
               )}
@@ -724,8 +739,10 @@ export default function RenewalPayanaForm({ navigation }: Props) {
                 <VPInputField
                   label="Secured Percentage"
                   value={value !== undefined ? String(value) : ''}
-                  onChangeText={onChange}
-                  placeholder="e.g. 85% or First Class"
+                  onChangeText={(text) => onChange(sanitizeDecimalInput(text))}
+                  placeholder="e.g. 85.5"
+                  keyboardType="decimal-pad"
+                  inputMode="decimal"
                   error={formState.errors.percentage?.message}
                   required
                 />
@@ -762,9 +779,10 @@ export default function RenewalPayanaForm({ navigation }: Props) {
                 <VPInputField
                   label="Bank Account Number"
                   value={value}
-                  onChangeText={onChange}
+                  onChangeText={(text) => onChange(sanitizeBankAccountDigits(text))}
                   placeholder="Account number"
                   keyboardType="number-pad"
+                  maxLength={BANK_ACCOUNT_MAX_LENGTH}
                   error={formState.errors.accountNumber?.message}
                   required
                 />
@@ -777,9 +795,10 @@ export default function RenewalPayanaForm({ navigation }: Props) {
                 <VPInputField
                   label="IFSC Code"
                   value={value}
-                  onChangeText={(t) => onChange(t.toUpperCase())}
+                  onChangeText={(t) => onChange(sanitizeIfscInput(t))}
                   placeholder="e.g. SBIN0001234"
                   autoCapitalize="characters"
+                  maxLength={IFSC_LENGTH}
                   error={formState.errors.ifsc?.message}
                   required
                 />
@@ -1077,9 +1096,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    paddingVertical: spacing.md,
-    borderRadius: 16,
-    minHeight: 56,
+    paddingVertical: spacing.sm,
+    borderRadius: 12,
+    minHeight: platform.touchTarget.buttonHeight,
     gap: spacing.sm,
   },
   submitButtonDisabled: { opacity: 0.65 },

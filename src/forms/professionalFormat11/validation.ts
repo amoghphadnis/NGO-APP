@@ -4,6 +4,13 @@
  */
 
 import { UploadedDocument } from '@/types/documents';
+import { requiredBankAccountSchema, requiredIfscSchema } from '@/utils/bankInput';
+import {
+  addDistinctAlternatePhoneCheck,
+  optionalMobileSchema,
+  requiredMobileSchema,
+  requiredPhone10Schema,
+} from '@/utils/phoneInput';
 import { z } from 'zod';
 
 export const professionalFormat11GuidelinesSchema = z.object({
@@ -27,17 +34,8 @@ export const professionalFormat11PersonalDetailsSchema = z.object({
     .refine((val) => new Date(val) <= new Date(), {
       message: 'Date cannot be in the future',
     }),
-  ContactNumber: z
-    .string()
-    .min(10, { message: 'Please enter a valid 10-digit WhatsApp number' })
-    .max(10, { message: 'Please enter a valid 10-digit WhatsApp number' })
-    .regex(/^[0-9]{10}$/, 'Please enter a valid 10-digit WhatsApp number'),
-  AlternateNumber: z
-    .string()
-    .optional()
-    .refine((val) => !val || /^[0-9]{10}$/.test(val), {
-      message: 'Please enter a valid 10-digit alternate number',
-    }),
+  ContactNumber: requiredMobileSchema('Please enter a valid 10-digit WhatsApp number'),
+  AlternateNumber: optionalMobileSchema('Please enter a valid 10-digit alternate number'),
   Gender: z
     .number()
     .min(1, { message: 'Gender is required' }),
@@ -61,7 +59,7 @@ export const professionalFormat11PersonalDetailsSchema = z.object({
   ResidentialAddress: z
     .string()
     .min(5, { message: 'Detailed residential address is required' }),
-});
+}).superRefine(addDistinctAlternatePhoneCheck('ContactNumber', 'AlternateNumber'));
 
 export const professionalFormat11FamilyDetailsSchema = z.object({
   FatherOccupation: z
@@ -104,24 +102,15 @@ export const professionalFormat11AcademicDetailsSchema = z.object({
   CollegeFees: z
     .number({ message: 'College fees is required' })
     .min(0, { message: 'Fees must be at least 0' }),
-  CollegeContactNumber: z
-    .string()
-    .min(10, { message: 'Please enter a valid 10-digit college contact number' })
-    .max(10, { message: 'Please enter a valid 10-digit college contact number' })
-    .regex(/^[0-9]{10}$/, 'Please enter a valid 10-digit college contact number'),
+  CollegeContactNumber: requiredPhone10Schema('Please enter a valid 10-digit college contact number'),
 });
 
 export const professionalFormat11BankDetailsSchema = z.object({
   AccountHolderName: z
     .string()
     .min(1, { message: 'Bank account holder name is required' }),
-  AccountNumber: z
-    .string()
-    .min(1, { message: 'Bank account number is required' }),
-  IFSCCode: z
-    .string()
-    .min(1, { message: 'IFSC code is required' })
-    .regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, { message: 'Please enter a valid 11-character IFSC code (e.g. SBIN0001234)' }),
+  AccountNumber: requiredBankAccountSchema(),
+  IFSCCode: requiredIfscSchema(),
   BankName: z
     .string()
     .min(1, { message: 'Bank name is required' }),

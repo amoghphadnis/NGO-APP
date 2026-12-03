@@ -1,12 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
+import { Alert } from 'react-native';
 
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { formatNumericValue, parseIntegerInput } from '@/utils/decimalInput';
 import {
   RenewalPayanaFamilyFormValues,
   renewalPayanaFamilySchema,
@@ -53,8 +56,8 @@ export default function RenewalPayanaFamilySection({ navigation }: any) {
         fatherOccupation: savedData.fatherOccupation ? String(savedData.fatherOccupation) : '',
         motherOccupation: savedData.motherOccupation ? String(savedData.motherOccupation) : '',
         otherOccupation: savedData.otherOccupation || '',
-        familyIncome: savedData.familyIncome !== undefined ? Number(savedData.familyIncome) : ('' as any),
-        bankBalance: savedData.bankBalance !== undefined ? Number(savedData.bankBalance) : 0,
+        familyIncome: savedData.familyIncome != null && savedData.familyIncome !== '' ? Number(savedData.familyIncome) : (null as any),
+        bankBalance: savedData.bankBalance != null && savedData.bankBalance !== '' ? Number(savedData.bankBalance) : (null as any),
         collegeName: savedData.collegeName || '',
         collegeType: savedData.collegeType ? String(savedData.collegeType) : '',
         collegeContact: savedData.collegeContact || '',
@@ -64,6 +67,7 @@ export default function RenewalPayanaFamilySection({ navigation }: any) {
 
   const selectedMotherOccupation = watch('motherOccupation');
   const isOtherMotherOccupation = selectedMotherOccupation === '7';
+  const isStepValid = useStepValidity(renewalPayanaFamilySchema, watch);
 
   const onSubmit = (data: RenewalPayanaFamilyFormValues) => {
     updateSectionData('family', data);
@@ -72,13 +76,18 @@ export default function RenewalPayanaFamilySection({ navigation }: any) {
     navigation.navigate('academic');
   };
 
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
+  };
+
   return (
     <FormScreenLayout
       title="Family & Education"
       step={2}
       totalSteps={7}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
+      onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
       nextLabel="Save & Continue"
     >
       <FormSectionHeader
@@ -145,8 +154,8 @@ export default function RenewalPayanaFamilySection({ navigation }: any) {
             <VPInputField
               label="Family Annual Income (₹) *"
               placeholder="e.g. 50000"
-              value={value !== undefined ? String(value) : ''}
-              onChangeText={(text) => onChange(text ? Number(text) : 0)}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               keyboardType="numeric"
               error={error?.message}
             />
@@ -161,8 +170,8 @@ export default function RenewalPayanaFamilySection({ navigation }: any) {
             <VPInputField
               label="Parents Bank Balance (₹)"
               placeholder="e.g. 5000"
-              value={value !== undefined ? String(value) : ''}
-              onChangeText={(text) => onChange(text ? Number(text) : 0)}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               keyboardType="numeric"
               error={error?.message}
             />

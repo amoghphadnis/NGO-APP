@@ -56,6 +56,18 @@ export default function DocumentSection({ navigation }: any) {
   const { updateSectionData, markStepComplete, updateValidationState, formData, uploadState, updateUploadState } = useFormEngineStore();
 
   const documentData = isPUCForm(formData) ? (formData.documents as any) ?? {} : {};
+  const [mapLinkError, setMapLinkError] = React.useState<string | undefined>(undefined);
+
+  const validateMapLink = (link?: string): string | undefined => {
+    const trimmed = (link || '').trim();
+    if (!trimmed) {
+      return 'Google Maps house location link is required';
+    }
+    if (!/^https?:\/\/.+/i.test(trimmed)) {
+      return 'Please enter a valid Google Maps URL starting with http:// or https://';
+    }
+    return undefined;
+  };
 
   const handleFileUpload = async (documentKey: string) => {
     updateUploadState(documentKey, { isUploading: true, error: undefined, progress: 0 });
@@ -102,12 +114,19 @@ export default function DocumentSection({ navigation }: any) {
       Alert.alert('Required Documents', 'Please upload all 7 required documents before proceeding.');
       return;
     }
-    updateValidationState('documents', { isValid: allDocumentsUploaded, data: documentData });
+    const linkError = validateMapLink(documentData.GoogleMapLink);
+    if (linkError) {
+      setMapLinkError(linkError);
+      Alert.alert('Missing Required Details', linkError);
+      return;
+    }
+    setMapLinkError(undefined);
+    updateValidationState('documents', { isValid: true, data: documentData });
     markStepComplete(4);
     navigation.navigate('review');
   };
 
-  const isNextDisabled = false;
+  const isNextDisabled = !allDocumentsUploaded || Boolean(validateMapLink(documentData.GoogleMapLink));
 
   return (
     <FormScreenLayout
@@ -177,11 +196,15 @@ export default function DocumentSection({ navigation }: any) {
                 GoogleMapLink: text,
               };
               updateSectionData('documents', updated);
+              if (mapLinkError) {
+                setMapLinkError(validateMapLink(text));
+              }
             }}
             placeholder="Paste Google Maps link here"
             autoCapitalize="none"
             autoCorrect={false}
             keyboardType="url"
+            error={mapLinkError}
             required
           />
         </FormCard>

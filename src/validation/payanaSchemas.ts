@@ -1,3 +1,9 @@
+import { requiredBankAccountSchema, requiredIfscSchema } from '@/utils/bankInput';
+import {
+  addDistinctAlternatePhoneCheck,
+  optionalPhone10Schema,
+  requiredMobileSchema,
+} from '@/utils/phoneInput';
 import { z } from 'zod';
 
 // Payana-specific field validation
@@ -29,9 +35,9 @@ export const payanaExpensesSchema = z.string().min(1, { message: 'Total expenses
 
 export const payanaSecuredPercentageSchema = z.string().min(1, { message: 'Secured percentage is required' });
 
-export const payanaBankAccountSchema = z.string().min(1, { message: 'Bank account number is required' });
+export const payanaBankAccountSchema = requiredBankAccountSchema(8);
 
-export const payanaIfscSchema = z.string().min(1, { message: 'IFSC code is required' });
+export const payanaIfscSchema = requiredIfscSchema();
 
 export const payanaBankNameSchema = z.string().min(1, { message: 'Bank name is required' });
 
@@ -53,10 +59,10 @@ export const payanaPersonalSchema = z.object({
 
 // Payana Contact schema
 export const payanaContactSchema = z.object({
-  contactNumber: z.string().min(10, { message: 'Valid contact number required' }),
-  alternateNumber: z.string().min(10, { message: 'Valid 10-digit alternate number required' }).max(10),
+  contactNumber: requiredMobileSchema('Enter a valid 10-digit mobile number'),
+  alternateNumber: requiredMobileSchema('Enter a valid 10-digit alternate number'),
   email: z.string().email({ message: 'Valid email required' }),
-});
+}).superRefine(addDistinctAlternatePhoneCheck('contactNumber', 'alternateNumber'));
 
 // Payana Address schema with conditional OtherDistrict
 export const payanaAddressSchema = z.object({
@@ -102,7 +108,7 @@ export const payanaAcademicSchema = z.object({
   courseID: z.number().optional(),
   collegeName: z.string().optional(),
   collegeTypeID: z.number().optional(),
-  collegeCNumber: z.string().optional(),
+  collegeCNumber: optionalPhone10Schema('Enter a valid 10-digit college contact number'),
   courseSA: z.string().min(1, { message: 'Course specialization is required' }),
   courseStream: z.string().optional(),
   annualFees: payanaFeesSchema,
@@ -147,8 +153,8 @@ export const payanaGuidelinesSchema = z.object({
 export const payanaUnifiedPersonalSchema = z.object({
   studentName: z.string().min(1, { message: 'Student name is required' }),
   dateOfBirth: z.string().min(1, { message: 'Date of birth is required' }),
-  contactNumber: z.string().regex(/^[6-9]\d{9}$/, { message: 'Enter a valid 10-digit mobile number' }),
-  alternateNumber: z.string().regex(/^[6-9]\d{9}$/, { message: 'Enter a valid 10-digit alternate number' }),
+  contactNumber: requiredMobileSchema('Enter a valid 10-digit mobile number'),
+  alternateNumber: requiredMobileSchema('Enter a valid 10-digit alternate number'),
   email: z.string().email({ message: 'Enter a valid email address' }),
   placeID: z.number().min(1, { message: 'Place is required' }),
   residentialAddress: z.string().min(1, { message: 'Residential address is required' }),
@@ -156,7 +162,7 @@ export const payanaUnifiedPersonalSchema = z.object({
   districtID: z.number().min(1, { message: 'District is required' }),
   taluka: z.string().min(1, { message: 'Taluka is required' }),
   pincode: z.string().regex(/^\d{6}$/, { message: 'Enter a valid 6-digit pincode' }),
-});
+}).superRefine(addDistinctAlternatePhoneCheck('contactNumber', 'alternateNumber'));
 
 export const payanaUnifiedFamilySchema = z.object({
   fatherName: z.string().min(1, { message: 'Father name is required' }),
@@ -172,7 +178,7 @@ export const payanaUnifiedFamilySchema = z.object({
 export const payanaUnifiedAcademicSchema = z.object({
   collegeName: z.string().min(1, { message: 'College/School name is required' }),
   collegeTypeID: z.number().optional(),
-  collegeCNumber: z.string().optional(),
+  collegeCNumber: optionalPhone10Schema('Enter a valid 10-digit college contact number'),
   courseSA: z.string().min(1, { message: 'Course studying/applying is required' }),
   courseStream: z.string().optional(),
   annualFees: z.string().min(1, { message: 'Annual fees is required' }),
@@ -187,8 +193,8 @@ export const payanaUnifiedAcademicSchema = z.object({
 
 export const payanaUnifiedBankSchema = z.object({
   accountHolderName: z.string().min(1, { message: 'Account holder name is required' }),
-  bankAccountNo: z.string().min(8, { message: 'Enter a valid bank account number' }),
-  ifscCode: z.string().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/i, { message: 'Enter a valid 11-character IFSC code' }),
+  bankAccountNo: requiredBankAccountSchema(8),
+  ifscCode: requiredIfscSchema(),
   bankName: z.string().min(1, { message: 'Bank name is required' }),
   branchName: z.string().min(1, { message: 'Branch name is required' }),
 });

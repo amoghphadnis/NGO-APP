@@ -6,6 +6,12 @@
  */
 
 import { UploadedDocument } from '@/types/documents';
+import { requiredBankAccountSchema, requiredIfscSchema } from '@/utils/bankInput';
+import {
+  addDistinctAlternatePhoneCheck,
+  optionalMobileSchema,
+  requiredMobileSchema,
+} from '@/utils/phoneInput';
 import { z } from 'zod';
 
 // ============================================================================
@@ -22,17 +28,8 @@ export const pucFormat11PersonalSchema = z.object({
       message: 'Date cannot be in the future',
     }),
   Gender: z.number().min(1, { message: 'Gender is required' }),
-  ContactNumber: z
-    .string()
-    .min(10, { message: 'Please enter a valid 10-digit WhatsApp number' })
-    .max(10, { message: 'Please enter a valid 10-digit WhatsApp number' })
-    .regex(/^[0-9]{10}$/, 'Please enter a valid 10-digit WhatsApp number'),
-  AlternateNumber: z
-    .string()
-    .optional()
-    .refine((val) => !val || /^[0-9]{10}$/.test(val), {
-      message: 'Please enter a valid 10-digit alternate number',
-    }),
+  ContactNumber: requiredMobileSchema('Please enter a valid 10-digit WhatsApp number'),
+  AlternateNumber: optionalMobileSchema('Please enter a valid 10-digit alternate number'),
   Email: z
     .string()
     .optional()
@@ -43,10 +40,16 @@ export const pucFormat11PersonalSchema = z.object({
   Place: z.number().min(1, { message: 'Area is required' }),
   District: z.number().min(1, { message: 'District is required' }),
   OtherDistrict: z.string().optional(),
-  Taluk: z.string().min(1, { message: 'Taluka is required' }),
+  Taluk: z.string().trim().min(1, { message: 'Taluka is required' }),
   PinCode: z.string().optional(),
   Caste: z.number().optional(),
-});
+}).refine(
+  (data) => data.District !== 11 || (!!data.OtherDistrict && data.OtherDistrict.trim().length > 0),
+  {
+    message: 'Other district name is required when "Other" is selected',
+    path: ['OtherDistrict'],
+  }
+).superRefine(addDistinctAlternatePhoneCheck('ContactNumber', 'AlternateNumber'));
 
 // ============================================================================
 // Contact Section
@@ -59,18 +62,9 @@ export const pucFormat11ContactSchema = z.object({
     .refine((val) => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
       message: 'Enter a valid email address',
     }),
-  ContactNumber: z
-    .string()
-    .min(10, { message: 'Please enter a valid 10-digit WhatsApp number' })
-    .max(10, { message: 'Please enter a valid 10-digit WhatsApp number' })
-    .regex(/^[0-9]{10}$/, 'Please enter a valid 10-digit WhatsApp number'),
-  AlternateNumber: z
-    .string()
-    .optional()
-    .refine((val) => !val || /^[0-9]{10}$/.test(val), {
-      message: 'Please enter a valid 10-digit alternate number',
-    }),
-});
+  ContactNumber: requiredMobileSchema('Please enter a valid 10-digit WhatsApp number'),
+  AlternateNumber: optionalMobileSchema('Please enter a valid 10-digit alternate number'),
+}).superRefine(addDistinctAlternatePhoneCheck('ContactNumber', 'AlternateNumber'));
 
 // ============================================================================
 // Address Section
@@ -99,7 +93,7 @@ export const pucFormat11FamilySchema = z.object({
     .positive({ message: 'Family income must be greater than 0' }),
   CasteCategoryID: z.number().optional(),
   HouseTypeID: z.number().min(1, { message: 'House type is required' }),
-  MonthlyRent: z.number().optional(),
+  MonthlyRent: z.number().min(0, { message: 'Monthly rent cannot be negative' }).nullish(),
   ReferenceSourceID: z.number().min(1, { message: 'Reference source is required' }),
   ReferenceSourceOther: z.string().optional(),
 });
@@ -113,11 +107,16 @@ export const pucFormat11AcademicSchema = z.object({
     .number({ message: 'SSLC Percentage is required' })
     .min(1, { message: 'Percentage must be greater than 0' })
     .max(100, { message: 'Percentage cannot exceed 100' }),
-  SSLCTotalMarks: z.number().optional(),
+  SSLCTotalMarks: z
+    .number({ message: 'SSLC Total Marks is required' })
+    .min(1, { message: 'SSLC Total Marks must be greater than 0' })
+    .max(1200, { message: 'SSLC Total Marks cannot exceed 1200' }),
   CourseJoined: z.number().min(1, { message: 'Course is required' }),
-  CollegeName: z.string().min(1, { message: 'College name is required' }),
+  CollegeName: z.string().trim().min(1, { message: 'College name is required' }),
   CollegeType: z.number().min(1, { message: 'College type is required' }),
-  CollegeFees: z.number().min(0, { message: 'Expected fees must be at least 0' }),
+  CollegeFees: z
+    .number({ message: 'Expected fees is required' })
+    .min(0, { message: 'Expected fees must be at least 0' }),
 });
 
 // ============================================================================
@@ -129,8 +128,8 @@ export const pucFormat11BankSchema = z.object({
     .number()
     .min(0, { message: 'Bank balance must be at least 0' }),
   AccountHolderName: z.string().min(1, { message: 'Account holder name is required' }),
-  AccountNumber: z.string().min(1, { message: 'Account number is required' }),
-  IFSCCode: z.string().min(1, { message: 'IFSC code is required' }),
+  AccountNumber: requiredBankAccountSchema(),
+  IFSCCode: requiredIfscSchema(),
   BankName: z.string().min(1, { message: 'Bank name is required' }),
   BranchName: z.string().min(1, { message: 'Branch name is required' }),
 });

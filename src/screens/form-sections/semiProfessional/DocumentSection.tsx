@@ -89,7 +89,7 @@ export default function DocumentSection({ navigation }: any) {
       totalSteps={7}
       onBack={navigation.goBack}
       onNext={onSubmit}
-      nextDisabled={false}
+      nextDisabled={!allUploaded}
     >
       {/* Website Top Notice */}
       <View style={styles.topNoticeBanner}>

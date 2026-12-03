@@ -1,12 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import {
+  BANK_ACCOUNT_MAX_LENGTH,
+  IFSC_LENGTH,
+  sanitizeBankAccountDigits,
+  sanitizeIfscInput,
+} from '@/utils/bankInput';
 import { spacing } from '@/theme/spacing';
 import {
   RenewalPayanaBankFormValues,
@@ -19,7 +26,7 @@ export default function RenewalPayanaBankSection({ navigation }: any) {
 
   const savedData = (formData as any)?.bank || {};
 
-  const { control, handleSubmit } =
+  const { control, handleSubmit, watch } =
     useForm<RenewalPayanaBankFormValues>({
       resolver: zodResolver(renewalPayanaBankSchema),
       defaultValues: {
@@ -32,11 +39,17 @@ export default function RenewalPayanaBankSection({ navigation }: any) {
       mode: 'onChange',
     });
 
+  const isStepValid = useStepValidity(renewalPayanaBankSchema, watch);
+
   const onSubmit = (data: RenewalPayanaBankFormValues) => {
     updateSectionData('bank', data);
     updateValidationState('bank', { isValid: true, data });
     markStepComplete(5);
     navigation.navigate('documents');
+  };
+
+  const onInvalid = () => {
+    Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
   };
 
   return (
@@ -45,7 +58,8 @@ export default function RenewalPayanaBankSection({ navigation }: any) {
       step={5}
       totalSteps={7}
       onBack={navigation.goBack}
-      onNext={handleSubmit(onSubmit)}
+      onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
       nextLabel="Save & Continue"
     >
       <FormSectionHeader
@@ -86,8 +100,9 @@ export default function RenewalPayanaBankSection({ navigation }: any) {
               label="Bank Account Number *"
               placeholder="Enter bank account number"
               value={value}
-              onChangeText={onChange}
+              onChangeText={(text) => onChange(sanitizeBankAccountDigits(text))}
               keyboardType="number-pad"
+              maxLength={BANK_ACCOUNT_MAX_LENGTH}
               error={error?.message}
             />
           )}
@@ -102,9 +117,9 @@ export default function RenewalPayanaBankSection({ navigation }: any) {
               label="IFSC Code *"
               placeholder="e.g. SBIN0001234"
               value={value}
-              onChangeText={onChange}
+              onChangeText={(text) => onChange(sanitizeIfscInput(text))}
               autoCapitalize="characters"
-              maxLength={11}
+              maxLength={IFSC_LENGTH}
               error={error?.message}
             />
           )}

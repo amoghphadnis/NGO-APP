@@ -106,17 +106,17 @@ export default function RenewalPayanaDocumentSection({ navigation }: any) {
     }));
   };
 
-  const onNext = () => {
-    // Validate required documents
-    const requiredFields = [
-      { key: 'marksheetFile', label: 'Latest Marksheet / Semester Result' },
-      { key: 'feesReceiptFile', label: 'Fees Receipt' },
-      { key: 'passbookFile', label: 'Student Bank Passbook 1st Page' },
-      { key: 'selfieFile', label: 'Student Latest Selfie / Photo' },
-      { key: 'aadhaarFile', label: 'Student Aadhaar Card Photo' },
-      { key: 'thankingLetterFile', label: 'Thanking Letter for Donor' },
-    ];
+  const requiredFields = [
+    { key: 'marksheetFile', label: 'Latest Marksheet / Semester Result' },
+    { key: 'feesReceiptFile', label: 'Fees Receipt' },
+    { key: 'passbookFile', label: 'Student Bank Passbook 1st Page' },
+    { key: 'selfieFile', label: 'Student Latest Selfie / Photo' },
+    { key: 'aadhaarFile', label: 'Student Aadhaar Card Photo' },
+    { key: 'thankingLetterFile', label: 'Thanking Letter for Donor' },
+  ];
+  const allRequiredUploaded = requiredFields.every((f) => !!documents[f.key]);
 
+  const onNext = () => {
     const missing = requiredFields.filter((f) => !documents[f.key]);
     if (missing.length > 0) {
       Alert.alert(
@@ -141,6 +141,7 @@ export default function RenewalPayanaDocumentSection({ navigation }: any) {
       totalSteps={7}
       onBack={navigation.goBack}
       onNext={onNext}
+      nextDisabled={!allRequiredUploaded}
       nextLabel="Save & Review"
     >
       <FormSectionHeader

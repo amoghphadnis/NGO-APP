@@ -1,5 +1,5 @@
-import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
@@ -69,6 +69,7 @@ export default function DocumentSection({ navigation }: DocumentSectionProps) {
   const { updateSectionData, markStepComplete, updateValidationState, formData, uploadState, updateUploadState } = useFormEngineStore();
 
   const documentData = (formData as any).documents ?? {};
+  const [linkError, setLinkError] = useState<string | undefined>(undefined);
 
   const handleFileUpload = async (documentKey: string) => {
     updateUploadState(documentKey, { isUploading: true, error: undefined, progress: 0 });
@@ -119,25 +120,43 @@ export default function DocumentSection({ navigation }: DocumentSectionProps) {
 
   const handleHouseVisitLinkChange = (value: string) => {
     updateSectionData('documents', { ...documentData, houseVisitLink: value });
+    if (linkError) {
+      setLinkError(value && /^https?:\/\//i.test(value.trim()) ? undefined : 'Please enter a valid Google Maps link');
+    }
   };
 
   const onSubmit = () => {
     const missing = FILE_KEYS.filter((key) => !documentData[key]?.file);
-    if (missing.length > 0 || !documentData.houseVisitLink || !documentData.houseVisitLink.startsWith('http')) {
+    const hasValidLink = !!documentData.houseVisitLink && /^https?:\/\//i.test(documentData.houseVisitLink.trim());
+    if (missing.length > 0 || !hasValidLink) {
       const errors: Record<string, string> = {};
       missing.forEach((key) => {
         errors[key] = `${FILE_LABELS[key].title} is required`;
       });
-      if (!documentData.houseVisitLink || !documentData.houseVisitLink.startsWith('http')) {
-        errors.houseVisitLink = 'Please enter a valid Google Maps link';
+      if (!hasValidLink) {
+        const msg = 'Please enter a valid Google Maps link';
+        errors.houseVisitLink = msg;
+        setLinkError(msg);
       }
       updateValidationState('documents', { isValid: false, data: documentData, errors });
+      Alert.alert(
+        'Missing Required Details',
+        missing.length > 0
+          ? `Please upload all required documents (${missing.length} missing) and enter a valid Google Maps link.`
+          : 'Please enter a valid Google Maps link before proceeding.'
+      );
       return;
     }
+    setLinkError(undefined);
     updateValidationState('documents', { isValid: true, data: documentData });
     markStepComplete(7);
     navigation.navigate('review');
   };
+
+  const allRequiredUploaded = FILE_KEYS.every((key) => !!documentData[key]?.file);
+  const hasValidLink =
+    !!documentData.houseVisitLink && /^https?:\/\//i.test(documentData.houseVisitLink.trim());
+  const isNextDisabled = !allRequiredUploaded || !hasValidLink;
 
   return (
     <FormScreenLayout
@@ -145,6 +164,7 @@ export default function DocumentSection({ navigation }: DocumentSectionProps) {
       step={8}
       onBack={navigation.goBack}
       onNext={onSubmit}
+      nextDisabled={isNextDisabled}
     >
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
         <FormSectionHeader
@@ -200,6 +220,7 @@ export default function DocumentSection({ navigation }: DocumentSectionProps) {
             placeholder="https://maps.google.com/..."
             multiline
             numberOfLines={3}
+            error={linkError}
             required
           />
           <Text style={styles.helperText}>

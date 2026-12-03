@@ -6,8 +6,15 @@ import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { professionalFormat11BankDetailsSchema } from '@/forms/professionalFormat11/validation';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import {
+  BANK_ACCOUNT_MAX_LENGTH,
+  IFSC_LENGTH,
+  sanitizeBankAccountDigits,
+  sanitizeIfscInput,
+} from '@/utils/bankInput';
 
 export default function ProfessionalFormat11BankSection({ navigation }: any) {
   const {
@@ -19,7 +26,7 @@ export default function ProfessionalFormat11BankSection({ navigation }: any) {
 
   const bankData = (formData as any)?.bank || {};
 
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit, formState, watch } = useForm({
     defaultValues: {
       AccountHolderName: bankData.AccountHolderName || '',
       AccountNumber: bankData.AccountNumber || '',
@@ -30,6 +37,8 @@ export default function ProfessionalFormat11BankSection({ navigation }: any) {
     resolver: zodResolver(professionalFormat11BankDetailsSchema),
     mode: 'onChange',
   });
+
+  const isStepValid = useStepValidity(professionalFormat11BankDetailsSchema, watch);
 
   const onSubmit = (data: any) => {
     updateSectionData('bank', data);
@@ -52,6 +61,7 @@ export default function ProfessionalFormat11BankSection({ navigation }: any) {
       totalSteps={7}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
     >
       <FormSectionHeader
         icon="card"
@@ -83,9 +93,10 @@ export default function ProfessionalFormat11BankSection({ navigation }: any) {
             <VPInputField
               label="Bank Account Number"
               value={value}
-              onChangeText={onChange}
+              onChangeText={(text) => onChange(sanitizeBankAccountDigits(text))}
               placeholder="Enter bank account number"
               keyboardType="number-pad"
+              maxLength={BANK_ACCOUNT_MAX_LENGTH}
               error={formState.errors.AccountNumber?.message as string | undefined}
               required
             />
@@ -99,10 +110,10 @@ export default function ProfessionalFormat11BankSection({ navigation }: any) {
             <VPInputField
               label="IFSC Code"
               value={value}
-              onChangeText={(text) => onChange(text.toUpperCase())}
+              onChangeText={(text) => onChange(sanitizeIfscInput(text))}
               placeholder="e.g. SBIN0001234"
               autoCapitalize="characters"
-              maxLength={11}
+              maxLength={IFSC_LENGTH}
               error={formState.errors.IFSCCode?.message as string | undefined}
               required
             />

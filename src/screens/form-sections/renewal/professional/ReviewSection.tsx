@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   },
   resetButton: {
     flex: 1,
-    height: 48,
+    height: 44,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: '#cbd5e1',
@@ -327,7 +327,7 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     flex: 2,
-    height: 48,
+    height: 44,
     borderRadius: 8,
     backgroundColor: colors.primary,
     flexDirection: 'row',

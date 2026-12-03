@@ -95,7 +95,7 @@ function buildValidPayana(overrides: Partial<PayanaFormValues> = {}): PayanaForm
     bank: {
       accountHolderName: 'Test Student',
       bankAccountNo: '1234567890',
-      ifscCode: 'TEST0001',
+      ifscCode: 'SBIN0001234',
       bankName: 'Test Bank',
       branchName: 'Test Branch',
     },
@@ -186,6 +186,7 @@ function buildValidPucFormat11(overrides: Partial<PucFormValues> = {}): PucFormV
     },
     academic: {
       SSLCPercentage: 85,
+      SSLCTotalMarks: 510,
       CourseJoined: 1,
       CollegeName: 'Test College',
       CollegeType: 1,

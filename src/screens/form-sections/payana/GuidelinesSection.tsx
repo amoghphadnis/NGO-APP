@@ -14,11 +14,15 @@ import { payanaGuidelinesSchema, PayanaGuidelinesFormValues } from '@/validation
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 
 export default function PayanaGuidelinesSection({ navigation }: any) {
-  const { markStepComplete, updateValidationState } = useFormEngineStore();
+  const { markStepComplete, updateValidationState, completedSteps, validationState } =
+    useFormEngineStore();
+  const initialAccepted = Boolean(
+    completedSteps[0] || (validationState?.guidelines as { isValid?: boolean } | undefined)?.isValid
+  );
 
-  const { control, handleSubmit, formState } = useForm<PayanaGuidelinesFormValues>({
+  const { control, handleSubmit, formState, watch } = useForm<PayanaGuidelinesFormValues>({
     defaultValues: {
-      guidelinesAccepted: false,
+      guidelinesAccepted: initialAccepted,
     },
     resolver: zodResolver(payanaGuidelinesSchema),
     mode: 'onChange',
@@ -30,7 +34,7 @@ export default function PayanaGuidelinesSection({ navigation }: any) {
     navigation.navigate('personal');
   };
 
-  const isNextDisabled = !formState.isValid;
+  const isNextDisabled = !watch('guidelinesAccepted');
 
   const checklistItems = [
     { id: '1', title: 'Latest Marks sheet copy (If Available)' },
@@ -47,7 +51,7 @@ export default function PayanaGuidelinesSection({ navigation }: any) {
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit)}
       nextDisabled={isNextDisabled}
-      nextLabel="Accept & Continue"
+      nextLabel="Accept"
     >
       <ApplicationTitleBanner />
 

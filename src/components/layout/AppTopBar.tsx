@@ -11,8 +11,10 @@ import { safeGoBack } from '@/utils/navigateToDashboard';
 interface AppTopBarProps {
   /** 'menu' shows the drawer icon (dashboards); 'back' shows a back arrow. Default 'back'. */
   variant?: 'menu' | 'back';
+  /** Show a back arrow alongside the menu icon when `variant` is `'menu'`. */
+  showBack?: boolean;
   onMenuPress?: () => void;
-  /** Override the default router.back() behavior for the back variant. */
+  /** Override the default back behavior (`safeGoBack('/pdashboard')` or `safeGoBack('/form-selection')` when paired with `menu`). */
   onBackPress?: () => void;
   /** Hide the notifications bell (e.g. inside form flows). */
   hideBell?: boolean;
@@ -22,27 +24,59 @@ interface AppTopBarProps {
 
 export default function AppTopBar({
   variant = 'back',
+  showBack = false,
   onMenuPress,
   onBackPress,
   hideBell = false,
   badgeCount = 0,
 }: AppTopBarProps) {
   const router = useRouter();
+  const handleBack =
+    onBackPress ??
+    (() => safeGoBack(variant === 'menu' ? '/form-selection' : '/pdashboard'));
 
   return (
     <View style={styles.topBar}>
-      <TouchableOpacity
-        style={styles.iconButton}
-        onPress={variant === 'menu' ? onMenuPress : (onBackPress ?? (() => safeGoBack('/pdashboard')))}
-        activeOpacity={0.7}
-        accessibilityLabel={variant === 'menu' ? 'Open menu' : 'Go back'}
-      >
-        <Ionicons
-          name={variant === 'menu' ? 'menu-outline' : 'arrow-back'}
-          size={variant === 'menu' ? 26 : 22}
-          color="#FFFFFF"
-        />
-      </TouchableOpacity>
+      {variant === 'menu' ? (
+        <View style={styles.leftActions}>
+          {showBack && (
+            <TouchableOpacity
+              style={styles.backActionButton}
+              onPress={handleBack}
+              activeOpacity={0.7}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 2 }}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+            >
+              <Ionicons name="arrow-back" size={21} color="#FFFFFF" />
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity
+            style={[
+              styles.menuActionButton,
+              !showBack && styles.iconButtonLeft,
+            ]}
+            onPress={onMenuPress}
+            activeOpacity={0.7}
+            hitSlop={{ top: 4, bottom: 4, left: 2, right: 4 }}
+            accessibilityRole="button"
+            accessibilityLabel="Open menu"
+          >
+            <Ionicons name="menu-outline" size={20} color="#FFFFFF" />
+            <Text style={styles.menuLabel}>Menu</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <TouchableOpacity
+          style={[styles.iconButton, styles.iconButtonLeft]}
+          onPress={handleBack}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Go back"
+        >
+          <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
+        </TouchableOpacity>
+      )}
 
       <View style={styles.brandContainer}>
         <BrandLogo size={26} onPrimary />
@@ -53,22 +87,24 @@ export default function AppTopBar({
 
       {!hideBell ? (
         <TouchableOpacity
-          style={styles.iconButton}
+          style={[styles.iconButton, styles.iconButtonRight]}
           onPress={() => (router.push as any)('/notifications')}
           activeOpacity={0.7}
           accessibilityLabel="Notifications"
         >
-          <Ionicons name="notifications-outline" size={22} color="#FFFFFF" />
-          {badgeCount > 0 && (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>
-                {badgeCount > 99 ? '99+' : String(badgeCount)}
-              </Text>
-            </View>
-          )}
+          <View style={styles.bellWrapper}>
+            <Ionicons name="notifications-outline" size={22} color="#FFFFFF" />
+            {badgeCount > 0 && (
+              <View style={styles.badge}>
+                <Text style={styles.badgeText}>
+                  {badgeCount > 99 ? '99+' : String(badgeCount)}
+                </Text>
+              </View>
+            )}
+          </View>
         </TouchableOpacity>
       ) : (
-        <View style={styles.iconButton} />
+        <View style={[styles.iconButton, styles.iconButtonRight]} />
       )}
     </View>
   );
@@ -82,11 +118,49 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     minHeight: 52,
-    gap: spacing.sm,
+  },
+  leftActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+    marginRight: spacing.xs,
+  },
+  backActionButton: {
+    minWidth: 34,
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+  },
+  menuActionButton: {
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing.xs,
+  },
+  menuLabel: {
+    fontSize: 10,
+    lineHeight: 11,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    marginTop: 1,
   },
   iconButton: {
     minWidth: 44,
     minHeight: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  iconButtonLeft: {
+    alignItems: 'flex-start',
+  },
+  iconButtonRight: {
+    alignItems: 'flex-end',
+  },
+  bellWrapper: {
+    position: 'relative',
+    width: 24,
+    height: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -107,8 +181,8 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    top: 2,
-    right: 2,
+    top: -5,
+    right: -6,
     backgroundColor: colors.error,
     borderRadius: 9,
     minWidth: 18,

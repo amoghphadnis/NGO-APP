@@ -10,6 +10,7 @@ import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { pucFormat11AcademicDetailsSchema } from '@/forms/pucFormat11/validation';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 
@@ -47,19 +48,21 @@ export default function PucFormat11AcademicSection({ navigation }: any) {
 
   const academicData = (formData as any)?.academic || {};
 
-  const { control, handleSubmit, formState } = useForm({
+  const { control, handleSubmit, formState, watch } = useForm({
     defaultValues: {
-      SSLCPercentage: academicData.SSLCPercentage || 0,
+      SSLCPercentage: academicData.SSLCPercentage ?? (null as any),
       CourseJoined: academicData.CourseJoined || 0,
       CollegeName: academicData.CollegeName || '',
       CollegeType: academicData.CollegeType || 0,
-      CollegeFees: academicData.CollegeFees || 0,
+      CollegeFees: academicData.CollegeFees ?? (null as any),
       CollegeContactNumber: academicData.CollegeContactNumber || '',
       Achievement: academicData.Achievement || '',
     },
     resolver: zodResolver(pucFormat11AcademicDetailsSchema),
     mode: 'onChange',
   });
+
+  const isStepValid = useStepValidity(pucFormat11AcademicDetailsSchema, watch);
 
   const onSubmit = (data: any) => {
     updateSectionData('academic', data);
@@ -82,6 +85,7 @@ export default function PucFormat11AcademicSection({ navigation }: any) {
       totalSteps={8}
       onBack={navigation.goBack}
       onNext={handleSubmit(onSubmit, onInvalid)}
+      nextDisabled={!isStepValid}
     >
       <FormSectionHeader
         icon="school"
@@ -98,7 +102,7 @@ export default function PucFormat11AcademicSection({ navigation }: any) {
             <DecimalInputField
               label="Secured Percentage in SSLC"
               value={value}
-              onChangeValue={(v) => onChange(v ?? 0)}
+              onChangeValue={onChange}
               placeholder="e.g. 85.5"
               error={formState.errors.SSLCPercentage?.message as string | undefined}
               required
@@ -160,7 +164,7 @@ export default function PucFormat11AcademicSection({ navigation }: any) {
             <DecimalInputField
               label="College Fees"
               value={value}
-              onChangeValue={(v) => onChange(v ?? 0)}
+              onChangeValue={onChange}
               placeholder="Enter total college fees in ₹"
               error={formState.errors.CollegeFees?.message as string | undefined}
               required

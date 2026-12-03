@@ -20,6 +20,7 @@ import { DraftSummary, listDrafts } from '@/services/draftStorage';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { sanitizePhoneDigits } from '@/utils/phoneInput';
 
 type Row =
   | { kind: 'remote'; item: ApplicationStatusItem }
@@ -148,7 +149,7 @@ export default function MyApplicationsScreen() {
           keyboardType="phone-pad"
           maxLength={10}
           value={phone}
-          onChangeText={setPhone}
+          onChangeText={(t) => setPhone(sanitizePhoneDigits(t))}
         />
         <TouchableOpacity
           style={[styles.searchButton, loading && { opacity: 0.6 }]}

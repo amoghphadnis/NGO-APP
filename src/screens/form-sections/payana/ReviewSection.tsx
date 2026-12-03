@@ -96,7 +96,10 @@ export default function PayanaReviewSection({ navigation }: any) {
         return;
       }
 
-      const payload = preparePayload('payana', formData);
+      const payload = preparePayload('payana', {
+        ...formData,
+        agreement: { isAgreed: declarationAccepted },
+      });
       const response = await submitApplication('payana', payload);
 
       if (!response.success) {

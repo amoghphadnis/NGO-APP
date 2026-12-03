@@ -6,10 +6,12 @@ import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { isPUCForm } from '@/types/forms';
+import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { PucFormat11ContactFormValues, pucFormat11ContactSchema } from '@/validation/pucFormat11Schemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
 
@@ -32,6 +34,7 @@ export default function ContactSection({ navigation }: any) {
 
   const watchedEmail = watch('Email');
   const emailSuccess = !!watchedEmail && !formState.errors.Email;
+  const isStepValid = useStepValidity(pucFormat11ContactSchema, watch);
 
   const onSubmit = (data: PucFormat11ContactFormValues) => {
     updateSectionData('contact', data);
@@ -44,7 +47,7 @@ export default function ContactSection({ navigation }: any) {
     Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
   };
 
-  const isNextDisabled = false;
+  const isNextDisabled = !isStepValid;
 
   return (
     <FormScreenLayout
@@ -91,7 +94,11 @@ export default function ContactSection({ navigation }: any) {
               placeholder="Enter alternate 10-digit number"
               keyboardType="phone-pad"
               maxLength={10}
-              error={formState.errors.AlternateNumber?.message}
+              error={resolveAlternatePhoneError(
+                watch('ContactNumber'),
+                value,
+                formState.errors.AlternateNumber?.message
+              )}
               required
             />
           )}

@@ -88,7 +88,7 @@ export default function DocumentSection({ navigation }: any) {
     navigation.navigate('review');
   };
 
-  const isNextDisabled = false;
+  const isNextDisabled = !allDocumentsUploaded;
 
   const renderUploadField = (fileKey: string, title: string, subtitle: string) => {
     const rule = PROFESSIONAL_UPLOAD_RULES.find((r) => r.key === fileKey);

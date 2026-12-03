@@ -10,8 +10,10 @@ import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
+import { useStepValidity } from '@/hooks/useStepValidity';
 import { PUC_HOUSE_TYPE_OPTIONS, PUC_REFERENCE_SOURCE_OPTIONS } from '@/constants/formOptions';
 import { isPUCForm } from '@/types/forms';
+import { formatNumericValue, parseIntegerInput } from '@/utils/decimalInput';
 import { PucFormat11FamilyFormValues, pucFormat11FamilySchema } from '@/validation/pucFormat11Schemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
 
@@ -84,11 +86,11 @@ export default function FamilySection({ navigation }: any) {
       MotherName: (familyData as any)?.MotherName || '',
       FatherOccupation: familyData?.FatherOccupation || 0,
       MotherOccupation: familyData?.MotherOccupation || 0,
-      TotalFamilyMembers: familyData?.TotalFamilyMembers || undefined,
-      FamilyAnnualIncome: familyData?.FamilyAnnualIncome || undefined,
+      TotalFamilyMembers: familyData?.TotalFamilyMembers ?? (null as any),
+      FamilyAnnualIncome: familyData?.FamilyAnnualIncome ?? (null as any),
       CasteCategoryID: (familyData as any)?.CasteCategoryID || 0,
       HouseTypeID: (familyData as any)?.HouseTypeID || 0,
-      MonthlyRent: (familyData as any)?.MonthlyRent,
+      MonthlyRent: (familyData as any)?.MonthlyRent ?? (null as any),
       ReferenceSourceID: (familyData as any)?.ReferenceSourceID || 0,
       ReferenceSourceOther: (familyData as any)?.ReferenceSourceOther || '',
     },
@@ -104,6 +106,7 @@ export default function FamilySection({ navigation }: any) {
       .find((o) => o.value === selectedReferenceSource)
       ?.label?.toLowerCase()
       .includes('other') ?? selectedReferenceSource === 4;
+  const isStepValid = useStepValidity(pucFormat11FamilySchema, watch);
 
   const onSubmit = (data: PucFormat11FamilyFormValues) => {
     const cleanedData = showReferenceSourceOther
@@ -119,7 +122,7 @@ export default function FamilySection({ navigation }: any) {
     Alert.alert('Missing Required Details', 'Please fill all details marked with * before proceeding.');
   };
 
-  const isNextDisabled = loadingDropdowns;
+  const isNextDisabled = loadingDropdowns || !isStepValid;
 
   return (
     <FormScreenLayout
@@ -174,11 +177,8 @@ export default function FamilySection({ navigation }: any) {
           render={({ field: { onChange, value } }) => (
             <VPInputField
               label="Total Number of Family Members"
-              value={value === undefined || value === null || isNaN(value) ? '' : String(value)}
-              onChangeText={(text) => {
-                const clean = text.replace(/[^0-9]/g, '');
-                onChange(clean === '' ? undefined : Number(clean));
-              }}
+              value={formatNumericValue(value)}
+              onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
               placeholder="Enter total family members"
               keyboardType="numeric"
               error={formState.errors.TotalFamilyMembers?.message}
@@ -287,11 +287,8 @@ export default function FamilySection({ navigation }: any) {
             render={({ field: { onChange, value } }) => (
               <VPInputField
                 label="Monthly Rent (If rented house)"
-                value={value === undefined || value === null ? '' : String(value)}
-                onChangeText={(text) => {
-                  const clean = text.replace(/[^0-9]/g, '');
-                  onChange(clean === '' ? undefined : Number(clean));
-                }}
+                value={formatNumericValue(value)}
+                onChangeText={(text) => onChange(parseIntegerInput(text) as any)}
                 placeholder="Enter monthly rent amount"
                 keyboardType="numeric"
                 error={formState.errors.MonthlyRent?.message}
