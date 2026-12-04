@@ -32,7 +32,7 @@ export async function createSemiProfessionalCourse(
   req: CreateSemiProfessionalCourseRequest
 ): Promise<SemiProfessionalCourseMutationResponse> {
   const valid = createSemiProfessionalCourseSchema.parse(req);
-  const res = await api.post(`${BASE_URL}/create`, { CourseId: 0, CourseName: valid.CourseName });
+  const res = await api.post(`${BASE_URL}/create`, { CourseName: valid.CourseName });
   return res.data as SemiProfessionalCourseMutationResponse;
 }
 

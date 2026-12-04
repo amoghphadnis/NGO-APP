@@ -21,9 +21,8 @@ export interface SemiProfessionalCourseDetailResponse {
   data: SemiProfessionalCourseDto;
 }
 
-/** POST /create body — CourseId is ignored by the server (identity). */
+/** POST /create body */
 export interface CreateSemiProfessionalCourseRequest {
-  CourseId?: number;
   CourseName: string;
 }
 

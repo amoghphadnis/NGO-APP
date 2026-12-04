@@ -15,6 +15,7 @@ import {
     Alert,
     FlatList,
     Modal,
+    Platform,
     RefreshControl,
     StyleSheet,
     Text,
@@ -33,6 +34,14 @@ import { spacing } from '@/theme/spacing';
 import { SemiProfessionalCourseDto } from '@/types/semiProfessionalCourses';
 import { canManageSettings } from '@/utils/roleUtils';
 import { safeGoBack } from '@/utils/navigateToDashboard';
+
+function showAlert(title: string, message: string) {
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.alert === 'function') {
+    window.alert(`${title}\n\n${message}`);
+    return;
+  }
+  Alert.alert(title, message);
+}
 
 export default function SemiProfessionalCoursesScreen() {
   const queryClient = useQueryClient();
@@ -54,10 +63,10 @@ export default function SemiProfessionalCoursesScreen() {
     mutationFn: (id: number) => semiProfessionalCoursesApi.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['semiProfessionalCourses'] });
-      Alert.alert('Success', 'Course deleted.');
+      showAlert('Success', 'Course deleted.');
     },
     onError: (err: any) =>
-      Alert.alert('Error', err?.message || 'Failed to delete course'),
+      showAlert('Error', err?.message || 'Failed to delete course'),
   });
 
   const courses: SemiProfessionalCourseDto[] = listQuery.data?.data || [];
@@ -69,6 +78,13 @@ export default function SemiProfessionalCoursesScreen() {
   };
 
   const confirmDelete = (course: SemiProfessionalCourseDto) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.confirm === 'function') {
+      if (window.confirm(`Delete "${course.CourseName}"?`)) {
+        deleteMutation.mutate(course.CourseId);
+      }
+      return;
+    }
+
     Alert.alert('Delete Course', `Delete "${course.CourseName}"?`, [
       { text: 'Cancel', style: 'cancel' },
       {
@@ -232,16 +248,16 @@ function CourseModal({ course, visible, onClose, onSaved }: CourseModalProps) {
           })
         : semiProfessionalCoursesApi.create({ CourseName: courseName }),
     onSuccess: () => {
-      Alert.alert('Success', course ? 'Course updated.' : 'Course added.');
+      showAlert('Success', course ? 'Course updated.' : 'Course added.');
       onSaved();
     },
     onError: (err: any) =>
-      Alert.alert('Error', err?.message || 'Failed to save course'),
+      showAlert('Error', err?.message || 'Failed to save course'),
   });
 
   const handleSave = () => {
     if (!name.trim()) {
-      Alert.alert('Missing details', 'Course name is required.');
+      showAlert('Missing details', 'Course name is required.');
       return;
     }
     saveMutation.mutate(name.trim());

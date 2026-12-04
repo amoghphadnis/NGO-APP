@@ -1,19 +1,22 @@
 /**
  * User Management Screen (Admin / Admin(CEO))
  *
- * Lists registered users in two tabs — Pending (awaiting activation) and
- * Active. Admins can activate/deactivate, edit, or delete accounts.
+ * Lists registered users in two tabs — Pending (awaiting approval) and
+ * Active (employees).
+ * - Pending tab: Approve / Reject via /api/user-approval/* (no Edit button).
+ * - Active tab: Deactivate, Edit (Email & Password via PUT /api/employeeslist/update),
+ *   and Delete (DELETE /api/employeeslist/delete/{id}).
  */
 
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   FlatList,
   Modal,
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -24,27 +27,43 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
-  DistrictOption,
   ManagedUser,
-  RoleOption,
-  UpdateUserPayload,
   userManagementApi,
 } from '@/api/userManagementApi';
 import AppFooter from '@/components/common/AppFooter';
-import ModalSelectField from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
-import { canManageUsers, formatRoleLabel, isDistrictScopedRole } from '@/utils/roleUtils';
 import { safeGoBack } from '@/utils/navigateToDashboard';
+import { canManageUsers, formatRoleLabel } from '@/utils/roleUtils';
 
 type Tab = 'pending' | 'active';
 
+function showAlert(title: string, message: string) {
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.alert === 'function') {
+    window.alert(`${title}\n\n${message}`);
+    return;
+  }
+  Alert.alert(title, message);
+}
+
+function confirmAction(title: string, message: string, confirmLabel: string, onConfirm: () => void) {
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.confirm === 'function') {
+    if (window.confirm(`${title}\n\n${message}`)) {
+      onConfirm();
+    }
+    return;
+  }
+  Alert.alert(title, message, [
+    { text: 'Cancel', style: 'cancel' },
+    { text: confirmLabel, style: 'destructive', onPress: onConfirm },
+  ]);
+}
+
 export default function UserManagementScreen() {
   const queryClient = useQueryClient();
-  const router = useRouter();
   const user = useAuthStore((s) => s.user);
   const [tab, setTab] = useState<Tab>('pending');
   const [refreshing, setRefreshing] = useState(false);
@@ -64,42 +83,54 @@ export default function UserManagementScreen() {
     enabled: userCanManage,
   });
 
-  const rolesQuery = useQuery({
-    queryKey: ['userManagement', 'roles'],
-    queryFn: () => userManagementApi.getRoles(),
-    enabled: userCanManage,
-  });
-
-  const districtsQuery = useQuery({
-    queryKey: ['userManagement', 'districts'],
-    queryFn: () => userManagementApi.getDistricts(),
-    enabled: userCanManage,
-  });
-
   const invalidateUsers = () => {
     queryClient.invalidateQueries({ queryKey: ['userManagement'] });
+    queryClient.invalidateQueries({ queryKey: ['assignRole'] });
   };
 
-  const toggleMutation = useMutation({
+  const approveMutation = useMutation({
+    mutationFn: (id: number) => userManagementApi.approvePendingUser(id),
+    onSuccess: (res) => {
+      invalidateUsers();
+      showAlert('Success', res.message || 'User approved.');
+    },
+    onError: (err: any) => showAlert('Error', err?.message || 'Failed to approve user'),
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: (id: number) => userManagementApi.rejectPendingUser(id),
+    onSuccess: (res) => {
+      invalidateUsers();
+      showAlert('Success', res.message || 'User rejected.');
+    },
+    onError: (err: any) => showAlert('Error', err?.message || 'Failed to reject user'),
+  });
+
+  const deactivateMutation = useMutation({
     mutationFn: (id: number) => userManagementApi.toggleStatus(id),
     onSuccess: (result) => {
       invalidateUsers();
-      Alert.alert('Success', result.newStatus ? 'User approved & activated.' : 'User deactivated.');
+      showAlert('Success', result.newStatus ? 'User approved & activated.' : 'User deactivated.');
     },
-    onError: (err: any) => Alert.alert('Error', err?.message || 'Failed to update user status'),
+    onError: (err: any) => showAlert('Error', err?.message || 'Failed to update user status'),
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: number) => userManagementApi.deleteUser(id),
-    onSuccess: () => {
+    mutationFn: (id: number) => userManagementApi.deleteEmployee(id),
+    onSuccess: (res) => {
       invalidateUsers();
-      Alert.alert('Success', 'User deleted.');
+      showAlert('Success', res.message || 'Employee deleted.');
     },
-    onError: (err: any) => Alert.alert('Error', err?.message || 'Failed to delete user'),
+    onError: (err: any) => showAlert('Error', err?.message || 'Failed to delete employee'),
   });
 
   const activeList = tab === 'pending' ? pendingQuery : activeQuery;
   const users = activeList.data || [];
+  const isMutating =
+    approveMutation.isPending ||
+    rejectMutation.isPending ||
+    deactivateMutation.isPending ||
+    deleteMutation.isPending;
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -109,19 +140,13 @@ export default function UserManagementScreen() {
 
   const confirmRemove = (u: ManagedUser) => {
     const isPending = tab === 'pending';
-    Alert.alert(
-      isPending ? 'Reject User' : 'Delete User',
+    confirmAction(
+      isPending ? 'Reject User' : 'Delete Employee',
       isPending
-        ? `Reject ${u.Name} (${u.Email})? The registration will be deleted.`
+        ? `Reject ${u.Name} (${u.Email})?`
         : `Delete ${u.Name} (${u.Email})? This cannot be undone.`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: isPending ? 'Reject' : 'Delete',
-          style: 'destructive',
-          onPress: () => deleteMutation.mutate(u.Id),
-        },
-      ]
+      isPending ? 'Reject' : 'Delete',
+      () => (isPending ? rejectMutation.mutate(u.Id) : deleteMutation.mutate(u.Id))
     );
   };
 
@@ -146,42 +171,53 @@ export default function UserManagementScreen() {
       </View>
 
       <View style={styles.cardActions}>
-        <TouchableOpacity
-          style={[styles.actionBtn, tab === 'pending' ? styles.activateBtn : styles.deactivateBtn]}
-          onPress={() => toggleMutation.mutate(item.Id)}
-          disabled={toggleMutation.isPending || deleteMutation.isPending}
-        >
-          <Ionicons
-            name={tab === 'pending' ? 'checkmark-circle' : 'pause-circle'}
-            size={18}
-            color={colors.card}
-          />
-          <Text style={styles.actionBtnText}>
-            {tab === 'pending' ? 'Approve' : 'Deactivate'}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.actionBtn, styles.editBtn]}
-          onPress={() => setEditing(item)}
-          disabled={toggleMutation.isPending || deleteMutation.isPending}
-        >
-          <Ionicons name="create-outline" size={18} color={colors.card} />
-          <Text style={styles.actionBtnText}>Edit</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.actionBtn, styles.deleteBtn]}
-          onPress={() => confirmRemove(item)}
-          disabled={toggleMutation.isPending || deleteMutation.isPending}
-        >
-          <Ionicons
-            name={tab === 'pending' ? 'close-circle' : 'trash-outline'}
-            size={18}
-            color={colors.card}
-          />
-          <Text style={styles.actionBtnText}>
-            {tab === 'pending' ? 'Reject' : 'Delete'}
-          </Text>
-        </TouchableOpacity>
+        {tab === 'pending' ? (
+          <>
+            <TouchableOpacity
+              style={[styles.actionBtn, styles.activateBtn]}
+              onPress={() => approveMutation.mutate(item.Id)}
+              disabled={isMutating}
+            >
+              <Ionicons name="checkmark-circle" size={18} color={colors.card} />
+              <Text style={styles.actionBtnText}>Approve</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionBtn, styles.deleteBtn]}
+              onPress={() => confirmRemove(item)}
+              disabled={isMutating}
+            >
+              <Ionicons name="close-circle" size={18} color={colors.card} />
+              <Text style={styles.actionBtnText}>Reject</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <TouchableOpacity
+              style={[styles.actionBtn, styles.deactivateBtn]}
+              onPress={() => deactivateMutation.mutate(item.Id)}
+              disabled={isMutating}
+            >
+              <Ionicons name="pause-circle" size={18} color={colors.card} />
+              <Text style={styles.actionBtnText}>Deactivate</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionBtn, styles.editBtn]}
+              onPress={() => setEditing(item)}
+              disabled={isMutating}
+            >
+              <Ionicons name="create-outline" size={18} color={colors.card} />
+              <Text style={styles.actionBtnText}>Edit</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionBtn, styles.deleteBtn]}
+              onPress={() => confirmRemove(item)}
+              disabled={isMutating}
+            >
+              <Ionicons name="trash-outline" size={18} color={colors.card} />
+              <Text style={styles.actionBtnText}>Delete</Text>
+            </TouchableOpacity>
+          </>
+        )}
       </View>
     </View>
   );
@@ -284,11 +320,9 @@ export default function UserManagementScreen() {
         }
       />
 
-      <EditUserModal
+      <EditEmployeeModal
         key={editing?.Id ?? 'closed'}
         user={editing}
-        roles={rolesQuery.data || []}
-        districts={districtsQuery.data || []}
         onClose={() => setEditing(null)}
         onSaved={() => {
           setEditing(null);
@@ -311,127 +345,62 @@ function InfoRow({ label, value }: { label: string; value?: string | null }) {
   );
 }
 
-interface EditUserModalProps {
+interface EditEmployeeModalProps {
   user: ManagedUser | null;
-  roles: RoleOption[];
-  districts: DistrictOption[];
   onClose: () => void;
   onSaved: () => void;
 }
 
-function EditUserModal({ user, roles, districts, onClose, onSaved }: EditUserModalProps) {
-  const [form, setForm] = useState<UpdateUserPayload | null>(() =>
-    user
-      ? {
-          Name: user.Name,
-          Email: user.Email,
-          Mobile: user.Mobile ?? '',
-          Role: user.Role,
-          District: user.District,
-          Taluk: user.Taluk ?? '',
-          Address: '',
-          Password: '',
-        }
-      : null
-  );
+function EditEmployeeModal({ user, onClose, onSaved }: EditEmployeeModalProps) {
+  const [email, setEmail] = useState(() => user?.Email ?? '');
+  const [password, setPassword] = useState('');
 
   const updateMutation = useMutation({
-    mutationFn: (payload: { id: number; data: UpdateUserPayload }) =>
-      userManagementApi.updateUser(payload.id, payload.data),
-    onSuccess: () => {
-      Alert.alert('Success', 'User updated.');
+    mutationFn: (payload: { Id: number; Email: string; Password?: string }) =>
+      userManagementApi.updateEmployee(payload),
+    onSuccess: (res) => {
+      showAlert('Success', res.message || 'Employee updated.');
       onSaved();
     },
-    onError: (err: any) => Alert.alert('Error', err?.message || 'Failed to update user'),
+    onError: (err: any) => showAlert('Error', err?.message || 'Failed to update employee'),
   });
 
-  if (!user || !form) return null;
-
-  const districtOptions = districts.map((d) => ({ label: d.DistrictName, value: d.DistrictID }));
-  const selectedDistrictId =
-    districts.find((d) => d.DistrictName === form.District)?.DistrictID;
+  if (!user) return null;
 
   const handleSave = () => {
-    if (!form.Name.trim() || !form.Email.trim() || !form.Role) {
-      Alert.alert('Missing details', 'Name, Email and Role are required.');
+    if (!email.trim()) {
+      showAlert('Missing details', 'Email is required.');
       return;
     }
-    const payload: UpdateUserPayload = {
-      Name: form.Name.trim(),
-      Email: form.Email.trim(),
-      Mobile: form.Mobile?.trim() || undefined,
-      Role: form.Role,
-      Taluk: form.Taluk?.trim() || undefined,
-      Address: form.Address?.trim() || undefined,
-      DistrictID: isDistrictScopedRole(form.Role) ? selectedDistrictId ?? null : null,
-    };
-    if (form.Password?.trim()) {
-      payload.Password = form.Password.trim();
-    }
-    updateMutation.mutate({ id: user.Id, data: payload });
+    updateMutation.mutate({
+      Id: user.Id,
+      Email: email.trim(),
+      ...(password.trim() ? { Password: password.trim() } : {}),
+    });
   };
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
-          <Text style={styles.modalTitle}>Edit User</Text>
+          <Text style={styles.modalTitle}>Edit Employee</Text>
+          <View style={styles.modalUserSummary}>
+            <Text style={styles.modalUserName}>{user.Name}</Text>
+            <Text style={styles.modalUserRole}>{formatRoleLabel(user.Role)}</Text>
+          </View>
           <ScrollView style={styles.modalScroll} keyboardShouldPersistTaps="handled">
             <VPInputField
-              label="Name"
-              value={form.Name}
-              onChangeText={(t) => setForm({ ...form, Name: t })}
-              required
-            />
-            <VPInputField
               label="Email"
-              value={form.Email}
-              onChangeText={(t) => setForm({ ...form, Email: t })}
+              value={email}
+              onChangeText={setEmail}
               keyboardType="email-address"
               autoCapitalize="none"
               required
             />
             <VPInputField
-              label="Mobile"
-              value={form.Mobile ?? ''}
-              onChangeText={(t) => setForm({ ...form, Mobile: t })}
-              keyboardType="phone-pad"
-              maxLength={10}
-            />
-            <ModalSelectField<string>
-              label="Role"
-              value={form.Role}
-              options={roles.map((r) => ({ label: formatRoleLabel(r.Name), value: r.Name }))}
-              onChange={(v) => setForm({ ...form, Role: v })}
-              modalTitle="Select Role"
-              required
-            />
-            {isDistrictScopedRole(form.Role) && (
-              <>
-                <ModalSelectField<number>
-                  label="District"
-                  value={selectedDistrictId}
-                  options={districtOptions}
-                  onChange={(v) =>
-                    setForm({
-                      ...form,
-                      District: districts.find((d) => d.DistrictID === v)?.DistrictName,
-                    })
-                  }
-                  modalTitle="Select District"
-                  required
-                />
-                <VPInputField
-                  label="Taluk"
-                  value={form.Taluk ?? ''}
-                  onChangeText={(t) => setForm({ ...form, Taluk: t })}
-                />
-              </>
-            )}
-            <VPInputField
               label="New Password"
-              value={form.Password ?? ''}
-              onChangeText={(t) => setForm({ ...form, Password: t })}
+              value={password}
+              onChangeText={setPassword}
               placeholder="Leave blank to keep current password"
               secureTextEntry
             />
@@ -684,7 +653,23 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.h2,
     fontWeight: '700',
     color: colors.textPrimary,
+    marginBottom: spacing.sm,
+  },
+  modalUserSummary: {
     marginBottom: spacing.md,
+    padding: spacing.sm,
+    borderRadius: 8,
+    backgroundColor: colors.background,
+  },
+  modalUserName: {
+    fontSize: platform.normalize.fontSize.body,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  modalUserRole: {
+    fontSize: platform.normalize.fontSize.caption,
+    color: colors.textSecondary,
+    marginTop: 2,
   },
   modalActions: {
     flexDirection: 'row',

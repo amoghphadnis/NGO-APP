@@ -2,18 +2,18 @@
  * Assign Role Screen (Admin / Admin(CEO))
  *
  * Web menu: "Assign Role" admin page.
- * Pick an active user → pick a role → PUT /api/registration/assign-role/{id}
- * updates Users.Role + Users.AssignedRole.
+ * Pick a user -> inspect/toggle assigned roles -> POST /api/assign-role/update
+ * updates the user's SelectedRoles.
  * Admin-only per web parity.
  */
 
 import { Ionicons } from '@expo/vector-icons';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
+    Platform,
     RefreshControl,
     ScrollView,
     StyleSheet,
@@ -23,64 +23,108 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { userManagementApi } from '@/api/userManagementApi';
+import { assignRoleApi } from '@/api/assignRoleApi';
 import AppFooter from '@/components/common/AppFooter';
 import ModalSelectField from '@/components/common/ModalSelectField';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
-import { canAssignRoles, formatRoleLabel } from '@/utils/roleUtils';
 import { safeGoBack } from '@/utils/navigateToDashboard';
+import { canAssignRoles, formatRoleLabel } from '@/utils/roleUtils';
+
+function showAlert(title: string, message: string) {
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.alert === 'function') {
+    window.alert(`${title}\n\n${message}`);
+    return;
+  }
+  Alert.alert(title, message);
+}
 
 export default function AssignRoleScreen() {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
 
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
-  const [selectedRole, setSelectedRole] = useState<string | null>(null);
+  const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
+  const [dirty, setDirty] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const userCanAssign = canAssignRoles(user?.Role);
 
   const usersQuery = useQuery({
-    queryKey: ['userManagement', 'active'],
-    queryFn: () => userManagementApi.getActiveUsers(),
+    queryKey: assignRoleApi.queryKeys.users(),
+    queryFn: () => assignRoleApi.getUsers(),
     enabled: userCanAssign,
   });
 
   const rolesQuery = useQuery({
-    queryKey: ['userManagement', 'roles'],
-    queryFn: () => userManagementApi.getRoles(),
+    queryKey: assignRoleApi.queryKeys.roles(),
+    queryFn: () => assignRoleApi.getRoles(),
     enabled: userCanAssign,
   });
 
+  const userDetailQuery = useQuery({
+    queryKey: assignRoleApi.queryKeys.user(selectedUserId ?? 0),
+    queryFn: () => assignRoleApi.getUser(selectedUserId!),
+    enabled: userCanAssign && selectedUserId !== null,
+  });
+
+  // Use server-fetched SelectedRoles until the admin starts toggling checkboxes.
+  const effectiveRoles = dirty
+    ? selectedRoles
+    : userDetailQuery.data?.SelectedRoles ?? [];
+
   const assignMutation = useMutation({
-    mutationFn: (vars: { id: number; role: string }) =>
-      userManagementApi.assignRole(vars.id, vars.role),
-    onSuccess: () => {
-      Alert.alert('Success', 'Role assigned successfully.');
-      usersQuery.refetch();
+    mutationFn: (vars: { id: number; roles: string[] }) =>
+      assignRoleApi.updateRoles({ Id: vars.id, SelectedRoles: vars.roles }),
+    onSuccess: (res) => {
+      setDirty(false);
+      queryClient.invalidateQueries({ queryKey: assignRoleApi.queryKeys.all });
+      queryClient.invalidateQueries({ queryKey: ['userManagement'] });
+      showAlert('Success', res.message || 'Roles assigned successfully.');
     },
     onError: (err: any) =>
-      Alert.alert('Error', err?.message || 'Failed to assign role'),
+      showAlert('Error', err?.message || 'Failed to assign roles'),
   });
 
   const users = usersQuery.data || [];
   const roles = rolesQuery.data || [];
-  const selectedUser = users.find((u) => u.Id === selectedUserId);
+  const selectedUser = userDetailQuery.data ?? users.find((u) => u.Id === selectedUserId);
+
+  const handleSelectUser = (id: number) => {
+    setSelectedUserId(id);
+    setSelectedRoles([]);
+    setDirty(false);
+  };
+
+  const toggleRole = (role: string) => {
+    const next = effectiveRoles.includes(role)
+      ? effectiveRoles.filter((r) => r !== role)
+      : [...effectiveRoles, role];
+    setSelectedRoles(next);
+    setDirty(true);
+  };
 
   const handleAssign = () => {
-    if (!selectedUserId || !selectedRole) {
-      Alert.alert('Missing details', 'Select a user and a role.');
+    if (!selectedUserId) {
+      showAlert('Missing details', 'Please select a user.');
       return;
     }
-    assignMutation.mutate({ id: selectedUserId, role: selectedRole });
+    if (effectiveRoles.length === 0) {
+      showAlert('Missing details', 'Select at least one role.');
+      return;
+    }
+    assignMutation.mutate({ id: selectedUserId, roles: effectiveRoles });
   };
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([usersQuery.refetch(), rolesQuery.refetch()]);
+    await Promise.all([
+      usersQuery.refetch(),
+      rolesQuery.refetch(),
+      selectedUserId !== null ? userDetailQuery.refetch() : Promise.resolve(),
+    ]);
     setRefreshing(false);
   };
 
@@ -145,7 +189,7 @@ export default function AssignRoleScreen() {
           <View style={styles.headerTextContainer}>
             <Text style={styles.headerTitle}>Assign Role</Text>
             <Text style={styles.headerSubtitle}>
-              Change a user&rsquo;s role
+              Assign or update user roles
             </Text>
           </View>
         </View>
@@ -165,42 +209,98 @@ export default function AssignRoleScreen() {
               label: `${u.Name} (${u.Role ? formatRoleLabel(u.Role) : 'no role'})`,
               value: u.Id,
             }))}
-            onChange={setSelectedUserId}
+            onChange={handleSelectUser}
             modalTitle="Select User"
             required
           />
 
-          {selectedUser && (
-            <Text style={styles.currentRole}>
-              Current role: {selectedUser.Role ? formatRoleLabel(selectedUser.Role) : 'None'}
-            </Text>
+          {selectedUserId !== null && (
+            <>
+              {userDetailQuery.isLoading ? (
+                <ActivityIndicator
+                  size="small"
+                  color={colors.primary}
+                  style={styles.detailLoader}
+                />
+              ) : userDetailQuery.isError ? (
+                <View style={styles.detailErrorBox}>
+                  <Text style={styles.detailErrorText}>
+                    {userDetailQuery.error?.message || 'Failed to load user roles'}
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.detailRetryBtn}
+                    onPress={() => userDetailQuery.refetch()}
+                  >
+                    <Text style={styles.detailRetryText}>Retry</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <>
+                  {selectedUser && (
+                    <View style={styles.userSummary}>
+                      <Text style={styles.userEmail}>{selectedUser.Email}</Text>
+                      <Text style={styles.currentRole}>
+                        Current roles:{' '}
+                        {userDetailQuery.data?.SelectedRoles?.length
+                          ? userDetailQuery.data.SelectedRoles.map(formatRoleLabel).join(', ')
+                          : selectedUser.Role
+                            ? formatRoleLabel(selectedUser.Role)
+                            : 'None'}
+                      </Text>
+                    </View>
+                  )}
+
+                  <Text style={styles.sectionLabel}>
+                    Roles <Text style={styles.requiredStar}>*</Text>
+                  </Text>
+
+                  <View style={styles.roleList}>
+                    {roles.map((role) => {
+                      const checked = effectiveRoles.includes(role);
+                      return (
+                        <TouchableOpacity
+                          key={role}
+                          style={[styles.roleRow, checked && styles.roleRowChecked]}
+                          onPress={() => toggleRole(role)}
+                          activeOpacity={0.7}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked }}
+                        >
+                          <Ionicons
+                            name={checked ? 'checkbox' : 'square-outline'}
+                            size={22}
+                            color={checked ? colors.primary : colors.textSecondary}
+                          />
+                          <Text style={styles.roleText}>
+                            {formatRoleLabel(role)}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.saveBtn,
+                      (assignMutation.isPending || effectiveRoles.length === 0) &&
+                        styles.saveBtnDisabled,
+                    ]}
+                    onPress={handleAssign}
+                    disabled={assignMutation.isPending || effectiveRoles.length === 0}
+                    activeOpacity={0.8}
+                  >
+                    {assignMutation.isPending ? (
+                      <ActivityIndicator size="small" color={colors.card} />
+                    ) : (
+                      <Text style={styles.saveBtnText}>
+                        Assign Roles ({effectiveRoles.length})
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                </>
+              )}
+            </>
           )}
-
-          <ModalSelectField<string>
-            label="New Role"
-            value={selectedRole ?? undefined}
-            options={roles.map((r) => ({ label: formatRoleLabel(r.Name), value: r.Name }))}
-            onChange={setSelectedRole}
-            modalTitle="Select Role"
-            required
-          />
-
-          <TouchableOpacity
-            style={[
-              styles.saveBtn,
-              (assignMutation.isPending || !selectedUserId || !selectedRole) &&
-                styles.saveBtnDisabled,
-            ]}
-            onPress={handleAssign}
-            disabled={assignMutation.isPending}
-            activeOpacity={0.8}
-          >
-            {assignMutation.isPending ? (
-              <ActivityIndicator size="small" color={colors.card} />
-            ) : (
-              <Text style={styles.saveBtnText}>Assign Role</Text>
-            )}
-          </TouchableOpacity>
         </View>
       </ScrollView>
 
@@ -254,10 +354,80 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     ...(platform.elevation.card as any),
   },
+  detailLoader: {
+    marginVertical: spacing.md,
+  },
+  detailErrorBox: {
+    marginTop: spacing.sm,
+    padding: spacing.md,
+    borderRadius: 8,
+    backgroundColor: '#FEF2F2',
+    alignItems: 'center',
+  },
+  detailErrorText: {
+    fontSize: platform.normalize.fontSize.caption,
+    color: colors.error,
+    textAlign: 'center',
+  },
+  detailRetryBtn: {
+    marginTop: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    backgroundColor: colors.primary,
+    borderRadius: 6,
+  },
+  detailRetryText: {
+    color: colors.card,
+    fontSize: platform.normalize.fontSize.caption,
+    fontWeight: '600',
+  },
+  userSummary: {
+    marginBottom: spacing.md,
+    padding: spacing.sm,
+    borderRadius: 8,
+    backgroundColor: colors.background,
+  },
+  userEmail: {
+    fontSize: platform.normalize.fontSize.caption,
+    color: colors.textPrimary,
+    fontWeight: '600',
+  },
   currentRole: {
     fontSize: platform.normalize.fontSize.caption,
     color: colors.textSecondary,
+    marginTop: 2,
+  },
+  sectionLabel: {
+    fontSize: platform.normalize.fontSize.body,
+    fontWeight: '600',
+    color: colors.textPrimary,
     marginBottom: spacing.sm,
+  },
+  requiredStar: {
+    color: colors.error,
+  },
+  roleList: {
+    gap: spacing.xs,
+  },
+  roleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.border,
+    minHeight: 44,
+  },
+  roleRowChecked: {
+    borderColor: colors.primary,
+    backgroundColor: '#EEF2FF',
+  },
+  roleText: {
+    fontSize: platform.normalize.fontSize.body,
+    color: colors.textPrimary,
+    flex: 1,
   },
   saveBtn: {
     marginTop: spacing.lg,
