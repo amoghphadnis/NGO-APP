@@ -1,17 +1,19 @@
 /**
  * User Management API (Admin / Admin(CEO))
  *
- * Base Route: /api/registration
+ * Pending Approvals (/api/user-approval):
+ *   GET /user-approval/pending      -> pending registrations
+ *   PUT /user-approval/approve/{id} -> approve pending user
+ *   PUT /user-approval/reject/{id}  -> reject pending user
  *
- * Endpoints:
- *   GET    /registration/users          → active users (Status=1)
- *   GET    /registration/users/pending  → pending registrations (Status=0)
- *   PUT    /registration/update/{id}    → update user (password optional)
- *   POST   /registration/toggle/{id}    → activate / deactivate Users.Status
- *   DELETE /registration/delete/{id}    → delete user
- *   GET    /registration/roles          → role list
- *   GET    /registration/districts      → district list
- *   PUT    /registration/assign-role/{id} → assign a staff role to a user
+ * Active Employees (/api/employeeslist):
+ *   GET    /employeeslist/list        -> active employees
+ *   PUT    /employeeslist/update      -> update employee { Id, Email, Password }
+ *   DELETE /employeeslist/delete/{id} -> delete employee
+ *
+ * Legacy / Shared:
+ *   POST /registration/toggle/{id}    -> deactivate active user
+ *   POST /assign-role/update          -> assign roles
  */
 
 import api from './client';
@@ -22,33 +24,23 @@ export interface ManagedUser {
   Email: string;
   Mobile: string | null;
   Role: string;
-  District: string | null;
-  OtherDistrict: string | null;
+  District?: string | null;
+  OtherDistrict?: string | null;
   Taluk?: string | null;
-  Status: boolean;
+  EmployeeID?: string | null;
+  AssignedRole?: string | null;
+  Status?: boolean | string;
 }
 
-export interface UpdateUserPayload {
-  Name: string;
+export interface UpdateEmployeePayload {
+  Id: number;
   Email: string;
-  Mobile?: string;
-  Role: string;
-  DistrictID?: number | null;
-  District?: string | null;
-  Taluk?: string;
-  Address?: string;
-  /** Leave blank to keep the existing password. */
   Password?: string;
 }
 
-export interface RoleOption {
-  Id: number;
-  Name: string;
-}
-
-export interface DistrictOption {
-  DistrictID: number;
-  DistrictName: string;
+export interface UserActionResponse {
+  success: boolean;
+  message: string;
 }
 
 function toUserList(raw: any): ManagedUser[] {
@@ -56,15 +48,51 @@ function toUserList(raw: any): ManagedUser[] {
   return rows;
 }
 
+function parseActionResponse(data: any, fallbackMessage: string): UserActionResponse {
+  const success = data?.success ?? data?.Success ?? true;
+  const message = data?.message ?? data?.Message ?? fallbackMessage;
+  if (!success) {
+    throw new Error(message || fallbackMessage);
+  }
+  return { success, message };
+}
+
 export const userManagementApi = {
-  async getActiveUsers(): Promise<ManagedUser[]> {
-    const response = await api.get('/registration/users');
+  async getPendingUsers(): Promise<ManagedUser[]> {
+    const response = await api.get('/user-approval/pending');
     return toUserList(response.data);
   },
 
-  async getPendingUsers(): Promise<ManagedUser[]> {
-    const response = await api.get('/registration/users/pending');
+  async approvePendingUser(id: number): Promise<UserActionResponse> {
+    const response = await api.put(`/user-approval/approve/${id}`);
+    return parseActionResponse(response.data, 'User approved successfully.');
+  },
+
+  async rejectPendingUser(id: number): Promise<UserActionResponse> {
+    const response = await api.put(`/user-approval/reject/${id}`);
+    return parseActionResponse(response.data, 'User rejected successfully.');
+  },
+
+  async getActiveUsers(): Promise<ManagedUser[]> {
+    const response = await api.get('/employeeslist/list');
     return toUserList(response.data);
+  },
+
+  async updateEmployee(payload: UpdateEmployeePayload): Promise<UserActionResponse> {
+    const body: UpdateEmployeePayload = {
+      Id: payload.Id,
+      Email: payload.Email,
+    };
+    if (payload.Password?.trim()) {
+      body.Password = payload.Password.trim();
+    }
+    const response = await api.put('/employeeslist/update', body);
+    return parseActionResponse(response.data, 'Employee updated successfully.');
+  },
+
+  async deleteEmployee(id: number): Promise<UserActionResponse> {
+    const response = await api.delete(`/employeeslist/delete/${id}`);
+    return parseActionResponse(response.data, 'Employee deleted successfully.');
   },
 
   async toggleStatus(id: number): Promise<{ success: boolean; newStatus: boolean }> {
@@ -76,36 +104,17 @@ export const userManagementApi = {
     };
   },
 
-  async updateUser(id: number, payload: UpdateUserPayload): Promise<void> {
-    await api.put(`/registration/update/${id}`, payload);
-  },
-
-  async deleteUser(id: number): Promise<void> {
-    await api.delete(`/registration/delete/${id}`);
-  },
-
-  async getRoles(): Promise<RoleOption[]> {
-    const response = await api.get('/registration/roles');
-    const rows: RoleOption[] = Array.isArray(response.data) ? response.data : (response.data?.data || []);
-    return rows;
-  },
-
-  async getDistricts(): Promise<DistrictOption[]> {
-    const response = await api.get('/registration/districts');
-    const rows: DistrictOption[] = Array.isArray(response.data) ? response.data : (response.data?.data || []);
-    return rows;
-  },
-
   /**
    * Assign a role to a user (web "Assign Role" admin page).
-   * PUT /api/registration/assign-role/{id}
+   * POST /api/assign-role/update
    */
   async assignRole(
     id: number,
     role: string
   ): Promise<{ success: boolean; message: string }> {
-    const response = await api.put(`/registration/assign-role/${id}`, {
-      Role: role,
+    const response = await api.post('/assign-role/update', {
+      Id: id,
+      SelectedRoles: [role],
     });
     const data = response.data;
     return {

@@ -133,6 +133,9 @@ const BEARER_REQUIRED_PATHS = [
   '/registration/toggle/',
   '/registration/update/',
   '/registration/delete/',
+  '/user-approval',
+  '/employeeslist',
+  '/assign-role',
   '/device-tokens',
   // House Visit Grid (manager approval) — 3D-G
   '/puc-housevisits-grid',
@@ -143,6 +146,9 @@ const BEARER_REQUIRED_PATHS = [
   '/api/assign-volunteer-house-visit',
   '/api/edit-',
   '/api/semi-professional-courses',
+  '/api/user-approval',
+  '/api/employeeslist',
+  '/api/assign-role',
   '/api/student-approval-grid',
 ];
 
@@ -406,6 +412,7 @@ function getStatusMessage(status: number): string {
     case 401: return 'Authentication failed. Please login again.';
     case 403: return 'You do not have permission to access this resource.';
     case 404: return 'Resource not found.';
+    case 405: return 'HTTP method not allowed by the server.';
     case 409: return 'Data already exists.';
     case 417: return 'Request failed. Please try again.';
     case 500: return 'Server error. Please try again later.';
