@@ -136,6 +136,7 @@ const BEARER_REQUIRED_PATHS = [
   '/user-approval',
   '/employeeslist',
   '/assign-role',
+  '/student-tracking',
   '/device-tokens',
   // House Visit Grid (manager approval) — 3D-G
   '/puc-housevisits-grid',
@@ -149,6 +150,7 @@ const BEARER_REQUIRED_PATHS = [
   '/api/user-approval',
   '/api/employeeslist',
   '/api/assign-role',
+  '/api/student-tracking',
   '/api/student-approval-grid',
 ];
 

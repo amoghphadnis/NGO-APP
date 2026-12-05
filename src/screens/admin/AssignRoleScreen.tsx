@@ -2,8 +2,9 @@
  * Assign Role Screen (Admin / Admin(CEO))
  *
  * Web menu: "Assign Role" admin page.
- * Pick a user -> inspect/toggle assigned roles -> POST /api/assign-role/update
- * updates the user's SelectedRoles.
+ * Both User and Roles select boxes plus the Assign button remain visible;
+ * Roles select box and Assign button stay disabled until a user is selected.
+ * POST /api/assign-role/update updates the user's SelectedRoles.
  * Admin-only per web parity.
  */
 
@@ -13,6 +14,7 @@ import { useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
+    Modal,
     Platform,
     RefreshControl,
     ScrollView,
@@ -26,6 +28,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { assignRoleApi } from '@/api/assignRoleApi';
 import AppFooter from '@/components/common/AppFooter';
 import ModalSelectField from '@/components/common/ModalSelectField';
+import VPInputField from '@/components/common/VPInputField';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
@@ -48,6 +51,7 @@ export default function AssignRoleScreen() {
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
   const [dirty, setDirty] = useState(false);
+  const [rolesModalVisible, setRolesModalVisible] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const userCanAssign = canAssignRoles(user?.Role);
@@ -70,7 +74,7 @@ export default function AssignRoleScreen() {
     enabled: userCanAssign && selectedUserId !== null,
   });
 
-  // Use server-fetched SelectedRoles until the admin starts toggling checkboxes.
+  // Use server-fetched SelectedRoles until the admin starts changing roles.
   const effectiveRoles = dirty
     ? selectedRoles
     : userDetailQuery.data?.SelectedRoles ?? [];
@@ -91,6 +95,18 @@ export default function AssignRoleScreen() {
   const users = usersQuery.data || [];
   const roles = rolesQuery.data || [];
   const selectedUser = userDetailQuery.data ?? users.find((u) => u.Id === selectedUserId);
+
+  const rolesSelectDisabled =
+    selectedUserId === null || userDetailQuery.isLoading || userDetailQuery.isError;
+  const assignDisabled =
+    rolesSelectDisabled || assignMutation.isPending || effectiveRoles.length === 0;
+
+  const rolesDisplayValue =
+    selectedUserId === null
+      ? ''
+      : userDetailQuery.isLoading
+        ? 'Loading user roles...'
+        : effectiveRoles.map(formatRoleLabel).join(', ');
 
   const handleSelectUser = (id: number) => {
     setSelectedUserId(id);
@@ -214,95 +230,135 @@ export default function AssignRoleScreen() {
             required
           />
 
-          {selectedUserId !== null && (
-            <>
-              {userDetailQuery.isLoading ? (
-                <ActivityIndicator
-                  size="small"
-                  color={colors.primary}
-                  style={styles.detailLoader}
-                />
-              ) : userDetailQuery.isError ? (
-                <View style={styles.detailErrorBox}>
-                  <Text style={styles.detailErrorText}>
-                    {userDetailQuery.error?.message || 'Failed to load user roles'}
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.detailRetryBtn}
-                    onPress={() => userDetailQuery.refetch()}
-                  >
-                    <Text style={styles.detailRetryText}>Retry</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <>
-                  {selectedUser && (
-                    <View style={styles.userSummary}>
-                      <Text style={styles.userEmail}>{selectedUser.Email}</Text>
-                      <Text style={styles.currentRole}>
-                        Current roles:{' '}
-                        {userDetailQuery.data?.SelectedRoles?.length
-                          ? userDetailQuery.data.SelectedRoles.map(formatRoleLabel).join(', ')
-                          : selectedUser.Role
-                            ? formatRoleLabel(selectedUser.Role)
-                            : 'None'}
-                      </Text>
-                    </View>
-                  )}
+          {selectedUserId !== null && userDetailQuery.isError ? (
+            <View style={styles.detailErrorBox}>
+              <Text style={styles.detailErrorText}>
+                {userDetailQuery.error?.message || 'Failed to load user roles'}
+              </Text>
+              <TouchableOpacity
+                style={styles.detailRetryBtn}
+                onPress={() => userDetailQuery.refetch()}
+              >
+                <Text style={styles.detailRetryText}>Retry</Text>
+              </TouchableOpacity>
+            </View>
+          ) : selectedUser ? (
+            <View style={styles.userSummary}>
+              <Text style={styles.userEmail}>{selectedUser.Email}</Text>
+              <Text style={styles.currentRole}>
+                Current roles:{' '}
+                {userDetailQuery.isLoading
+                  ? 'Loading...'
+                  : userDetailQuery.data?.SelectedRoles?.length
+                    ? userDetailQuery.data.SelectedRoles.map(formatRoleLabel).join(', ')
+                    : selectedUser.Role
+                      ? formatRoleLabel(selectedUser.Role)
+                      : 'None'}
+              </Text>
+            </View>
+          ) : null}
 
-                  <Text style={styles.sectionLabel}>
-                    Roles <Text style={styles.requiredStar}>*</Text>
-                  </Text>
+          <TouchableOpacity
+            activeOpacity={0.8}
+            disabled={rolesSelectDisabled}
+            onPress={() => setRolesModalVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Select Roles"
+            accessibilityState={{ disabled: rolesSelectDisabled }}
+          >
+            <View pointerEvents="none">
+              <VPInputField
+                label="Roles"
+                value={rolesDisplayValue}
+                placeholder={
+                  selectedUserId === null ? 'Select a user first' : 'Select roles'
+                }
+                editable={false}
+                disabled={rolesSelectDisabled}
+                required
+                rightIcon={
+                  <Ionicons
+                    name="chevron-down"
+                    size={20}
+                    color={colors.textSecondary}
+                    style={styles.dropdownIcon}
+                  />
+                }
+              />
+            </View>
+          </TouchableOpacity>
 
-                  <View style={styles.roleList}>
-                    {roles.map((role) => {
-                      const checked = effectiveRoles.includes(role);
-                      return (
-                        <TouchableOpacity
-                          key={role}
-                          style={[styles.roleRow, checked && styles.roleRowChecked]}
-                          onPress={() => toggleRole(role)}
-                          activeOpacity={0.7}
-                          accessibilityRole="checkbox"
-                          accessibilityState={{ checked }}
-                        >
-                          <Ionicons
-                            name={checked ? 'checkbox' : 'square-outline'}
-                            size={22}
-                            color={checked ? colors.primary : colors.textSecondary}
-                          />
-                          <Text style={styles.roleText}>
-                            {formatRoleLabel(role)}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </View>
-
-                  <TouchableOpacity
-                    style={[
-                      styles.saveBtn,
-                      (assignMutation.isPending || effectiveRoles.length === 0) &&
-                        styles.saveBtnDisabled,
-                    ]}
-                    onPress={handleAssign}
-                    disabled={assignMutation.isPending || effectiveRoles.length === 0}
-                    activeOpacity={0.8}
-                  >
-                    {assignMutation.isPending ? (
-                      <ActivityIndicator size="small" color={colors.card} />
-                    ) : (
-                      <Text style={styles.saveBtnText}>
-                        Assign Roles ({effectiveRoles.length})
-                      </Text>
-                    )}
-                  </TouchableOpacity>
-                </>
-              )}
-            </>
-          )}
+          <TouchableOpacity
+            style={[styles.saveBtn, assignDisabled && styles.saveBtnDisabled]}
+            onPress={handleAssign}
+            disabled={assignDisabled}
+            activeOpacity={0.8}
+          >
+            {assignMutation.isPending ? (
+              <ActivityIndicator size="small" color={colors.card} />
+            ) : (
+              <Text style={styles.saveBtnText}>
+                {effectiveRoles.length > 0
+                  ? `Assign Roles (${effectiveRoles.length})`
+                  : 'Assign Roles'}
+              </Text>
+            )}
+          </TouchableOpacity>
         </View>
       </ScrollView>
+
+      <Modal
+        transparent
+        visible={rolesModalVisible}
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setRolesModalVisible(false)}
+      >
+        <TouchableOpacity
+          activeOpacity={1}
+          style={styles.modalOverlay}
+          onPress={() => setRolesModalVisible(false)}
+        >
+          <TouchableOpacity
+            activeOpacity={1}
+            style={styles.modalContainer}
+          >
+            <Text style={styles.modalTitle}>Select Roles</Text>
+
+            <ScrollView style={styles.optionsList} nestedScrollEnabled>
+              {roles.map((role) => {
+                const isSelected = effectiveRoles.includes(role);
+                return (
+                  <TouchableOpacity
+                    key={role}
+                    style={styles.optionRow}
+                    onPress={() => toggleRole(role)}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: isSelected }}
+                  >
+                    <Text style={styles.optionText}>{formatRoleLabel(role)}</Text>
+                    <Ionicons
+                      name={isSelected ? 'checkbox' : 'square-outline'}
+                      size={22}
+                      color={isSelected ? colors.primary : colors.textSecondary}
+                    />
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            <TouchableOpacity
+              style={styles.modalDoneBtn}
+              onPress={() => setRolesModalVisible(false)}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.modalDoneText}>
+                Done ({effectiveRoles.length} selected)
+              </Text>
+            </TouchableOpacity>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
 
       <AppFooter />
     </SafeAreaView>
@@ -354,11 +410,11 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     ...(platform.elevation.card as any),
   },
-  detailLoader: {
-    marginVertical: spacing.md,
+  dropdownIcon: {
+    marginLeft: 4,
   },
   detailErrorBox: {
-    marginTop: spacing.sm,
+    marginBottom: spacing.md,
     padding: spacing.md,
     borderRadius: 8,
     backgroundColor: '#FEF2F2',
@@ -397,40 +453,8 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginTop: 2,
   },
-  sectionLabel: {
-    fontSize: platform.normalize.fontSize.body,
-    fontWeight: '600',
-    color: colors.textPrimary,
-    marginBottom: spacing.sm,
-  },
-  requiredStar: {
-    color: colors.error,
-  },
-  roleList: {
-    gap: spacing.xs,
-  },
-  roleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    minHeight: 44,
-  },
-  roleRowChecked: {
-    borderColor: colors.primary,
-    backgroundColor: '#EEF2FF',
-  },
-  roleText: {
-    fontSize: platform.normalize.fontSize.body,
-    color: colors.textPrimary,
-    flex: 1,
-  },
   saveBtn: {
-    marginTop: spacing.lg,
+    marginTop: spacing.md,
     backgroundColor: colors.primary,
     borderRadius: 8,
     paddingVertical: spacing.sm,
@@ -439,9 +463,73 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   saveBtnDisabled: {
-    opacity: 0.6,
+    opacity: 0.5,
   },
   saveBtnText: {
+    color: colors.card,
+    fontSize: platform.normalize.fontSize.body,
+    fontWeight: '600',
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.35)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.form.screenHorizontal,
+  },
+  modalContainer: {
+    width: '100%',
+    maxWidth: 440,
+    backgroundColor: colors.card,
+    borderRadius: spacing.form.borderRadius,
+    padding: spacing.form.cardPadding,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.25,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 8,
+      },
+    }),
+  },
+  modalTitle: {
+    fontSize: platform.normalize.fontSize.h2,
+    lineHeight: platform.normalize.lineHeight.h2,
+    color: colors.textPrimary,
+    marginBottom: spacing.form.fieldSpacing,
+    fontWeight: '600',
+  },
+  optionsList: {
+    maxHeight: 380,
+    flexGrow: 0,
+  },
+  optionRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: platform.input.paddingVertical,
+    paddingHorizontal: platform.input.paddingHorizontal,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  optionText: {
+    fontSize: platform.normalize.fontSize.body,
+    lineHeight: platform.normalize.lineHeight.body,
+    color: colors.textPrimary,
+  },
+  modalDoneBtn: {
+    marginTop: spacing.md,
+    backgroundColor: colors.primary,
+    borderRadius: 8,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  modalDoneText: {
     color: colors.card,
     fontSize: platform.normalize.fontSize.body,
     fontWeight: '600',

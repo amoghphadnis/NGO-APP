@@ -49,7 +49,7 @@ const ADMIN_CARDS = [
   { label: 'Assign Role',         icon: 'person-add-outline' as const, route: '/admin/assign-role' },
   { label: 'Update Last Date',    icon: 'calendar-outline' as const,   route: '/admin/update-last-date' },
   { label: 'Semi-Prof Courses',   icon: 'school-outline' as const,     route: '/admin/semi-prof-courses' },
-  { label: 'Student Tracking',    icon: 'search-outline' as const,     route: '/my-applications' },
+  { label: 'Student Tracking',    icon: 'search-outline' as const,     route: '/admin/track-students' },
 ];
 
 interface DrawerNavItem {
@@ -172,7 +172,7 @@ function DrawerSidebar({
               <View style={styles.drawerDivider} />
 
               <Text style={styles.drawerSectionLabel}>STUDENT TRACKING</Text>
-              {renderNavItem({ icon: 'search-outline', label: 'Track Students', route: '/my-applications' })}
+              {renderNavItem({ icon: 'search-outline', label: 'Track Students', route: '/admin/track-students' })}
               <View style={styles.drawerDivider} />
             </>
           ) : (
