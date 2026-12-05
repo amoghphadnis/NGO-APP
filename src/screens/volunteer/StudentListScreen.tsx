@@ -1,72 +1,46 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    FlatList,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { houseVisitApi } from '@/api/houseVisitApi';
+import { houseVisitApprovalApis } from '@/api/houseVisitApprovalApi';
 import { payanaStudentApi } from '@/api/payanaStudentApi';
 import { professionalStudentApi } from '@/api/professionalStudentApi';
 import { pucStudentApi } from '@/api/pucStudentApi';
 import { semiProfessionalStudentApi } from '@/api/semiProfessionalStudentApi';
-import StudentRowSkeleton, { TABLE_WIDTH } from '@/components/approval/StudentRowSkeleton';
 import AppFooter from '@/components/common/AppFooter';
 import AppTopBar from '@/components/layout/AppTopBar';
 import StudentDetailModal from '@/components/student/StudentDetailModal';
-import VolunteerStudentRow from '@/components/volunteer/VolunteerStudentRow';
+import VolunteerStudentRow, { isStudentRejected } from '@/components/volunteer/VolunteerStudentRow';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import {
-    District,
-    StudentListQueryParams,
-    StudentListViewModel,
-    StudentType,
+  District,
+  StudentListQueryParams,
+  StudentListViewModel,
+  StudentType,
 } from '@/types/studentList';
-
-// ============================================================================
-// Types
-// ============================================================================
 
 interface StudentListScreenProps {
   studentType: StudentType;
   title: string;
 }
 
-// ============================================================================
-// Columns Configuration
-// ============================================================================
+type VisitTab = 'pending' | 'revisit' | 'visited';
 
-const COLUMNS = [
-  { label: 'Name',             width: 120 },
-  { label: 'Mobile',           width: 100 },
-  { label: 'Address',          width: 140 },
-  { label: 'Taluka',           width: 90  },
-  { label: 'District',         width: 100 },
-  { label: 'Pin Code',         width: 80  },
-  { label: 'College',          width: 140 },
-  { label: 'Income',           width: 90  },
-  { label: '%',                width: 60  },
-  { label: 'Visit Status',     width: 120 },
-  { label: 'Action',           width: 140 },
-];
-
-const SKELETON_COUNT = 5;
-const SKELETON_KEYS = Array.from({ length: SKELETON_COUNT }, (_, i) => `skeleton-${i}`);
-
-// ============================================================================
-// Helper Functions
-// ============================================================================
+const SKELETON_KEYS = Array.from({ length: 4 }, (_, i) => `skeleton-${i}`);
 
 function formatIncome(income: number | undefined | null): string {
   if (income === undefined || income === null) return '₹0';
@@ -94,20 +68,18 @@ function mapToViewModel(
     college: student.collegeName ?? '',
     income: formatIncome(student.familyIncome),
     percentage: formatPercentage(student.securedPercentage),
-    isVisited: student.isVisited ?? false,
+    isVisited: Boolean(student.isVisited),
     houseVisitLink: student.houseVisitLink ?? '',
+    approveStatus: student.approveStatus ?? '',
+    remark: student.remark ?? '',
     studentType,
   };
 }
 
-// ============================================================================
-// Main Component
-// ============================================================================
-
 export default function StudentListScreen({ studentType, title }: StudentListScreenProps) {
   const router = useRouter();
+  const [tab, setTab] = useState<VisitTab>('pending');
   const [searchText, setSearchText] = useState('');
-  // Debounced search: the raw text drives the input, only this value hits the API
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [selectedDistrictId, setSelectedDistrictId] = useState<number | undefined>();
   const [showDistrictDropdown, setShowDistrictDropdown] = useState(false);
@@ -119,13 +91,11 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
     return () => clearTimeout(timer);
   }, [searchText]);
 
-  // Build query params
   const queryParams: StudentListQueryParams = {
     ...(debouncedSearch && { search: debouncedSearch }),
     ...(selectedDistrictId !== undefined && { districtId: selectedDistrictId }),
   };
 
-  // Fetch student list
   const {
     data,
     isLoading,
@@ -153,64 +123,95 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
       }
       return pucStudentApi.getList(queryParams);
     },
-    staleTime: 1 * 60 * 1000, // 1 minute
+    staleTime: 1 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
 
-  const students: StudentListViewModel[] = data?.students?.map((s) =>
-    mapToViewModel(s, studentType)
-  ) || [];
-  
+  const allStudents: StudentListViewModel[] = useMemo(
+    () => (data?.students ?? []).map((s) => mapToViewModel(s, studentType)),
+    [data?.students, studentType]
+  );
+
+  const revisitStudents = useMemo(
+    () => allStudents.filter((s) => isStudentRejected(s.approveStatus)),
+    [allStudents]
+  );
+  const pendingStudents = useMemo(
+    () => allStudents.filter((s) => !s.isVisited && !isStudentRejected(s.approveStatus)),
+    [allStudents]
+  );
+  const visitedStudents = useMemo(
+    () => allStudents.filter((s) => s.isVisited && !isStudentRejected(s.approveStatus)),
+    [allStudents]
+  );
+
+  const hasRevisits = revisitStudents.length > 0;
+  const activeTab: VisitTab = tab === 'revisit' && !hasRevisits ? 'pending' : tab;
+
+  const displayedStudents =
+    activeTab === 'pending'
+      ? pendingStudents
+      : activeTab === 'revisit'
+        ? revisitStudents
+        : visitedStudents;
+
   const districts: District[] = data?.districts || [];
 
-  // Handle house visit navigation
-  const handleHouseVisit = useCallback((studentId: number, type: StudentType, studentName: string) => {
-    const link = houseVisitApi.getLink(studentId, type, studentName);
-    router.push(link as any);
-  }, [router]);
+  const handleHouseVisit = useCallback(
+    async (
+      studentId: number,
+      type: StudentType,
+      studentName: string,
+      student?: StudentListViewModel
+    ) => {
+      const isRevisit = Boolean(student && isStudentRejected(student.approveStatus));
+      let houseVisitId = student?.houseVisitId;
 
-  // Handle view student details
+      if (isRevisit && !houseVisitId) {
+        try {
+          const gridRows = await houseVisitApprovalApis[type].getList();
+          const byId = gridRows.find((r) => r.studentId > 0 && r.studentId === studentId);
+          const byName = gridRows.find(
+            (r) => r.studentName.trim().toLowerCase() === studentName.trim().toLowerCase()
+          );
+          houseVisitId = (byId ?? byName)?.id;
+        } catch {
+          // Non-fatal: fall back to student card fields if grid lookup is unavailable
+        }
+      }
+
+      const link = houseVisitApi.getLink(studentId, type, studentName, {
+        revisit: isRevisit,
+        houseVisitId,
+        address: student?.address,
+        courseInstitution: student?.college,
+      });
+      router.push(link as any);
+    },
+    [router]
+  );
+
   const handleViewStudent = useCallback((student: StudentListViewModel) => {
     setSelectedStudent(student);
     setModalVisible(true);
   }, []);
 
-  // Close modal
   const handleCloseModal = useCallback(() => {
     setModalVisible(false);
     setSelectedStudent(null);
   }, []);
 
-  // Handle search
   const handleSearch = () => {
-    // Search is debounced automatically via useQuery
     refetch();
   };
 
-  // Handle district selection
   const handleDistrictSelect = (districtId: number | undefined) => {
     setSelectedDistrictId(districtId);
     setShowDistrictDropdown(false);
     refetch();
   };
 
-  // Render table header
-  const renderHeader = () => (
-    <View style={styles.tableHeader}>
-      {COLUMNS.map(({ label, width }) => (
-        <Text
-          key={label}
-          style={[styles.headerCell, { width }]}
-          numberOfLines={1}
-        >
-          {label}
-        </Text>
-      ))}
-    </View>
-  );
-
-  // Render student row
-  const renderStudentRow = ({ item }: { item: StudentListViewModel }) => (
+  const renderStudentCard = ({ item }: { item: StudentListViewModel }) => (
     <VolunteerStudentRow
       student={item}
       onHouseVisit={handleHouseVisit}
@@ -218,25 +219,27 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
     />
   );
 
-  // Render skeleton loading
   const renderSkeleton = () => (
-    <>
+    <View style={styles.skeletonList}>
       {SKELETON_KEYS.map((key) => (
-        <StudentRowSkeleton key={key} />
+        <View key={key} style={styles.skeletonCard} />
       ))}
-    </>
+    </View>
   );
 
-  // Render empty state
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
       <Ionicons name="people-outline" size={48} color={colors.textSecondary} />
       <Text style={styles.emptyText}>
-        {searchText || selectedDistrictId
+        {searchText || selectedDistrictId !== undefined
           ? 'No students found matching your filters'
-          : 'No students assigned to you'}
+          : activeTab === 'pending'
+            ? 'No pending house visits'
+            : activeTab === 'revisit'
+              ? 'No students requiring revisit'
+              : 'No visited students yet'}
       </Text>
-      {(searchText || selectedDistrictId) && (
+      {Boolean(searchText || selectedDistrictId !== undefined) && (
         <TouchableOpacity
           style={styles.clearFiltersButton}
           onPress={() => {
@@ -251,7 +254,6 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
     </View>
   );
 
-  // Render error state
   const renderError = () => (
     <View style={styles.errorContainer}>
       <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
@@ -266,23 +268,19 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Top Bar */}
       <AppTopBar />
 
       <View style={styles.body}>
-        {/* Student Detail Modal */}
         <StudentDetailModal
           visible={modalVisible}
           student={selectedStudent}
           onClose={handleCloseModal}
         />
 
-        {/* Page heading */}
         <Text style={styles.pageHeading}>{title}</Text>
 
         {/* Search & Filter Row */}
         <View style={styles.filterRow}>
-          {/* Search Input */}
           <View style={styles.searchContainer}>
             <Ionicons name="search" size={18} color={colors.textSecondary} style={styles.searchIcon} />
             <TextInput
@@ -301,7 +299,6 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
             )}
           </View>
 
-          {/* District Filter Dropdown */}
           <View style={styles.dropdownContainer}>
             <TouchableOpacity
               style={styles.dropdownButton}
@@ -309,31 +306,32 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
               activeOpacity={0.8}
             >
               <Text style={styles.dropdownButtonText} numberOfLines={1}>
-                {selectedDistrictId 
-                  ? districts.find(d => d.districtID === selectedDistrictId)?.districtName || 'District'
+                {selectedDistrictId
+                  ? districts.find((d) => d.districtID === selectedDistrictId)?.districtName || 'District'
                   : 'All Districts'}
               </Text>
-              <Ionicons 
-                name={showDistrictDropdown ? "chevron-up" : "chevron-down"} 
-                size={16} 
-                color={colors.textPrimary} 
+              <Ionicons
+                name={showDistrictDropdown ? 'chevron-up' : 'chevron-down'}
+                size={16}
+                color={colors.textPrimary}
               />
             </TouchableOpacity>
 
-            {/* Dropdown Menu */}
             {showDistrictDropdown && districts.length > 0 && (
               <View style={styles.dropdownMenu}>
                 <TouchableOpacity
                   style={[
                     styles.dropdownItem,
-                    selectedDistrictId === undefined && styles.dropdownItemActive
+                    selectedDistrictId === undefined && styles.dropdownItemActive,
                   ]}
                   onPress={() => handleDistrictSelect(undefined)}
                 >
-                  <Text style={[
-                    styles.dropdownItemText,
-                    selectedDistrictId === undefined && styles.dropdownItemTextActive
-                  ]}>
+                  <Text
+                    style={[
+                      styles.dropdownItemText,
+                      selectedDistrictId === undefined && styles.dropdownItemTextActive,
+                    ]}
+                  >
                     All Districts
                   </Text>
                 </TouchableOpacity>
@@ -342,14 +340,16 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
                     key={district.districtID}
                     style={[
                       styles.dropdownItem,
-                      selectedDistrictId === district.districtID && styles.dropdownItemActive
+                      selectedDistrictId === district.districtID && styles.dropdownItemActive,
                     ]}
                     onPress={() => handleDistrictSelect(district.districtID)}
                   >
-                    <Text style={[
-                      styles.dropdownItemText,
-                      selectedDistrictId === district.districtID && styles.dropdownItemTextActive
-                    ]}>
+                    <Text
+                      style={[
+                        styles.dropdownItemText,
+                        selectedDistrictId === district.districtID && styles.dropdownItemTextActive,
+                      ]}
+                    >
                       {district.districtName}
                     </Text>
                   </TouchableOpacity>
@@ -359,45 +359,82 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
           </View>
         </View>
 
-        {/* Results Count */}
+        {/* Pending / Revisit (conditional) / Visited Tabs */}
+        <View style={styles.tabRow}>
+          <TouchableOpacity
+            style={[styles.tab, activeTab === 'pending' && styles.tabActive]}
+            onPress={() => setTab('pending')}
+            activeOpacity={0.75}
+          >
+            <Text style={[styles.tabText, activeTab === 'pending' && styles.tabTextActive]}>
+              Pending ({pendingStudents.length})
+            </Text>
+          </TouchableOpacity>
+
+          {hasRevisits && (
+            <TouchableOpacity
+              style={[
+                styles.tab,
+                styles.revisitTab,
+                activeTab === 'revisit' && styles.revisitTabActive,
+              ]}
+              onPress={() => setTab('revisit')}
+              activeOpacity={0.75}
+            >
+              <Text
+                style={[
+                  styles.tabText,
+                  styles.revisitTabText,
+                  activeTab === 'revisit' && styles.tabTextActive,
+                ]}
+              >
+                Revisit ({revisitStudents.length})
+              </Text>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity
+            style={[styles.tab, activeTab === 'visited' && styles.tabActive]}
+            onPress={() => setTab('visited')}
+            activeOpacity={0.75}
+          >
+            <Text style={[styles.tabText, activeTab === 'visited' && styles.tabTextActive]}>
+              Visited ({visitedStudents.length})
+            </Text>
+          </TouchableOpacity>
+        </View>
+
         {!isLoading && !error && (
           <Text style={styles.resultsCount}>
-            {students.length} student{students.length !== 1 ? 's' : ''} found
+            {displayedStudents.length} student{displayedStudents.length !== 1 ? 's' : ''} found
           </Text>
         )}
 
-        {/* Table */}
-        <View style={styles.tableContainer}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={true}>
-            <View style={{ width: TABLE_WIDTH }}>
-              {/* Table Header */}
-              {renderHeader()}
-
-              {/* Content */}
-              {isLoading ? (
-                renderSkeleton()
-              ) : error ? (
-                renderError()
-              ) : students.length === 0 ? (
-                renderEmpty()
-              ) : (
-                <FlatList
-                  data={students}
-                  renderItem={renderStudentRow}
-                  keyExtractor={(item, index) => `${item.studentType}-${index}-${item.id}`}
-                  refreshControl={
-                    <RefreshControl
-                      refreshing={isFetching}
-                      onRefresh={() => { void refetch(); }}
-                      colors={[colors.primary]}
-                      tintColor={colors.primary}
-                    />
-                  }
-                  contentContainerStyle={styles.listContent}
+        <View style={styles.listWrapper}>
+          {isLoading ? (
+            renderSkeleton()
+          ) : error ? (
+            renderError()
+          ) : (
+            <FlatList
+              data={displayedStudents}
+              renderItem={renderStudentCard}
+              keyExtractor={(item, index) => `${item.studentType}-${index}-${item.id}`}
+              refreshControl={
+                <RefreshControl
+                  refreshing={isFetching}
+                  onRefresh={() => {
+                    void refetch();
+                  }}
+                  colors={[colors.primary]}
+                  tintColor={colors.primary}
                 />
-              )}
-            </View>
-          </ScrollView>
+              }
+              contentContainerStyle={styles.listContent}
+              ListEmptyComponent={renderEmpty}
+              showsVerticalScrollIndicator={false}
+            />
+          )}
         </View>
         <AppFooter compact />
       </View>
@@ -405,32 +442,10 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
   );
 }
 
-// ============================================================================
-// Styles
-// ============================================================================
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    ...platform.elevation.card,
-  },
-  backButton: {
-    padding: spacing.xs,
-    marginRight: spacing.sm,
-  },
-  topBarTitle: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: '600',
-    color: '#FFFFFF',
   },
   body: {
     flex: 1,
@@ -445,7 +460,7 @@ const styles = StyleSheet.create({
   filterRow: {
     flexDirection: 'row',
     gap: spacing.sm,
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
     zIndex: 10,
   },
   searchContainer: {
@@ -472,7 +487,7 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
   },
   dropdownContainer: {
-    width: 150,
+    width: 144,
     position: 'relative',
   },
   dropdownButton: {
@@ -523,35 +538,65 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontWeight: '500',
   },
-  resultsCount: {
-    fontSize: 14,
-    color: colors.textSecondary,
+  tabRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
     marginBottom: spacing.sm,
   },
-  tableContainer: {
+  tab: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    paddingVertical: spacing.sm,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: colors.border,
-    overflow: 'hidden',
+    backgroundColor: colors.card,
+    alignItems: 'center',
+    minHeight: 40,
+    justifyContent: 'center',
   },
-  tableHeader: {
-    flexDirection: 'row',
-    backgroundColor: colors.primary + '10',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xs,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+  tabActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
   },
-  headerCell: {
-    fontSize: 12,
+  revisitTab: {
+    borderColor: '#FCA5A5',
+    backgroundColor: '#FEF2F2',
+  },
+  revisitTabActive: {
+    backgroundColor: '#DC2626',
+    borderColor: '#DC2626',
+  },
+  tabText: {
+    fontSize: platform.normalize.fontSize.caption,
     fontWeight: '600',
-    color: colors.textPrimary,
-    paddingHorizontal: 4,
+    color: colors.textSecondary,
+  },
+  revisitTabText: {
+    color: '#B91C1C',
+  },
+  tabTextActive: {
+    color: colors.card,
+  },
+  resultsCount: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    marginBottom: spacing.sm,
+  },
+  listWrapper: {
+    flex: 1,
   },
   listContent: {
     flexGrow: 1,
+    paddingBottom: spacing.md,
+  },
+  skeletonList: {
+    gap: spacing.sm,
+  },
+  skeletonCard: {
+    height: 140,
+    backgroundColor: colors.border,
+    borderRadius: 12,
+    opacity: 0.45,
   },
   emptyContainer: {
     flex: 1,

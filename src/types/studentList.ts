@@ -27,6 +27,8 @@ export interface ProfessionalStudent {
   securedPercentage: number;
   isVisited: boolean;
   approveStatus: string;
+  remark?: string;
+  houseVisitId?: number;
 }
 
 export interface PUCStudent {
@@ -44,6 +46,8 @@ export interface PUCStudent {
   securedPercentage: number;
   isVisited: boolean;
   approveStatus: string;
+  remark?: string;
+  houseVisitId?: number;
 }
 
 export interface PayanaStudent {
@@ -61,6 +65,8 @@ export interface PayanaStudent {
   securedPercentage: number;
   isVisited: boolean;
   approveStatus: string;
+  remark?: string;
+  houseVisitId?: number;
 }
 
 export interface SemiProfessionalStudent {
@@ -77,6 +83,8 @@ export interface SemiProfessionalStudent {
   securedPercentage: number;
   isVisited: boolean;
   approveStatus: string;
+  remark?: string;
+  houseVisitId?: number;
 }
 
 // ============================================================================
@@ -141,6 +149,9 @@ export interface StudentListViewModel {
   percentage: string;
   isVisited: boolean;
   houseVisitLink: string;
+  approveStatus: string;
+  remark: string;
+  houseVisitId?: number;
   studentType: StudentType;
 }
 
