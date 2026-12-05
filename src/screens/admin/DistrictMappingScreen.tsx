@@ -13,6 +13,7 @@ import { useState } from 'react';
 import {
     ActivityIndicator,
     Alert,
+    Platform,
     RefreshControl,
     ScrollView,
     StyleSheet,
@@ -32,6 +33,14 @@ import { spacing } from '@/theme/spacing';
 import { canAssignVolunteers } from '@/utils/roleUtils';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 
+function showAlert(title: string, message: string) {
+  if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.alert === 'function') {
+    window.alert(`${title}\n\n${message}`);
+    return;
+  }
+  Alert.alert(title, message);
+}
+
 export default function DistrictMappingScreen() {
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -43,6 +52,7 @@ export default function DistrictMappingScreen() {
   const [refreshing, setRefreshing] = useState(false);
 
   const userCanAccess = canAssignVolunteers(user?.Role);
+  const fallbackDashboard = user?.Role?.toLowerCase().includes('branch') ? '/dashboard' : '/pdashboard';
 
   const formQuery = useQuery({
     queryKey: branchExecutiveMappingApi.queryKeys.form,
@@ -65,13 +75,13 @@ export default function DistrictMappingScreen() {
   const assignMutation = useMutation({
     mutationFn: (vars: { userId: number; districtIds: number[] }) =>
       branchExecutiveMappingApi.assign(vars.userId, vars.districtIds),
-    onSuccess: () => {
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['branchExecutiveMapping'] });
-      Alert.alert('Success', 'Districts assigned successfully.');
+      showAlert('Success', res?.message || 'Districts assigned successfully.');
       setDirty(false);
     },
     onError: (err: any) =>
-      Alert.alert('Error', err?.message || 'Failed to assign districts'),
+      showAlert('Error', err?.message || 'Failed to assign districts'),
   });
 
   const executives = formQuery.data?.Executives || [];
@@ -93,11 +103,11 @@ export default function DistrictMappingScreen() {
 
   const handleSave = () => {
     if (!selectedUserId) {
-      Alert.alert('Missing details', 'Select a Branch Executive first.');
+      showAlert('Missing details', 'Select a Branch Executive first.');
       return;
     }
     if (effectiveDistricts.length === 0) {
-      Alert.alert('Missing details', 'Select at least one district.');
+      showAlert('Missing details', 'Select at least one district.');
       return;
     }
     assignMutation.mutate({
@@ -108,7 +118,10 @@ export default function DistrictMappingScreen() {
 
   const handleRefresh = async () => {
     setRefreshing(true);
-    await Promise.all([formQuery.refetch(), assignedQuery.refetch()]);
+    await Promise.all([
+      formQuery.refetch(),
+      selectedUserId !== null ? assignedQuery.refetch() : Promise.resolve(),
+    ]);
     setRefreshing(false);
   };
 
@@ -161,7 +174,7 @@ export default function DistrictMappingScreen() {
         <View style={styles.headerRow}>
           <TouchableOpacity
             style={styles.backButton}
-            onPress={() => safeGoBack('/pdashboard')}
+            onPress={() => safeGoBack(fallbackDashboard)}
             activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel="Go back"
@@ -204,6 +217,18 @@ export default function DistrictMappingScreen() {
                   color={colors.primary}
                   style={{ marginVertical: spacing.md }}
                 />
+              ) : assignedQuery.isError ? (
+                <View style={styles.assignedErrorBox}>
+                  <Text style={styles.assignedErrorText}>
+                    {assignedQuery.error?.message || 'Failed to load assigned districts'}
+                  </Text>
+                  <TouchableOpacity
+                    style={styles.assignedRetryBtn}
+                    onPress={() => assignedQuery.refetch()}
+                  >
+                    <Text style={styles.assignedRetryText}>Retry</Text>
+                  </TouchableOpacity>
+                </View>
               ) : (
                 <>
                   <Text style={styles.sectionLabel}>Districts</Text>
@@ -372,6 +397,30 @@ const styles = StyleSheet.create({
   retryBtnText: {
     color: colors.card,
     fontSize: platform.normalize.fontSize.body,
+    fontWeight: '600',
+  },
+  assignedErrorBox: {
+    marginTop: spacing.sm,
+    padding: spacing.md,
+    borderRadius: 8,
+    backgroundColor: '#FEF2F2',
+    alignItems: 'center',
+  },
+  assignedErrorText: {
+    fontSize: platform.normalize.fontSize.caption,
+    color: colors.error,
+    textAlign: 'center',
+  },
+  assignedRetryBtn: {
+    marginTop: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    backgroundColor: colors.primary,
+    borderRadius: 6,
+  },
+  assignedRetryText: {
+    color: colors.card,
+    fontSize: platform.normalize.fontSize.caption,
     fontWeight: '600',
   },
 });

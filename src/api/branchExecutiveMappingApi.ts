@@ -68,7 +68,11 @@ export async function assignDistricts(
     SelectedUserId: userId,
     SelectedDistrictIds: districtIds,
   });
-  return response.data as AssignDistrictsMutationResponse;
+  const data = response.data as AssignDistrictsMutationResponse;
+  if (data && data.success === false) {
+    throw new Error(data.message || 'Failed to assign districts');
+  }
+  return data;
 }
 
 /**
@@ -77,8 +81,9 @@ export async function assignDistricts(
  */
 export async function getAssignedDistricts(userId: number): Promise<number[]> {
   const response = await api.get(`${BASE_URL}/assigned-districts/${userId}`);
-  const body = response.data as AssignedDistrictsResponse;
-  return body.data || [];
+  const body = response.data as AssignedDistrictsResponse | number[];
+  if (Array.isArray(body)) return body;
+  return body?.data || [];
 }
 
 export const branchExecutiveMappingApi = {
