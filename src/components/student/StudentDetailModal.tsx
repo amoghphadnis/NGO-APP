@@ -1,18 +1,21 @@
+import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
-  View,
+  Linking,
+  Modal,
+  Platform,
+  ScrollView,
+  StyleSheet,
   Text,
   TouchableOpacity,
-  StyleSheet,
-  Modal,
-  ScrollView,
-  Dimensions,
+  View,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { StudentListViewModel } from '@/types/studentList';
+
+import { isStudentRejected } from '@/components/volunteer/VolunteerStudentRow';
 import { colors } from '@/theme/colors';
+import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { StudentListViewModel, StudentType } from '@/types/studentList';
 
 interface StudentDetailModalProps {
   visible: boolean;
@@ -20,256 +23,385 @@ interface StudentDetailModalProps {
   onClose: () => void;
 }
 
-const { width, height } = Dimensions.get('window');
+const PROGRAM_LABELS: Record<StudentType, string> = {
+  puc: 'PUC',
+  payana: 'PAYANA',
+  professional: 'PROFESSIONAL',
+  semiProfessional: 'SEMI-PROF',
+};
 
-export default function StudentDetailModal({ visible, student, onClose }: StudentDetailModalProps) {
+function getStatusDisplay(student: StudentListViewModel): {
+  label: string;
+  bg: string;
+  fg: string;
+} {
+  if (isStudentRejected(student.approveStatus)) {
+    return { label: 'Rejected', bg: '#FEE2E2', fg: '#B91C1C' };
+  }
+  if (student.isVisited) {
+    return { label: 'Visited', bg: '#E8F5E9', fg: '#2E7D32' };
+  }
+  return { label: 'Pending', bg: '#FEF3C7', fg: '#B45309' };
+}
+
+export default function StudentDetailModal({
+  visible,
+  student,
+  onClose,
+}: StudentDetailModalProps) {
   if (!student) return null;
 
-  const DetailRow = ({ label, value, icon }: { label: string; value: string; icon?: string }) => (
-    <View style={styles.detailRow}>
-      <View style={styles.labelContainer}>
-        {icon && <Ionicons name={icon as any} size={16} color={colors.primary} style={styles.icon} />}
-        <Text style={styles.label}>{label}</Text>
-      </View>
-      <Text style={styles.value} numberOfLines={3}>{value || '—'}</Text>
-    </View>
-  );
+  const status = getStatusDisplay(student);
+  const mobile = student.mobile?.trim();
+  const houseVisitLink = student.houseVisitLink?.trim();
+  const hasHttpLink = Boolean(houseVisitLink && /^https?:\/\//i.test(houseVisitLink));
+  const isRejected = isStudentRejected(student.approveStatus);
+  const remark = student.remark?.trim();
+
+  const handleCall = () => {
+    if (!mobile) return;
+    Linking.openURL(`tel:${mobile}`).catch((err) => {
+      console.warn('[StudentDetailModal] Failed to open dialer:', err);
+    });
+  };
+
+  const handleOpenLink = () => {
+    if (!houseVisitLink || !hasHttpLink) return;
+    Linking.openURL(houseVisitLink).catch((err) => {
+      console.warn('[StudentDetailModal] Failed to open link:', err);
+    });
+  };
 
   return (
     <Modal
       visible={visible}
-      transparent={true}
-      animationType="slide"
+      transparent
+      animationType="fade"
+      statusBarTranslucent
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.container} edges={['top']}>
-        <View style={styles.overlay}>
-          {/* Header */}
+      <TouchableOpacity
+        style={styles.backdrop}
+        activeOpacity={1}
+        onPress={onClose}
+      >
+        <TouchableOpacity
+          activeOpacity={1}
+          style={styles.dialog}
+          onPress={(e) => e.stopPropagation()}
+        >
+          {/* Compact Header */}
           <View style={styles.header}>
+            <View style={styles.headerIdentity}>
+              <Text style={styles.studentName} numberOfLines={2}>
+                {student.name}
+              </Text>
+              <View style={styles.badgeRow}>
+                <View style={styles.programBadge}>
+                  <Text style={styles.programBadgeText}>
+                    {PROGRAM_LABELS[student.studentType]}
+                  </Text>
+                </View>
+                <View style={[styles.statusBadge, { backgroundColor: status.bg }]}>
+                  <Text style={[styles.statusBadgeText, { color: status.fg }]}>
+                    {status.label}
+                  </Text>
+                </View>
+              </View>
+            </View>
+
             <TouchableOpacity
               style={styles.closeButton}
               onPress={onClose}
               activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel="Close student details"
             >
-              <Ionicons name="close" size={28} color="#FFFFFF" />
+              <Ionicons name="close" size={22} color={colors.textSecondary} />
             </TouchableOpacity>
-            <Text style={styles.headerTitle}>Student Details</Text>
-            <View style={styles.placeholder} />
           </View>
 
-          {/* Content */}
+          {/* Unified Grid Content */}
           <ScrollView
-            style={styles.content}
-            contentContainerStyle={styles.contentContainer}
-            showsVerticalScrollIndicator={true}
+            style={styles.scrollArea}
+            contentContainerStyle={styles.gridContent}
+            showsVerticalScrollIndicator={false}
           >
-            {/* Student Name Card */}
-            <View style={styles.nameCard}>
-              <Ionicons name="person-circle" size={60} color={colors.primary} />
-              <Text style={styles.studentName}>{student.name}</Text>
-              <View style={styles.typeBadge}>
-                <Text style={styles.typeText}>{student.studentType.toUpperCase()}</Text>
+            <View style={styles.twoColRow}>
+              <View style={styles.colCell}>
+                <Text style={styles.fieldLabel}>MOBILE</Text>
+                {mobile ? (
+                  <TouchableOpacity
+                    style={styles.tappableRow}
+                    onPress={handleCall}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.linkText} numberOfLines={1}>
+                      {mobile}
+                    </Text>
+                    <Ionicons name="call-outline" size={14} color={colors.primary} />
+                  </TouchableOpacity>
+                ) : (
+                  <Text style={styles.fieldValue}>—</Text>
+                )}
+              </View>
+
+              <View style={styles.colCell}>
+                <Text style={styles.fieldLabel}>DISTRICT</Text>
+                <Text style={styles.fieldValue} numberOfLines={2}>
+                  {student.district?.trim() || '—'}
+                </Text>
               </View>
             </View>
 
-            {/* Visit Status */}
-            <View style={[styles.statusCard, student.isVisited ? styles.visitedCard : styles.pendingCard]}>
-              <Ionicons
-                name={student.isVisited ? "checkmark-circle" : "time"}
-                size={24}
-                color={student.isVisited ? colors.success : colors.warning}
-              />
-              <Text style={[styles.statusText, student.isVisited ? styles.visitedText : styles.pendingText]}>
-                {student.isVisited ? 'House Visit Completed' : 'House Visit Pending'}
+            <View style={styles.twoColRow}>
+              <View style={styles.colCell}>
+                <Text style={styles.fieldLabel}>TALUKA</Text>
+                <Text style={styles.fieldValue} numberOfLines={2}>
+                  {student.taluka?.trim() || '—'}
+                </Text>
+              </View>
+
+              <View style={styles.colCell}>
+                <Text style={styles.fieldLabel}>PIN CODE</Text>
+                <Text style={styles.fieldValue} numberOfLines={1}>
+                  {student.pinCode?.trim() || '—'}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.twoColRow}>
+              <View style={styles.colCell}>
+                <Text style={styles.fieldLabel}>PLACE</Text>
+                <Text style={styles.fieldValue} numberOfLines={2}>
+                  {student.place?.trim() || '—'}
+                </Text>
+              </View>
+
+              <View style={styles.colCell}>
+                <Text style={styles.fieldLabel}>FAMILY INCOME</Text>
+                <Text style={styles.fieldValue} numberOfLines={1}>
+                  {student.income || '—'}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.twoColRow}>
+              <View style={styles.colCell}>
+                <Text style={styles.fieldLabel}>COLLEGE</Text>
+                <Text style={styles.fieldValue} numberOfLines={3}>
+                  {student.college?.trim() || '—'}
+                </Text>
+              </View>
+
+              <View style={styles.colCell}>
+                <Text style={styles.fieldLabel}>PERCENTAGE</Text>
+                <Text style={styles.fieldValue} numberOfLines={1}>
+                  {student.percentage ? `${student.percentage}%` : '—'}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.fullRow}>
+              <Text style={styles.fieldLabel}>ADDRESS</Text>
+              <Text style={styles.fieldValue}>
+                {student.address?.trim() || '—'}
               </Text>
             </View>
 
-            {/* Details Section */}
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Contact Information</Text>
-              <DetailRow label="Mobile" value={student.mobile} icon="call" />
-              <DetailRow label="Address" value={student.address} icon="location" />
-              <DetailRow label="Place" value={student.place} icon="map" />
-              <DetailRow label="Taluka" value={student.taluka} icon="navigate" />
-              <DetailRow label="District" value={student.district} icon="business" />
-              <DetailRow label="Pin Code" value={student.pinCode} icon="mail" />
-            </View>
+            {Boolean(houseVisitLink) && (
+              <View style={styles.fullRow}>
+                <Text style={styles.fieldLabel}>HOUSE VISIT LINK</Text>
+                {hasHttpLink ? (
+                  <TouchableOpacity
+                    style={styles.tappableRow}
+                    onPress={handleOpenLink}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.linkText}>Open Location Link</Text>
+                    <Ionicons name="open-outline" size={14} color={colors.primary} />
+                  </TouchableOpacity>
+                ) : (
+                  <Text style={styles.fieldValue} numberOfLines={2}>
+                    {houseVisitLink}
+                  </Text>
+                )}
+              </View>
+            )}
 
-            {/* Education Section */}
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Education Details</Text>
-              <DetailRow label="College" value={student.college} icon="school" />
-              <DetailRow label="Percentage" value={student.percentage} icon="trending-up" />
-            </View>
-
-            {/* Financial Section */}
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>Financial Information</Text>
-              <DetailRow label="Family Income" value={student.income} icon="cash" />
-            </View>
-
-            {/* House Visit Link */}
-            {student.houseVisitLink && (
-              <View style={styles.section}>
-                <Text style={styles.sectionTitle}>House Visit</Text>
-                <DetailRow label="Link" value={student.houseVisitLink} icon="link" />
+            {isRejected && Boolean(remark) && (
+              <View style={[styles.fullRow, styles.lastRow]}>
+                <Text style={[styles.fieldLabel, { color: '#B91C1C' }]}>
+                  REJECTION REMARK
+                </Text>
+                <Text style={[styles.fieldValue, { color: '#991B1B' }]}>
+                  {remark}
+                </Text>
               </View>
             )}
           </ScrollView>
-        </View>
-      </SafeAreaView>
+
+          {/* Footer */}
+          <View style={styles.footer}>
+            <TouchableOpacity
+              style={styles.footerCloseBtn}
+              onPress={onClose}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.footerCloseText}>Close</Text>
+            </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </TouchableOpacity>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.45)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.md,
   },
-  overlay: {
-    flex: 1,
-    backgroundColor: colors.background,
-    marginTop: 40,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+  dialog: {
+    width: '100%',
+    maxWidth: 440,
+    maxHeight: '86%',
+    backgroundColor: colors.card,
+    borderRadius: 12,
+    overflow: 'hidden',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 6 },
+        shadowOpacity: 0.2,
+        shadowRadius: 12,
+      },
+      android: { elevation: 10 },
+    }),
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    backgroundColor: colors.primary,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm + 2,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    gap: spacing.sm,
   },
-  closeButton: {
-    padding: spacing.xs,
-    width: 44,
-    height: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#FFFFFF',
+  headerIdentity: {
     flex: 1,
-    textAlign: 'center',
-  },
-  placeholder: {
-    width: 44,
-  },
-  content: {
-    flex: 1,
-  },
-  contentContainer: {
-    padding: spacing.md,
-    paddingBottom: spacing.xl,
-  },
-  nameCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: spacing.lg,
-    alignItems: 'center',
-    marginBottom: spacing.md,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
   },
   studentName: {
-    fontSize: 24,
+    fontSize: platform.normalize.fontSize.h3,
     fontWeight: '700',
     color: colors.textPrimary,
-    marginTop: spacing.sm,
-    textAlign: 'center',
   },
-  typeBadge: {
-    backgroundColor: colors.primary,
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: 6,
+  },
+  programBadge: {
+    backgroundColor: colors.brandTint,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  programBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: colors.brandNavy,
+  },
+  statusBadge: {
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  statusBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  closeButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  scrollArea: {
+    flexGrow: 0,
+  },
+  gridContent: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
-    borderRadius: 16,
-    marginTop: spacing.sm,
   },
-  typeText: {
-    color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  statusCard: {
+  twoColRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: 12,
-    marginBottom: spacing.md,
-  },
-  visitedCard: {
-    backgroundColor: '#ECFDF5',
-  },
-  pendingCard: {
-    backgroundColor: '#FEF3C7',
-  },
-  statusText: {
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  visitedText: {
-    color: colors.success,
-  },
-  pendingText: {
-    color: colors.warning,
-  },
-  section: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    padding: spacing.md,
-    marginBottom: spacing.md,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: colors.primary,
-    marginBottom: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E5E7EB',
-    paddingBottom: spacing.xs,
-  },
-  detailRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    gap: spacing.md,
     paddingVertical: spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#F3F4F6',
+    borderBottomColor: colors.border,
   },
-  labelContainer: {
+  colCell: {
+    flex: 1,
+    minWidth: 0,
+  },
+  fullRow: {
+    paddingVertical: spacing.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  lastRow: {
+    borderBottomWidth: 0,
+  },
+  fieldLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.textSecondary,
+    letterSpacing: 0.4,
+    marginBottom: 2,
+  },
+  fieldValue: {
+    fontSize: platform.normalize.fontSize.caption,
+    fontWeight: '600',
+    color: colors.textPrimary,
+    lineHeight: 19,
+  },
+  tappableRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    flex: 0.4,
+    gap: 5,
+    paddingVertical: 1,
   },
-  icon: {
-    marginRight: spacing.xs,
-  },
-  label: {
-    fontSize: 14,
-    color: colors.textSecondary,
-    fontWeight: '500',
-  },
-  value: {
-    fontSize: 14,
-    color: colors.textPrimary,
+  linkText: {
+    fontSize: platform.normalize.fontSize.caption,
     fontWeight: '600',
-    flex: 0.6,
-    textAlign: 'right',
+    color: colors.primary,
+  },
+  footer: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.background,
+  },
+  footerCloseBtn: {
+    backgroundColor: colors.primary,
+    borderRadius: 8,
+    paddingVertical: spacing.sm,
+    minHeight: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  footerCloseText: {
+    color: colors.card,
+    fontSize: platform.normalize.fontSize.body,
+    fontWeight: '600',
   },
 });

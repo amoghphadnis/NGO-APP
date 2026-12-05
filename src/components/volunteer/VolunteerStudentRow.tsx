@@ -1,18 +1,45 @@
-import { TABLE_WIDTH } from '@/components/approval/StudentRowSkeleton';
-import { colors } from '@/theme/colors';
-import { StudentListViewModel, StudentType } from '@/types/studentList';
 import { Ionicons } from '@expo/vector-icons';
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
+import { colors } from '@/theme/colors';
+import { platform } from '@/theme/platform';
+import { spacing } from '@/theme/spacing';
+import { StudentListViewModel, StudentType } from '@/types/studentList';
+
 interface VolunteerStudentRowProps {
   student: StudentListViewModel;
-  onHouseVisit: (studentId: number, studentType: StudentType, studentName: string) => void;
+  onHouseVisit: (
+    studentId: number,
+    studentType: StudentType,
+    studentName: string,
+    student?: StudentListViewModel
+  ) => void;
   onView?: (student: StudentListViewModel) => void;
 }
 
-export default function VolunteerStudentRow({ student, onHouseVisit, onView }: VolunteerStudentRowProps) {
+function formatLocationLine(student: StudentListViewModel): string {
+  const area = [student.taluka, student.district]
+    .map((s) => s?.trim())
+    .filter(Boolean)
+    .join(', ');
+  const pin = student.pinCode?.trim();
+  const location = area && pin ? `${area} (${pin})` : area || (pin ? `PIN ${pin}` : '');
+  const mobile = student.mobile?.trim();
+  if (mobile && location) return `${mobile} · ${location}`;
+  return mobile || location || '—';
+}
+
+export function isStudentRejected(approveStatus?: string | null): boolean {
+  return (approveStatus ?? '').trim().toLowerCase() === 'rejected';
+}
+
+export default function VolunteerStudentRow({
+  student,
+  onHouseVisit,
+  onView,
+}: VolunteerStudentRowProps) {
   const handleHouseVisit = () => {
-    onHouseVisit(student.id, student.studentType, student.name);
+    onHouseVisit(student.id, student.studentType, student.name, student);
   };
 
   const handleView = () => {
@@ -33,59 +60,102 @@ export default function VolunteerStudentRow({ student, onHouseVisit, onView }: V
     });
   };
 
+  const isRejected = isStudentRejected(student.approveStatus);
+  const needsVisitAction = !student.isVisited || isRejected;
+  const hasMapsLink = Boolean(student.houseVisitLink?.trim()) && needsVisitAction;
+  const hasRemark = isRejected && Boolean(student.remark?.trim());
+  const academicSummary = [
+    student.college?.trim() || '—',
+    student.income,
+    `${student.percentage}%`,
+  ].join(' · ');
+
   return (
-    <View style={styles.row}>
-      <Text style={[styles.cell, styles.w120]} numberOfLines={2}>{student.name}</Text>
-      <Text style={[styles.cell, styles.w100]} numberOfLines={1}>{student.mobile}</Text>
-      <Text style={[styles.cell, styles.w140]} numberOfLines={2}>{student.address}</Text>
-      <Text style={[styles.cell, styles.w90]}  numberOfLines={1}>{student.taluka}</Text>
-      <Text style={[styles.cell, styles.w100]} numberOfLines={1}>{student.district}</Text>
-      <Text style={[styles.cell, styles.w80]}  numberOfLines={1}>{student.pinCode}</Text>
-      <Text style={[styles.cell, styles.w140]} numberOfLines={2}>{student.college}</Text>
-      <Text style={[styles.cell, styles.w90]}  numberOfLines={1}>{student.income}</Text>
-      <Text style={[styles.cell, styles.w60]}  numberOfLines={1}>{student.percentage}</Text>
-      
-      {/* Visit Status */}
-      <View style={[styles.cell, styles.w120, styles.statusCell]}>
-        {student.isVisited ? (
-          <View style={styles.visitedBadge}>
-            <Ionicons name="checkmark-circle" size={14} color={colors.success} />
-            <Text style={styles.visitedText}>Visited</Text>
+    <View style={styles.card}>
+      <View style={styles.headerRow}>
+        <Text style={styles.studentName} numberOfLines={2}>
+          {student.name}
+        </Text>
+        {isRejected && (
+          <View style={styles.rejectedBadge}>
+            <Text style={styles.rejectedBadgeText}>Rejected</Text>
           </View>
-        ) : (
-          <Text style={styles.pendingText}>Pending</Text>
         )}
       </View>
-      
-      {/* House Visit Action */}
-      <View style={[styles.actionCell, styles.w140]}>
-        {student.houseVisitLink && !student.isVisited && (
+
+      <View style={styles.metaRow}>
+        <Ionicons name="call-outline" size={14} color={colors.textSecondary} />
+        <Text style={styles.metaText} numberOfLines={2}>
+          {formatLocationLine(student)}
+        </Text>
+      </View>
+
+      <View style={styles.metaRow}>
+        <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
+        <Text style={styles.metaText} numberOfLines={2}>
+          {student.address?.trim() || '—'}
+        </Text>
+      </View>
+
+      <View style={styles.metaRow}>
+        <Ionicons name="school-outline" size={14} color={colors.textSecondary} />
+        <Text style={styles.metaText} numberOfLines={2}>
+          {academicSummary}
+        </Text>
+      </View>
+
+      {hasRemark && (
+        <View style={styles.remarkBox}>
+          <Ionicons name="chatbubble-ellipses-outline" size={14} color="#B91C1C" />
+          <Text style={styles.remarkText} numberOfLines={3}>
+            Remark: {student.remark.trim()}
+          </Text>
+        </View>
+      )}
+
+      <View style={styles.actionRow}>
+        <TouchableOpacity
+          style={[styles.actionButton, styles.detailsButton]}
+          onPress={handleView}
+          activeOpacity={0.8}
+        >
+          <Ionicons name="eye-outline" size={15} color={colors.primary} />
+          <Text style={styles.detailsButtonText}>Details</Text>
+        </TouchableOpacity>
+
+        {hasMapsLink && (
           <TouchableOpacity
-            style={styles.mapsButton}
+            style={[styles.actionButton, styles.mapsButton]}
             onPress={handleOpenMaps}
             activeOpacity={0.8}
           >
             <Ionicons name="navigate" size={14} color="#FFFFFF" />
-            <Text style={styles.actionButtonText}>Maps</Text>
+            <Text style={styles.actionButtonText}>Map</Text>
           </TouchableOpacity>
         )}
-        {student.isVisited ? (
+
+        {needsVisitAction && (
           <TouchableOpacity
-            style={[styles.actionButton, styles.viewButton]}
-            onPress={handleView}
-            activeOpacity={0.8}
-          >
-            <Ionicons name="eye" size={14} color="#FFFFFF" />
-            <Text style={styles.actionButtonText}>View</Text>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            style={[styles.actionButton, styles.visitButton]}
+            style={[
+              styles.actionButton,
+              isRejected ? styles.revisitButton : styles.visitButton,
+            ]}
             onPress={handleHouseVisit}
             activeOpacity={0.8}
           >
-            <Ionicons name="home" size={14} color="#FFFFFF" />
-            <Text style={styles.actionButtonText}>Visit</Text>
+            <Ionicons
+              name={isRejected ? 'refresh' : 'home'}
+              size={14}
+              color={isRejected ? '#1F2937' : '#FFFFFF'}
+            />
+            <Text
+              style={[
+                styles.actionButtonText,
+                isRejected && styles.revisitButtonText,
+              ]}
+            >
+              {isRejected ? 'Revisit' : 'Visit'}
+            </Text>
           </TouchableOpacity>
         )}
       </View>
@@ -94,89 +164,112 @@ export default function VolunteerStudentRow({ student, onHouseVisit, onView }: V
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    width: TABLE_WIDTH,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E5E7EB',
-    paddingVertical: 10,
-    paddingHorizontal: 8,
-    backgroundColor: '#FFFFFF',
-    alignItems: 'center',
+  card: {
+    backgroundColor: colors.card,
+    borderRadius: 12,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+    ...(platform.elevation.card as any),
   },
-  cell: {
-    paddingHorizontal: 4,
-    fontSize: 13,
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+    marginBottom: spacing.xs,
+  },
+  studentName: {
+    flex: 1,
+    fontSize: platform.normalize.fontSize.body,
+    fontWeight: '700',
     color: colors.textPrimary,
+  },
+  rejectedBadge: {
+    backgroundColor: '#FEE2E2',
+    borderWidth: 1,
+    borderColor: '#FCA5A5',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: 12,
+  },
+  rejectedBadgeText: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: '#B91C1C',
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+    marginTop: 4,
+  },
+  metaText: {
+    flex: 1,
+    fontSize: platform.normalize.fontSize.caption,
+    color: colors.textSecondary,
     lineHeight: 18,
   },
-  statusCell: {
-    justifyContent: 'center',
+  remarkBox: {
+    flexDirection: 'row',
     alignItems: 'flex-start',
+    gap: 6,
+    marginTop: spacing.xs,
+    padding: spacing.xs + 2,
+    borderRadius: 8,
+    backgroundColor: '#FEF2F2',
   },
-  visitedBadge: {
+  remarkText: {
+    flex: 1,
+    fontSize: platform.normalize.fontSize.caption,
+    color: '#991B1B',
+    lineHeight: 17,
+  },
+  actionRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  visitedText: {
-    fontSize: 12,
-    color: colors.success,
-    fontWeight: '500',
-  },
-  pendingText: {
-    fontSize: 12,
-    color: colors.warning || '#F59E0B',
-    fontWeight: '500',
-  },
-  actionCell: {
-    flexDirection: 'row',
-    paddingHorizontal: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
   actionButton: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 4,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
-    minHeight: 32,
-    minWidth: 80,
+    gap: 6,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    borderRadius: 8,
+    minHeight: 40,
+  },
+  detailsButton: {
+    backgroundColor: '#EEF2FF',
+    borderWidth: 1,
+    borderColor: colors.primary + '40',
+  },
+  detailsButtonText: {
+    fontSize: platform.normalize.fontSize.caption,
+    color: colors.primary,
+    fontWeight: '600',
+  },
+  mapsButton: {
+    backgroundColor: '#34A853',
   },
   visitButton: {
     backgroundColor: colors.primary,
   },
-  visitedButton: {
-    backgroundColor: colors.success,
-    opacity: 0.8,
+  revisitButton: {
+    backgroundColor: '#FBBF24',
   },
-  viewButton: {
-    backgroundColor: colors.primary,
-  },
-  mapsButton: {
-    backgroundColor: '#34A853',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 6,
-    borderRadius: 6,
-    minHeight: 32,
-    marginRight: 6,
+  revisitButtonText: {
+    color: '#1F2937',
   },
   actionButtonText: {
-    fontSize: 12,
+    fontSize: platform.normalize.fontSize.caption,
     color: '#FFFFFF',
     fontWeight: '600',
   },
-  w60:  { width: 60 },
-  w80:  { width: 80 },
-  w90:  { width: 90 },
-  w100: { width: 100 },
-  w120: { width: 120 },
-  w140: { width: 140 },
 });

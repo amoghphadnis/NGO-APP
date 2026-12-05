@@ -84,6 +84,8 @@ export async function getProfessionalStudentList(
     securedPercentage: s.SecuredPercentage,
     isVisited: s.IsVisited,
     approveStatus: s.ApproveStatus,
+    remark: s.Remark ?? s.remark ?? '',
+    houseVisitId: s.HouseVisitID ?? s.houseVisitId,
   });
 
   const transformDistrict = (d: any) => ({

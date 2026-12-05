@@ -2,22 +2,55 @@
  * House Visit API
  *
  * Endpoints:
- * - POST /api/housevisit/create (multipart/form-data)
- *
- * Features:
- * - Create house visit record with multipart/form-data
- * - Supports all student types (PUC, Professional, Payana)
+ * - PUC / Payana / Professional:
+ *   - GET  /api/housevisit/create?studentId={id}&source={PUC|Payana|Professional}
+ *   - POST /api/housevisit/create (multipart/form-data)
+ * - Semi-Professional:
+ *   - GET  /api/semiprofessionalhousevisit/create?studentId={id}&source=SemiProfessional
+ *   - POST /api/semiprofessionalhousevisit/create (multipart/form-data)
  */
 
 import { DocumentFile } from '@/types/documents';
 import {
-    FamilyMemberDto,
-    HouseVisitApiResponse,
-    HouseVisitMultipartPayload
+  FamilyMemberDto,
+  HouseVisitApiResponse,
+  HouseVisitMultipartPayload,
 } from '@/types/houseVisit';
 import api from './client';
+import { appendDocumentFile } from './transformers/multipart';
 
-const BASE_URL = '/housevisit';
+const HOUSE_VISIT_PREFIX = '/housevisit';
+const SEMI_PROF_HOUSE_VISIT_PREFIX = '/semiprofessionalhousevisit';
+
+export type NormalizedHouseVisitSource =
+  | 'PUC'
+  | 'Payana'
+  | 'Professional'
+  | 'SemiProfessional';
+
+export interface HouseVisitStudentDetails {
+  StudentID: number;
+  StudentName: string;
+  Source: string;
+}
+
+const SOURCE_MAP: Record<string, NormalizedHouseVisitSource> = {
+  puc: 'PUC',
+  payana: 'Payana',
+  professional: 'Professional',
+  semiprofessional: 'SemiProfessional',
+};
+
+export function normalizeHouseVisitSource(source: string): NormalizedHouseVisitSource {
+  const key = source.trim().toLowerCase();
+  return SOURCE_MAP[key] || 'PUC';
+}
+
+export function getHouseVisitPrefix(source: string): string {
+  return normalizeHouseVisitSource(source) === 'SemiProfessional'
+    ? SEMI_PROF_HOUSE_VISIT_PREFIX
+    : HOUSE_VISIT_PREFIX;
+}
 
 /**
  * Appends a string field to FormData only when it is defined.
@@ -44,7 +77,7 @@ export function buildHouseVisitFormData(
   const formData = new FormData();
 
   // Core identifiers
-  formData.append('source', payload.Source);
+  formData.append('source', normalizeHouseVisitSource(payload.Source));
   formData.append('StudentID', String(payload.StudentID));
   formData.append('StudentName', payload.StudentName);
   formData.append('Address', payload.Address);
@@ -131,56 +164,72 @@ export function buildHouseVisitFormData(
 
   // House photo (single, jpg/jpeg/png)
   if (payload.HousePhoto) {
-    formData.append('HousePhoto', {
-      uri: payload.HousePhoto.uri,
-      name: payload.HousePhoto.name,
-      type: payload.HousePhoto.type,
-    } as any);
+    appendDocumentFile(formData, 'HousePhoto', payload.HousePhoto);
   }
 
   // Supporting documents (multiple, any file type)
   (payload.UploadedFiles || []).forEach((file: DocumentFile) => {
-    formData.append('UploadedFile', {
-      uri: file.uri,
-      name: file.name,
-      type: file.type,
-    } as any);
+    appendDocumentFile(formData, 'UploadedFile', file);
   });
 
   return formData;
 }
 
 /**
+ * Fetch student details for opening the house visit creation form.
+ */
+export async function getHouseVisitStudent(
+  studentId: number,
+  source: string
+): Promise<HouseVisitStudentDetails> {
+  const normalizedSource = normalizeHouseVisitSource(source);
+  const prefix = getHouseVisitPrefix(normalizedSource);
+  const url = `${prefix}/create?studentId=${studentId}&source=${encodeURIComponent(normalizedSource)}`;
+  const response = await api.get(url);
+  const data = response.data as any;
+  if (data?.Success === false || data?.success === false) {
+    throw new Error(data?.Message || data?.message || 'Failed to load student details');
+  }
+  return {
+    StudentID: data?.StudentID ?? studentId,
+    StudentName: data?.StudentName ?? '',
+    Source: data?.Source ?? normalizedSource,
+  };
+}
+
+/**
  * Create a house visit record with full form data as multipart/form-data.
- *
- * @param payload - Complete house visit form data
- * @returns Created house visit confirmation
- *
- * Session Requirements:
- * - User must be authenticated
- * - Volunteer can only create for assigned students
  */
 export async function createHouseVisit(
   payload: HouseVisitMultipartPayload
 ): Promise<HouseVisitApiResponse> {
-  const url = `${BASE_URL}/create`;
+  const prefix = getHouseVisitPrefix(payload.Source);
+  const url = `${prefix}/create`;
   const formData = buildHouseVisitFormData(payload);
 
   const response = await api.post(url, formData);
+  const data = response.data as any;
 
-  if (!response.ok) {
+  if (!response.ok || data?.success === false || data?.Success === false) {
     return {
       success: false,
-      message: response.data?.message || 'Failed to create house visit',
-      errors: response.data?.errors,
+      message: data?.message || data?.Message || 'Failed to create house visit',
+      errors: data?.errors,
     };
   }
 
   return {
     success: true,
-    message: response.data?.message || 'House visit created successfully',
-    houseVisitId: response.data?.houseVisitID ?? response.data?.houseVisitId,
+    message: data?.message || data?.Message || 'House visit created successfully',
+    houseVisitId: data?.houseVisitID ?? data?.houseVisitId,
   };
+}
+
+export interface HouseVisitLinkOptions {
+  revisit?: boolean;
+  houseVisitId?: number;
+  address?: string;
+  courseInstitution?: string;
 }
 
 /**
@@ -189,16 +238,34 @@ export async function createHouseVisit(
 export function getHouseVisitLink(
   studentId: number,
   source: 'professional' | 'puc' | 'payana' | 'semiProfessional',
-  studentName?: string
+  studentName?: string,
+  options?: HouseVisitLinkOptions
 ): string {
-  const encodedName = studentName ? encodeURIComponent(studentName) : '';
-  return `/housevisit/create?studentId=${studentId}&source=${source}&studentName=${encodedName}`;
+  const qs = new URLSearchParams({
+    studentId: String(studentId),
+    source,
+    studentName: studentName ?? '',
+  });
+  if (options?.revisit) {
+    qs.set('revisit', '1');
+  }
+  if (options?.houseVisitId && options.houseVisitId > 0) {
+    qs.set('houseVisitId', String(options.houseVisitId));
+  }
+  if (options?.address?.trim()) {
+    qs.set('address', options.address.trim());
+  }
+  if (options?.courseInstitution?.trim()) {
+    qs.set('courseInstitution', options.courseInstitution.trim());
+  }
+  return `/housevisit/create?${qs.toString()}`;
 }
 
 /**
  * Hook-compatible wrapper
  */
 export const houseVisitApi = {
+  getStudent: getHouseVisitStudent,
   create: createHouseVisit,
   getLink: getHouseVisitLink,
   buildFormData: buildHouseVisitFormData,

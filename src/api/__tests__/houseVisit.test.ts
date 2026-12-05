@@ -12,9 +12,32 @@
  * 8. Invalid HousePhoto extensions are rejected
  */
 
-import { buildHouseVisitFormData } from '@/api/houseVisitApi';
+import api from '@/api/client';
+import {
+  buildHouseVisitFormData,
+  getHouseVisitPrefix,
+  houseVisitApi,
+  normalizeHouseVisitSource,
+} from '@/api/houseVisitApi';
 import { DocumentFile } from '@/types/documents';
 import { VolunteerApprovalStatus } from '@/types/houseVisit';
+
+import {
+  applyExtracurricularToggle,
+  applySingleArrayValue,
+  HOUSE_VISIT_STEPS,
+} from '@/utils/houseVisitFormHelpers';
+
+jest.mock('@/api/client', () => ({
+  __esModule: true,
+  default: {
+    get: jest.fn(),
+    post: jest.fn(),
+    put: jest.fn(),
+    delete: jest.fn(),
+    patch: jest.fn(),
+  },
+}));
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -208,5 +231,95 @@ describe('House Visit multipart contract', () => {
     );
     const values = getFormFieldValues(fd, 'source');
     expect(values[0]).toBe('SemiProfessional');
+  });
+
+  test('routes PUC/Payana/Professional to /housevisit and SemiProfessional to /semiprofessionalhousevisit', () => {
+    expect(normalizeHouseVisitSource('puc')).toBe('PUC');
+    expect(normalizeHouseVisitSource('payana')).toBe('Payana');
+    expect(normalizeHouseVisitSource('professional')).toBe('Professional');
+    expect(normalizeHouseVisitSource('semiProfessional')).toBe('SemiProfessional');
+
+    expect(getHouseVisitPrefix('PUC')).toBe('/housevisit');
+    expect(getHouseVisitPrefix('Payana')).toBe('/housevisit');
+    expect(getHouseVisitPrefix('Professional')).toBe('/housevisit');
+    expect(getHouseVisitPrefix('SemiProfessional')).toBe('/semiprofessionalhousevisit');
+  });
+
+  test('getStudent calls GET /housevisit/create or /semiprofessionalhousevisit/create based on source', async () => {
+    const mockGet = api.get as jest.MockedFunction<typeof api.get>;
+    mockGet.mockResolvedValue({
+      data: { StudentID: 11, StudentName: 'raju1', Source: 'SemiProfessional' },
+      status: 200,
+      ok: true,
+    });
+
+    const semi = await houseVisitApi.getStudent(11, 'semiProfessional');
+    expect(mockGet).toHaveBeenCalledWith(
+      '/semiprofessionalhousevisit/create?studentId=11&source=SemiProfessional'
+    );
+    expect(semi.StudentName).toBe('raju1');
+
+    mockGet.mockResolvedValue({
+      data: { StudentID: 1021, StudentName: 'Daya', Source: 'Payana' },
+      status: 200,
+      ok: true,
+    });
+
+    const payana = await houseVisitApi.getStudent(1021, 'payana');
+    expect(mockGet).toHaveBeenCalledWith(
+      '/housevisit/create?studentId=1021&source=Payana'
+    );
+    expect(payana.StudentName).toBe('Daya');
+  });
+
+  test('create posts to /housevisit/create or /semiprofessionalhousevisit/create based on Source', async () => {
+    const mockPost = api.post as jest.MockedFunction<typeof api.post>;
+    mockPost.mockResolvedValue({
+      data: { success: true, message: 'Created' },
+      status: 200,
+      ok: true,
+    });
+
+    await houseVisitApi.create(makePayload({ Source: 'PUC' }));
+    expect(mockPost).toHaveBeenLastCalledWith('/housevisit/create', expect.any(FormData));
+
+    await houseVisitApi.create(makePayload({ Source: 'SemiProfessional' }));
+    expect(mockPost).toHaveBeenLastCalledWith(
+      '/semiprofessionalhousevisit/create',
+      expect.any(FormData)
+    );
+  });
+
+  test('getLink builds revisit URL with houseVisitId and prefill params', () => {
+    const link = houseVisitApi.getLink(1021, 'payana', 'Daya', {
+      revisit: true,
+      houseVisitId: 1008,
+      address: 'Dharwad',
+      courseInstitution: 'kle',
+    });
+
+    expect(link).toContain('/housevisit/create?');
+    expect(link).toContain('studentId=1021');
+    expect(link).toContain('source=payana');
+    expect(link).toContain('studentName=Daya');
+    expect(link).toContain('revisit=1');
+    expect(link).toContain('houseVisitId=1008');
+    expect(link).toContain('address=Dharwad');
+    expect(link).toContain('courseInstitution=kle');
+  });
+
+  test('HouseVisitFormScreen has 6 steps and enforces single/multi selection helpers', () => {
+    expect(HOUSE_VISIT_STEPS).toHaveLength(6);
+
+    // Single-select replaces instead of accumulating multiple selections
+    expect(applySingleArrayValue(['Kutcha'], 'Semi-Pucca')).toEqual(['Semi-Pucca']);
+    expect(applySingleArrayValue(['Kutcha'], 'Kutcha')).toEqual([]);
+
+    // Extracurricular enforces mutual exclusion for "No Participation"
+    expect(applyExtracurricularToggle(['Sports', 'NSS'], 'No Participation')).toEqual([
+      'No Participation',
+    ]);
+    expect(applyExtracurricularToggle(['No Participation'], 'Music')).toEqual(['Music']);
+    expect(applyExtracurricularToggle(['Sports'], 'Music')).toEqual(['Sports', 'Music']);
   });
 });
