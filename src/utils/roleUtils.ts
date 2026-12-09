@@ -1,3 +1,13 @@
+export const REGISTRATION_ROLES = [
+  'Account Manager',
+  'Admin',
+  'Branch Executives',
+  'Program Manager',
+  'Resource Mobilisation',
+  'Volunteer',
+  'VP Employee',
+] as const;
+
 const DISTRICT_SCOPED_ROLES = ['Volunteer', 'Branch Executives'] as const;
 
 const PAYANA_CREATOR_ROLES = ['Program Manager', 'Branch Executives'] as const;
@@ -25,6 +35,14 @@ export function formatRoleLabel(role?: string): string {
   const trimmed = role?.trim();
   if (!trimmed) return '—';
   return ROLE_DISPLAY_LABELS[trimmed.toLowerCase()] ?? trimmed;
+}
+
+/** Dropdown options for public registration matching the web portal role list. */
+export function getRegistrationRoleOptions(): { label: string; value: string }[] {
+  return REGISTRATION_ROLES.map((role) => ({
+    label: formatRoleLabel(role),
+    value: role,
+  }));
 }
 
 function hasRole(roles: readonly string[], role?: string): boolean {

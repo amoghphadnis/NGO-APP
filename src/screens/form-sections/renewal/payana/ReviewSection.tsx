@@ -8,6 +8,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { preparePayload, submitApplication } from '@/submission';
 import { colors } from '@/theme/colors';
+import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 
 const DISTRICT_NAMES: Record<string, string> = {
@@ -449,9 +450,10 @@ const styles = StyleSheet.create({
   },
   resetBtn: {
     flex: 1,
-    minHeight: 44,
-    paddingHorizontal: spacing.md,
-    borderRadius: 8,
+    height: platform.button.md.height,
+    paddingHorizontal: platform.button.md.paddingHorizontal,
+    paddingVertical: 0,
+    borderRadius: platform.button.md.borderRadius,
     borderWidth: 1,
     borderColor: '#d1d5db',
     backgroundColor: '#ffffff',
@@ -459,25 +461,29 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   resetBtnText: {
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: platform.button.md.fontSize,
+    lineHeight: platform.button.md.lineHeight,
+    fontWeight: platform.button.md.fontWeight,
     color: '#374151',
   },
   submitBtn: {
     flex: 2,
-    minHeight: 44,
-    paddingHorizontal: spacing.md,
-    borderRadius: 8,
+    height: platform.button.md.height,
+    paddingHorizontal: platform.button.md.paddingHorizontal,
+    paddingVertical: 0,
+    borderRadius: platform.button.md.borderRadius,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   submitBtnDisabled: {
     opacity: 0.6,
+    ...platform.button.disabledFlat,
   },
   submitBtnText: {
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: platform.button.md.fontSize,
+    lineHeight: platform.button.md.lineHeight,
+    fontWeight: platform.button.md.fontWeight,
     color: '#ffffff',
   },
 });

@@ -1,32 +1,97 @@
-import { ActivityIndicator, TouchableOpacity, Text, StyleSheet, ViewStyle } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  StyleProp,
+  StyleSheet,
+  Text,
+  TextStyle,
+  TouchableOpacity,
+  ViewStyle,
+} from 'react-native';
 import { colors } from '@/theme/colors';
-import { platform } from '@/theme/platform';
-import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
+import { ButtonSize, platform } from '@/theme/platform';
+
+export type ButtonVariant = 'primary' | 'secondary' | 'success' | 'danger' | 'outline';
 
 interface ButtonProps {
   title: string;
   onPress: () => void;
   disabled?: boolean;
   loading?: boolean;
-  style?: ViewStyle;
+  size?: ButtonSize;
+  variant?: ButtonVariant;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
 }
 
-export default function Button({ title, onPress, disabled, loading, style }: ButtonProps) {
-  const isDisabled = disabled || loading;
+const VARIANT_COLORS: Record<
+  ButtonVariant,
+  { backgroundColor: string; borderColor: string; textColor: string }
+> = {
+  primary: { backgroundColor: colors.primary, borderColor: 'transparent', textColor: '#FFFFFF' },
+  secondary: { backgroundColor: '#64748B', borderColor: 'transparent', textColor: '#FFFFFF' },
+  success: { backgroundColor: colors.success, borderColor: 'transparent', textColor: '#FFFFFF' },
+  danger: { backgroundColor: colors.error, borderColor: 'transparent', textColor: '#FFFFFF' },
+  outline: { backgroundColor: '#FFFFFF', borderColor: colors.border, textColor: colors.textPrimary },
+};
+
+export default function Button({
+  title,
+  onPress,
+  disabled,
+  loading,
+  size = 'md',
+  variant = 'primary',
+  style,
+  textStyle,
+}: ButtonProps) {
+  const isDisabled = Boolean(disabled || loading);
+  const spec = platform.button[size];
+  const palette = VARIANT_COLORS[variant];
+
   return (
     <TouchableOpacity
-      style={[styles.button, style, isDisabled && styles.disabled]}
+      style={[
+        styles.button,
+        {
+          height: spec.height,
+          paddingHorizontal: spec.paddingHorizontal,
+          borderRadius: spec.borderRadius,
+          backgroundColor: palette.backgroundColor,
+          borderColor: palette.borderColor,
+        },
+        style,
+        isDisabled && (variant === 'outline' ? styles.disabledOutline : styles.disabled),
+        isDisabled && platform.button.disabledFlat,
+      ]}
       onPress={onPress}
       activeOpacity={0.8}
       disabled={isDisabled}
+      hitSlop={size === 'sm' ? platform.button.smHitSlop : undefined}
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
+      accessibilityState={{ disabled: isDisabled, busy: Boolean(loading) }}
     >
       {loading ? (
-        <ActivityIndicator color="#FFFFFF" size="small" />
+        <ActivityIndicator
+          color={variant === 'outline' ? colors.primary : '#FFFFFF'}
+          size="small"
+        />
       ) : (
-        <Text style={styles.text}>{title}</Text>
+        <Text
+          numberOfLines={1}
+          style={[
+            styles.text,
+            {
+              color: palette.textColor,
+              fontSize: spec.fontSize,
+              lineHeight: spec.lineHeight,
+              fontWeight: spec.fontWeight,
+            },
+            textStyle,
+          ]}
+        >
+          {title}
+        </Text>
       )}
     </TouchableOpacity>
   );
@@ -34,19 +99,25 @@ export default function Button({ title, onPress, disabled, loading, style }: But
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: platform.touchTarget.buttonHeight,
-    backgroundColor: colors.primary,
-    paddingHorizontal: spacing.lg,
-    borderRadius: 12,
+    borderWidth: 1,
+    paddingVertical: 0,
     alignItems: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
   },
   disabled: {
     backgroundColor: colors.disabled,
+    borderColor: 'transparent',
+  },
+  disabledOutline: {
+    opacity: 0.55,
   },
   text: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: typography.body,
+    textAlign: 'center',
+    ...Platform.select({
+      android: {
+        includeFontPadding: false,
+      },
+    }),
   },
 });

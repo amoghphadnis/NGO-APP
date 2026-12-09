@@ -16,6 +16,7 @@ import { registrationApi } from '@/api/registrationApi';
 import AppFooter from '@/components/common/AppFooter';
 import VPInputField from '@/components/common/VPInputField';
 import { colors } from '@/theme/colors';
+import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 
 export default function ResetPasswordScreen() {
@@ -308,21 +309,24 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     backgroundColor: '#16A34A',
-    paddingVertical: spacing.md,
-    borderRadius: 12,
+    height: platform.button.lg.height,
+    paddingHorizontal: platform.button.lg.paddingHorizontal,
+    paddingVertical: 0,
+    borderRadius: platform.button.lg.borderRadius,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 48,
     marginTop: spacing.sm,
     marginBottom: spacing.lg,
   },
   buttonDisabled: {
-    opacity: 0.7,
+    opacity: 0.65,
+    ...platform.button.disabledFlat,
   },
   submitButtonText: {
     color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: platform.button.lg.fontSize,
+    lineHeight: platform.button.lg.lineHeight,
+    fontWeight: platform.button.lg.fontWeight,
   },
   backLinkContainer: {
     flexDirection: 'row',

@@ -8,6 +8,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { colors } from '@/theme/colors';
+import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { Ionicons } from '@expo/vector-icons';
@@ -72,8 +73,11 @@ export const DropdownField: React.FC<DropdownFieldProps> = ({
           {
             borderColor,
             borderWidth: 1,
-            borderRadius: 8,
-            padding: spacing.md,
+            borderRadius: platform.input.borderRadius,
+            height: platform.input.height,
+            paddingHorizontal: platform.input.paddingHorizontal,
+            paddingVertical: 0,
+            justifyContent: 'center',
             backgroundColor: disabled ? colors.disabled : colors.card,
           },
         ]}
@@ -185,7 +189,7 @@ export const DropdownField: React.FC<DropdownFieldProps> = ({
 const styles = StyleSheet.create({
   container: {},
   inputContainer: {
-    minHeight: 48,
+    height: platform.input.height,
   },
   inputContent: {
     flexDirection: 'row',

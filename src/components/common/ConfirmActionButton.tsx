@@ -85,12 +85,12 @@ export default function ConfirmActionButton({
       onPress={handlePress}
       disabled={disabled}
       activeOpacity={0.7}
-      hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+      hitSlop={platform.button.smHitSlop}
       accessibilityRole="button"
       accessibilityLabel={title}
     >
-      <Ionicons name={icon} size={14} color={palette.color} />
-      <Text style={[styles.text, { color: palette.color }]}>{label}</Text>
+      <Ionicons name={icon} size={platform.button.sm.iconSize} color={palette.color} />
+      <Text numberOfLines={1} style={[styles.text, { color: palette.color }]}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -101,9 +101,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
-    minHeight: 32,
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: spacing.xs + 2,
+    height: platform.button.sm.height,
+    paddingHorizontal: platform.button.sm.paddingHorizontal,
+    paddingVertical: 0,
     borderRadius: 999,
     borderWidth: 1,
   },
@@ -111,8 +111,8 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   text: {
-    fontSize: platform.normalize.fontSize.caption,
-    lineHeight: platform.normalize.lineHeight.caption,
-    fontWeight: '600',
+    fontSize: platform.button.sm.fontSize,
+    lineHeight: platform.button.sm.lineHeight,
+    fontWeight: platform.button.sm.fontWeight,
   },
 });

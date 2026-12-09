@@ -2,11 +2,12 @@ import AppFooter from '@/components/common/AppFooter';
 import VPInputField from '@/components/common/VPInputField';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
+import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
-import { typography } from '@/theme/typography';
 import { isDistrictScopedRole } from '@/utils/roleUtils';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import {
     ActivityIndicator,
@@ -71,133 +72,149 @@ export default function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       style={styles.container}
     >
+      <StatusBar style="light" />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
-        {/* Logo Section */}
-        <View style={styles.logoContainer}>
-          <Image
-            source={require('@/assets/Logo.png')}
-            style={styles.logo}
-            resizeMode="contain"
-          />
+        {/* Compact Brand Hero */}
+        <View style={styles.hero}>
+          <View style={styles.logoCircle}>
+            <Image
+              source={require('@/assets/Logo.png')}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+          </View>
           <Text style={styles.orgName}>VIDYA POSHAK</Text>
         </View>
 
-        {/* Title Section */}
-        <Text style={styles.title}>Login</Text>
-        <Text style={styles.subtitle}>
-          Sign in to continue your scholarship application
-        </Text>
+        {/* Main Form Sheet */}
+        <View style={styles.formSheet}>
+          <View style={styles.formInner}>
+            <Text style={styles.title}>Login</Text>
+            <Text style={styles.subtitle}>
+              Sign in to your Vidya Poshak account
+            </Text>
 
-        {/* Error Banner */}
-        {authError ? (
-          <View style={styles.errorBanner}>
-            <View style={styles.errorIconContainer}>
-              <Ionicons name="alert-circle" size={24} color="#FFFFFF" />
+            {/* Error Banner */}
+            {authError ? (
+              <View style={styles.errorBanner}>
+                <View style={styles.errorIconContainer}>
+                  <Ionicons name="alert-circle" size={20} color="#FFFFFF" />
+                </View>
+                <View style={styles.errorTextContainer}>
+                  <Text style={styles.errorTitle}>Login Failed</Text>
+                  <Text style={styles.errorMessage}>{authError}</Text>
+                </View>
+              </View>
+            ) : null}
+
+            {/* Email Field */}
+            <VPInputField
+              label="Email Address"
+              value={email}
+              onChangeText={(text) => {
+                setEmail(text);
+                setEmailError('');
+              }}
+              placeholder="Enter your email"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              leftIcon={<Ionicons name="mail-outline" size={18} color={colors.textSecondary} />}
+              error={emailError}
+              required
+            />
+
+            {/* Password Field */}
+            <VPInputField
+              label="Password"
+              value={password}
+              onChangeText={(text) => {
+                setPassword(text);
+                setPasswordError('');
+              }}
+              placeholder="Enter password"
+              secureTextEntry={!showPassword}
+              leftIcon={<Ionicons name="lock-closed-outline" size={18} color={colors.textSecondary} />}
+              rightIcon={
+                <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+                  <Ionicons
+                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                    size={18}
+                    color={passwordError ? colors.error : colors.textSecondary}
+                  />
+                </TouchableOpacity>
+              }
+              error={passwordError}
+              required
+            />
+
+            {/* Forgot Password */}
+            <TouchableOpacity
+              style={styles.forgotPasswordContainer}
+              onPress={() => router.push('/forgot-password' as any)}
+              hitSlop={{ top: 6, bottom: 6, left: 8, right: 8 }}
+            >
+              <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+            </TouchableOpacity>
+
+            {/* Login CTA */}
+            <TouchableOpacity
+              style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
+              onPress={handleLogin}
+              activeOpacity={0.8}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <>
+                  <Ionicons
+                    name="arrow-forward"
+                    size={platform.button.lg.iconSize}
+                    color="#FFFFFF"
+                    style={styles.loginIcon}
+                  />
+                  <Text style={styles.loginButtonText}>Login</Text>
+                </>
+              )}
+            </TouchableOpacity>
+
+            {/* Divider */}
+            <View style={styles.dividerRow}>
+              <View style={styles.dividerLine} />
+              <Text style={styles.dividerText}>New to Vidya Poshak?</Text>
+              <View style={styles.dividerLine} />
             </View>
-            <View style={styles.errorTextContainer}>
-              <Text style={styles.errorTitle}>Login Failed</Text>
-              <Text style={styles.errorMessage}>{authError}</Text>
+
+            {/* Prominent Registration Button */}
+            <TouchableOpacity
+              style={styles.registerButton}
+              onPress={() => router.push('/register' as any)}
+              activeOpacity={0.8}
+            >
+              <Ionicons
+                name="person-add-outline"
+                size={platform.button.md.iconSize}
+                color={colors.primary}
+                style={styles.loginIcon}
+              />
+              <Text style={styles.registerButtonText}>Create an Account</Text>
+            </TouchableOpacity>
+
+            {/* Security Note */}
+            <View style={styles.securityContainer}>
+              <Ionicons name="shield-checkmark-outline" size={14} color={colors.textSecondary} />
+              <Text style={styles.securityText}>
+                Your data is secured with 256-bit encryption
+              </Text>
             </View>
+
+            <AppFooter />
           </View>
-        ) : null}
-
-        {/* Credentials Card */}
-        <View style={styles.card}>
-          {/* Section Header */}
-          <View style={styles.sectionHeader}>
-            <View style={styles.lockIconContainer}>
-              <Ionicons name="lock-closed" size={16} color={colors.primary} />
-            </View>
-            <Text style={styles.sectionTitle}>Account Credentials</Text>
-            <Text style={styles.requiredText}>* Required</Text>
-          </View>
-
-          {/* Email Field */}
-          <VPInputField
-            label="Email Address"
-            value={email}
-            onChangeText={(text) => {
-              setEmail(text);
-              setEmailError('');
-            }}
-            placeholder="Enter your email"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            leftIcon={<Ionicons name="mail-outline" size={20} color={colors.textSecondary} />}
-            error={emailError}
-            required
-          />
-
-          {/* Password Field */}
-          <VPInputField
-            label="Password"
-            value={password}
-            onChangeText={(text) => {
-              setPassword(text);
-              setPasswordError('');
-            }}
-            placeholder="Enter your password"
-            secureTextEntry={!showPassword}
-            leftIcon={<Ionicons name="lock-closed" size={20} color={colors.textSecondary} />}
-            rightIcon={
-              <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
-                <Ionicons
-                  name={showPassword ? 'eye-off-outline' : 'eye-outline'}
-                  size={20}
-                  color={passwordError ? colors.error : colors.textSecondary}
-                />
-              </TouchableOpacity>
-            }
-            error={passwordError}
-            required
-          />
-
-        {/* Sign Up Link */}
-        <View style={styles.signUpContainer}>
-          <Text style={styles.signUpText}>Don't have an account? </Text>
-          <TouchableOpacity onPress={() => router.push('/register' as any)}>
-            <Text style={styles.signUpLink}>Sign Up</Text>
-          </TouchableOpacity>
         </View>
-
-          {/* Login Button */}
-          <TouchableOpacity
-            style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
-            onPress={handleLogin}
-            activeOpacity={0.8}
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <>
-                <Ionicons name="arrow-forward" size={20} color="#FFFFFF" style={styles.loginIcon} />
-                <Text style={styles.loginButtonText}>Login</Text>
-              </>
-            )}
-          </TouchableOpacity>
-
-          {/* Forgot Password */}
-          <TouchableOpacity
-            style={styles.forgotPasswordContainer}
-            onPress={() => router.push('/forgot-password' as any)}
-          >
-            <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Security Note */}
-        <View style={styles.securityContainer}>
-          <Ionicons name="shield-checkmark" size={16} color={colors.textSecondary} />
-          <Text style={styles.securityText}>
-            Your data is secured with 256-bit encryption
-          </Text>
-        </View>
-
-        <AppFooter />
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -206,40 +223,68 @@ export default function LoginScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAFBFC',
+    backgroundColor: colors.primary,
   },
   scrollContent: {
     flexGrow: 1,
-    padding: spacing.lg,
-    alignItems: 'center',
   },
-  logoContainer: {
+  hero: {
+    backgroundColor: colors.primary,
     alignItems: 'center',
-    marginTop: spacing.xl,
-    marginBottom: spacing.lg,
+    paddingTop: Platform.OS === 'ios' ? 48 : 32,
+    paddingBottom: 20,
+    paddingHorizontal: spacing.lg,
+  },
+  logoCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 4,
   },
   logo: {
-    width: 120,
-    height: 120,
-    marginBottom: spacing.md,
+    width: 62,
+    height: 62,
   },
   orgName: {
-    fontSize: typography.body,
-    fontWeight: '600',
-    color: colors.primary,
-    letterSpacing: 1,
+    marginTop: spacing.sm,
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    letterSpacing: 1.8,
+  },
+  formSheet: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.lg,
+  },
+  formInner: {
+    width: '100%',
+    maxWidth: 440,
+    alignSelf: 'center',
   },
   title: {
-    fontSize: typography.h1,
+    fontSize: platform.normalize.fontSize.h1,
+    lineHeight: platform.normalize.lineHeight.h1,
     fontWeight: '700',
     color: colors.textPrimary,
-    marginBottom: spacing.sm,
+    marginBottom: 4,
   },
   subtitle: {
-    fontSize: typography.body,
+    fontSize: platform.normalize.fontSize.caption,
+    lineHeight: platform.normalize.lineHeight.caption,
     color: colors.textSecondary,
-    marginBottom: spacing.xl,
-    textAlign: 'center',
+    marginBottom: spacing.md,
   },
   errorBanner: {
     flexDirection: 'row',
@@ -247,136 +292,111 @@ const styles = StyleSheet.create({
     backgroundColor: '#FEF2F2',
     borderWidth: 1,
     borderColor: '#FECACA',
-    borderRadius: 12,
-    padding: spacing.md,
-    marginBottom: spacing.lg,
-    width: '100%',
+    borderRadius: 10,
+    padding: spacing.sm + 2,
+    marginBottom: spacing.md,
   },
   errorIconContainer: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: colors.error,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: spacing.md,
+    marginRight: spacing.sm,
   },
   errorTextContainer: {
     flex: 1,
   },
   errorTitle: {
-    fontSize: typography.body,
+    fontSize: platform.normalize.fontSize.caption,
     fontWeight: '600',
     color: colors.error,
     marginBottom: 2,
   },
   errorMessage: {
-    fontSize: typography.caption || 12,
+    fontSize: 12,
     color: colors.error,
   },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: 16,
-    padding: spacing.lg,
-    width: '100%',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 4,
-    marginBottom: spacing.lg,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.lg,
-    paddingBottom: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  lockIconContainer: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#EEF2FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm,
-  },
-  sectionTitle: {
-    fontSize: typography.body,
-    fontWeight: '600',
-    color: colors.textPrimary,
-    flex: 1,
-  },
-  requiredText: {
-    fontSize: typography.caption || 12,
-    color: colors.textSecondary,
-  },
   forgotPasswordContainer: {
-    alignSelf: 'center',
-    marginTop: spacing.lg,
-    marginBottom: spacing.lg,
+    alignSelf: 'flex-end',
+    marginTop: -spacing.sm,
+    marginBottom: spacing.md,
+    minHeight: 32,
+    justifyContent: 'center',
   },
   forgotPasswordText: {
-    fontSize: typography.body,
+    fontSize: platform.normalize.fontSize.caption,
     color: colors.primary,
-    fontWeight: '500',
-    textDecorationLine: 'underline',
+    fontWeight: '600',
   },
   loginButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    paddingVertical: spacing.md,
-    borderRadius: 12,
-    minHeight: 48,
+    height: platform.button.lg.height,
+    paddingHorizontal: platform.button.lg.paddingHorizontal,
+    paddingVertical: 0,
+    borderRadius: platform.button.lg.borderRadius,
   },
   loginButtonDisabled: {
-    opacity: 0.7,
+    opacity: 0.65,
+    ...platform.button.disabledFlat,
   },
   loginIcon: {
     marginRight: spacing.sm,
   },
   loginButtonText: {
     color: '#FFFFFF',
-    fontSize: typography.body,
-    fontWeight: '600',
+    fontSize: platform.button.lg.fontSize,
+    lineHeight: platform.button.lg.lineHeight,
+    fontWeight: platform.button.lg.fontWeight,
+  },
+  dividerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginVertical: spacing.md,
+    gap: spacing.sm,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  dividerText: {
+    fontSize: 13,
+    color: colors.textSecondary,
+    fontWeight: '500',
+  },
+  registerButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EEF2FF',
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    height: platform.button.md.height,
+    paddingHorizontal: platform.button.md.paddingHorizontal,
+    paddingVertical: 0,
+    borderRadius: platform.button.md.borderRadius,
+  },
+  registerButtonText: {
+    color: colors.primary,
+    fontSize: platform.button.md.fontSize,
+    lineHeight: platform.button.md.lineHeight,
+    fontWeight: platform.button.md.fontWeight,
   },
   securityContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: spacing.lg,
+    justifyContent: 'center',
+    marginTop: spacing.lg,
+    marginBottom: spacing.xs,
+    gap: 6,
   },
   securityText: {
-    fontSize: typography.caption || 12,
+    fontSize: 12,
     color: colors.textSecondary,
-    marginLeft: spacing.xs,
-  },
-  signUpContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.lg,
-  },
-  signUpText: {
-    fontSize: typography.body,
-    color: colors.textSecondary,
-  },
-  signUpLink: {
-    fontSize: typography.body,
-    color: colors.primary,
-    fontWeight: '800',
-    textDecorationLine: 'underline',
-  },
-  termsText: {
-    fontSize: typography.caption || 12,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    flexWrap: 'wrap',
-  },
-  termsLink: {
-    color: colors.primary,
-    fontWeight: '500',
   },
 });

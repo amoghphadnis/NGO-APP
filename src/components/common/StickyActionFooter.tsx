@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '@/components/common/Button';
 import { colors } from '@/theme/colors';
@@ -37,6 +37,8 @@ export default function StickyActionFooter({
         {showBack && (
           <Button
             title={backLabel}
+            size="md"
+            variant="primary"
             onPress={onBack || (() => {})}
             disabled={backDisabled}
             style={styles.backButton}
@@ -46,6 +48,8 @@ export default function StickyActionFooter({
         {showNext && (
           <Button
             title={nextLabel}
+            size="md"
+            variant="success"
             onPress={onNext || (() => {})}
             disabled={nextDisabled}
             loading={loading}
@@ -68,38 +72,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: platform.spacing.footerPadding,
     paddingVertical: platform.spacing.footerPadding,
     gap: 12,
-    minHeight: platform.touchTarget.buttonHeight + (platform.spacing.footerPadding * 2),
+    minHeight: platform.button.md.height + (platform.spacing.footerPadding * 2),
   },
   backButton: {
     flex: 1,
-    minHeight: platform.touchTarget.buttonHeight,
     backgroundColor: colors.primary,
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.1,
-        shadowRadius: 2,
-      },
-      android: {
-        elevation: 2,
-      },
-    }),
   },
   nextButton: {
     flex: 1,
-    minHeight: platform.touchTarget.buttonHeight,
     backgroundColor: '#16A34A',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 4,
-      },
-      android: {
-        elevation: 4,
-      },
-    }),
   },
 });

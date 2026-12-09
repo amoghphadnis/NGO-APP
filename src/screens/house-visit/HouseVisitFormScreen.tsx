@@ -36,6 +36,7 @@ import { generateSubmissionId, error as logError, info as logInfo, truncateStack
 import { MAX_MESSAGE_LENGTH } from '@/diagnostics/diagnosticTypes';
 import { FormType } from '@/forms/shared/types';
 import { colors } from '@/theme/colors';
+import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { DocumentFile } from '@/types/documents';
 import { VOLUNTEER_APPROVAL_OPTIONS, VolunteerApprovalStatus } from '@/types/houseVisit';
@@ -1723,12 +1724,20 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
-    padding: spacing.sm,
-    fontSize: 14,
+    borderRadius: platform.input.borderRadius,
+    height: platform.input.height,
+    paddingHorizontal: platform.input.paddingHorizontal,
+    paddingVertical: platform.input.paddingVertical,
+    fontSize: platform.input.fontSize,
     color: colors.textPrimary,
+    backgroundColor: '#FFFFFF',
   },
-  inputMultiline: { height: 80, textAlignVertical: 'top' },
+  inputMultiline: {
+    height: undefined,
+    minHeight: platform.input.multilineMinHeight,
+    paddingVertical: platform.input.multilinePaddingVertical,
+    textAlignVertical: 'top',
+  },
   checkboxRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   checkbox: {
     flexDirection: 'row',
@@ -1771,11 +1780,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    padding: spacing.sm,
-    borderRadius: 8,
+    height: platform.button.sm.height,
+    paddingHorizontal: platform.button.sm.paddingHorizontal,
+    paddingVertical: 0,
+    borderRadius: platform.button.sm.borderRadius,
     gap: spacing.xs,
   },
-  addButtonText: { color: '#FFFFFF', fontWeight: '500' },
+  addButtonText: {
+    color: '#FFFFFF',
+    fontSize: platform.button.sm.fontSize,
+    lineHeight: platform.button.sm.lineHeight,
+    fontWeight: platform.button.sm.fontWeight,
+  },
   uploadSection: {
     marginTop: spacing.md,
     padding: spacing.md,
@@ -1789,12 +1805,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    padding: spacing.sm,
-    borderRadius: 8,
+    height: platform.button.md.height,
+    paddingHorizontal: platform.button.md.paddingHorizontal,
+    paddingVertical: 0,
+    borderRadius: platform.button.md.borderRadius,
     gap: spacing.xs,
     marginTop: spacing.sm,
   },
-  uploadButtonText: { color: '#FFFFFF', fontWeight: '500' },
+  uploadButtonText: {
+    color: '#FFFFFF',
+    fontSize: platform.button.md.fontSize,
+    lineHeight: platform.button.md.lineHeight,
+    fontWeight: platform.button.md.fontWeight,
+  },
   uploadHint: {
     fontSize: 12,
     color: colors.textSecondary,
@@ -1832,10 +1855,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     borderWidth: 1.5,
     borderColor: '#9CA3AF',
-    borderRadius: 8,
-    padding: spacing.sm,
+    borderRadius: platform.input.borderRadius,
+    paddingHorizontal: platform.input.paddingHorizontal,
+    paddingVertical: 0,
     backgroundColor: '#FFFFFF',
-    minHeight: 44,
+    height: platform.input.height,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,

@@ -276,7 +276,9 @@ import {
   canViewApprovals,
   canViewDonors,
   formatRoleLabel,
+  getRegistrationRoleOptions,
   isAdminRole,
+  isDistrictScopedRole,
 } from '@/utils/roleUtils';
 
 describe('canViewApprovals / canApproveReject role checks', () => {
@@ -367,5 +369,28 @@ describe('field-work role checks', () => {
     expect(formatRoleLabel('Volunteer')).toBe('Volunteer');
     expect(formatRoleLabel(undefined)).toBe('—');
     expect(formatRoleLabel('   ')).toBe('—');
+  });
+
+  test('getRegistrationRoleOptions matches all 7 web registration roles', () => {
+    const options = getRegistrationRoleOptions();
+    expect(options).toEqual([
+      { label: 'Account Manager', value: 'Account Manager' },
+      { label: 'Admin', value: 'Admin' },
+      { label: 'Branch Executive', value: 'Branch Executives' },
+      { label: 'Program Manager', value: 'Program Manager' },
+      { label: 'Resource Mobilisation', value: 'Resource Mobilisation' },
+      { label: 'Volunteer', value: 'Volunteer' },
+      { label: 'VP Employee', value: 'VP Employee' },
+    ]);
+  });
+
+  test('isDistrictScopedRole applies only to Volunteer and Branch Executives', () => {
+    expect(isDistrictScopedRole('Volunteer')).toBe(true);
+    expect(isDistrictScopedRole('Branch Executives')).toBe(true);
+    expect(isDistrictScopedRole('VP Employee')).toBe(false);
+    expect(isDistrictScopedRole('Admin')).toBe(false);
+    expect(isDistrictScopedRole('Account Manager')).toBe(false);
+    expect(isDistrictScopedRole('Program Manager')).toBe(false);
+    expect(isDistrictScopedRole('Resource Mobilisation')).toBe(false);
   });
 });

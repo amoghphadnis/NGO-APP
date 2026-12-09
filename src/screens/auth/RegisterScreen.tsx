@@ -19,18 +19,15 @@ import AppFooter from '@/components/common/AppFooter';
 import ModalSelectField from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
 import { colors } from '@/theme/colors';
+import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
-import { formatRoleLabel } from '@/utils/roleUtils';
+import {
+  getRegistrationValidationErrors,
+  RegistrationFieldName,
+} from '@/utils/registrationValidation';
+import { getRegistrationRoleOptions, isDistrictScopedRole } from '@/utils/roleUtils';
 
-// Public self-registration is limited to field roles. Staff roles
-// (Admin, Employee, Program Manager, Account Manager, Admin(CEO),
-// Resource Modulization) are assigned via Admin → Manage Users.
-const ROLES = [
-  'Branch Executives',
-  'Volunteer',
-];
-
-const ROLE_OPTIONS = ROLES.map((r) => ({ label: formatRoleLabel(r), value: r }));
+const ROLE_OPTIONS = getRegistrationRoleOptions();
 
 const DISTRICTS = [
   { label: 'Dharwad', value: 1 },
@@ -44,12 +41,6 @@ const DISTRICTS = [
   { label: 'Davangere', value: 9 },
   { label: 'Haveri', value: 10 },
 ];
-
-const DISTRICT_SCOPED_ROLES = ['Volunteer', 'Branch Executives', 'Employee'];
-
-function isDistrictScoped(role: string): boolean {
-  return DISTRICT_SCOPED_ROLES.includes(role);
-}
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -90,53 +81,53 @@ export default function RegisterScreen() {
     };
   }, [registered]);
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Partial<Record<RegistrationFieldName, boolean>>>({});
+  const [submitted, setSubmitted] = useState(false);
 
-  const showDistrict = isDistrictScoped(role);
+  const showDistrict = isDistrictScopedRole(role);
+  const showTaluk = role === 'Volunteer';
 
-  const validate = (): boolean => {
-    const newErrors: Record<string, string> = {};
+  const validationErrors = getRegistrationValidationErrors({
+    role,
+    districtID,
+    name,
+    email,
+    password,
+    mobile,
+    termsAccepted,
+  });
+  const isFormValid = termsAccepted && Object.keys(validationErrors).length === 0;
+  const isCreateDisabled = isLoading || !isFormValid;
 
-    if (!role) newErrors.role = 'Role is required';
-    if (showDistrict && !districtID) newErrors.districtID = 'District is required';
-    if (!name.trim()) newErrors.name = 'Name is required';
-    if (!email.trim()) {
-      newErrors.email = 'Email is required';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      newErrors.email = 'Enter a valid email address';
-    }
-    if (!password.trim()) {
-      newErrors.password = 'Password is required';
-    } else if (password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters';
-    }
-    if (!mobile.trim()) {
-      newErrors.mobile = 'Mobile number is required';
-    } else if (!/^[6-9]\d{9}$/.test(mobile.trim())) {
-      newErrors.mobile = 'Enter a valid 10-digit mobile number';
-    }
+  const markTouched = (field: RegistrationFieldName) => {
+    setTouched((prev) => (prev[field] ? prev : { ...prev, [field]: true }));
+  };
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+  const getFieldError = (field: RegistrationFieldName): string | undefined => {
+    if (!submitted && !touched[field]) return undefined;
+    return validationErrors[field];
   };
 
   const handleRegister = async () => {
     setErrorMessage('');
-    if (!validate()) return;
+    setSubmitted(true);
+    if (!isFormValid) return;
 
     setIsLoading(true);
     try {
       const payload: any = {
         Role: role,
-        Name: name,
-        Email: email,
+        Name: name.trim(),
+        Email: email.trim(),
         Password: password,
-        Mobile: mobile,
-        Address: address,
+        Mobile: mobile.trim(),
+        Address: address.trim(),
       };
       if (showDistrict && districtID) {
         payload.DistrictID = districtID;
-        payload.Taluk = taluk;
+        if (showTaluk && taluk.trim()) {
+          payload.Taluk = taluk.trim();
+        }
       }
 
       const response = await registrationApi.register(payload);
@@ -149,16 +140,6 @@ export default function RegisterScreen() {
       setErrorMessage(err.message || 'Registration failed. Please try again.');
     } finally {
       setIsLoading(false);
-    }
-  };
-
-  const clearFieldError = (field: string) => {
-    if (errors[field]) {
-      setErrors((prev) => {
-        const next = { ...prev };
-        delete next[field];
-        return next;
-      });
     }
   };
 
@@ -212,14 +193,14 @@ export default function RegisterScreen() {
               resizeMode="contain"
             />
           </View>
-          {/* <Text style={styles.orgName}>VIDYA POSHAK</Text>
-          <Text style={styles.heroSubtitle}>Create your account</Text> */}
+          <Text style={styles.orgName}>VIDYA POSHAK</Text>
         </View>
 
         {/* Form Card */}
         <View style={styles.formCard}>
-          <Text style={styles.formTitle}>Register</Text>
-          <Text style={styles.formSubtitle}>Fill in your details to get started</Text>
+          <View style={styles.formInner}>
+            <Text style={styles.formTitle}>Register</Text>
+            <Text style={styles.formSubtitle}>Fill in your details to get started</Text>
 
           {/* Error Banner */}
           {errorMessage ? (
@@ -239,9 +220,9 @@ export default function RegisterScreen() {
               setRole(val);
               setDistrictID(undefined);
               setTaluk('');
-              clearFieldError('role');
+              setTouched((prev) => ({ ...prev, role: true, districtID: false }));
             }}
-            error={errors.role}
+            error={getFieldError('role')}
             required
             modalTitle="Select Role"
           />
@@ -255,23 +236,22 @@ export default function RegisterScreen() {
               options={DISTRICTS}
               onChange={(val) => {
                 setDistrictID(val);
-                clearFieldError('districtID');
+                markTouched('districtID');
               }}
-              error={errors.districtID}
+              error={getFieldError('districtID')}
               required
               modalTitle="Select District"
             />
           )}
 
-          {/* Taluk (conditional) */}
-          {showDistrict && (
+          {/* Taluk (conditional — Volunteer only, matching web) */}
+          {showTaluk && (
             <VPInputField
               label="Taluk"
               value={taluk}
-              onChangeText={(t) => { setTaluk(t); clearFieldError('taluk'); }}
+              onChangeText={setTaluk}
               placeholder="Enter taluk"
               leftIcon={<Ionicons name="location-outline" size={18} color={colors.textSecondary} />}
-              error={errors.taluk}
             />
           )}
 
@@ -279,10 +259,11 @@ export default function RegisterScreen() {
           <VPInputField
             label="Full Name"
             value={name}
-            onChangeText={(t) => { setName(t); clearFieldError('name'); }}
+            onChangeText={setName}
+            onBlur={() => markTouched('name')}
             placeholder="Enter your full name"
             leftIcon={<Ionicons name="person-outline" size={18} color={colors.textSecondary} />}
-            error={errors.name}
+            error={getFieldError('name')}
             required
           />
 
@@ -290,12 +271,13 @@ export default function RegisterScreen() {
           <VPInputField
             label="Email Address"
             value={email}
-            onChangeText={(t) => { setEmail(t); clearFieldError('email'); }}
+            onChangeText={setEmail}
+            onBlur={() => markTouched('email')}
             placeholder="Enter your email"
             keyboardType="email-address"
             autoCapitalize="none"
             leftIcon={<Ionicons name="mail-outline" size={18} color={colors.textSecondary} />}
-            error={errors.email}
+            error={getFieldError('email')}
             required
           />
 
@@ -303,8 +285,9 @@ export default function RegisterScreen() {
           <VPInputField
             label="Password"
             value={password}
-            onChangeText={(t) => { setPassword(t); clearFieldError('password'); }}
-            placeholder="Create a password (min 6 chars)"
+            onChangeText={setPassword}
+            onBlur={() => markTouched('password')}
+            placeholder="Password (min 6 chars)"
             secureTextEntry={!showPassword}
             leftIcon={<Ionicons name="lock-closed-outline" size={18} color={colors.textSecondary} />}
             rightIcon={
@@ -316,7 +299,7 @@ export default function RegisterScreen() {
                 />
               </TouchableOpacity>
             }
-            error={errors.password}
+            error={getFieldError('password')}
             required
           />
 
@@ -324,12 +307,13 @@ export default function RegisterScreen() {
           <VPInputField
             label="Mobile Number"
             value={mobile}
-            onChangeText={(t) => { setMobile(t); clearFieldError('mobile'); }}
+            onChangeText={setMobile}
+            onBlur={() => markTouched('mobile')}
             placeholder="10-digit mobile number"
             keyboardType="phone-pad"
             maxLength={10}
             leftIcon={<Ionicons name="call-outline" size={18} color={colors.textSecondary} />}
-            error={errors.mobile}
+            error={getFieldError('mobile')}
             required
           />
 
@@ -345,7 +329,13 @@ export default function RegisterScreen() {
           {/* Terms & Conditions Checkbox */}
           <TouchableOpacity
             style={styles.termsCheckboxRow}
-            onPress={() => setTermsAccepted(!termsAccepted)}
+            onPress={() => {
+              const next = !termsAccepted;
+              setTermsAccepted(next);
+              if (next && Object.keys(validationErrors).length > 0) {
+                setSubmitted(true);
+              }
+            }}
             activeOpacity={0.8}
           >
             <View style={[styles.checkbox, termsAccepted && styles.checkboxChecked]}>
@@ -366,33 +356,53 @@ export default function RegisterScreen() {
 
           {/* Register Button */}
           <TouchableOpacity
-            style={[styles.registerButton, (isLoading || !termsAccepted) && styles.buttonDisabled]}
+            style={[styles.registerButton, isCreateDisabled && styles.buttonDisabled]}
             onPress={handleRegister}
             activeOpacity={0.8}
-            disabled={isLoading || !termsAccepted}
+            disabled={isCreateDisabled}
           >
             {isLoading ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
               <>
-                <Ionicons name="person-add-outline" size={18} color="#FFFFFF" style={styles.btnIcon} />
+                <Ionicons
+                  name="person-add-outline"
+                  size={platform.button.lg.iconSize}
+                  color="#FFFFFF"
+                  style={styles.btnIcon}
+                />
                 <Text style={styles.registerButtonText}>Create Account</Text>
               </>
             )}
           </TouchableOpacity>
 
-          <AppFooter />
-
-          {/* Login link */}
-          <View style={styles.loginLinkRow}>
-            <Text style={styles.loginLinkText}>Already have an account? </Text>
-            <TouchableOpacity onPress={() => router.replace('/login')}>
-              <Text style={styles.loginLink}>Login</Text>
-            </TouchableOpacity>
+          {/* Divider */}
+          <View style={styles.dividerRow}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.dividerText}>Already have an account?</Text>
+            <View style={styles.dividerLine} />
           </View>
+
+          {/* Secondary Login Button */}
+          <TouchableOpacity
+            style={styles.loginButton}
+            onPress={() => router.replace('/login')}
+            activeOpacity={0.8}
+          >
+            <Ionicons
+              name="log-in-outline"
+              size={platform.button.md.iconSize}
+              color={colors.primary}
+              style={styles.btnIcon}
+            />
+            <Text style={styles.loginButtonText}>Login</Text>
+          </TouchableOpacity>
+
+          <AppFooter />
 
           {/* Footer */}
           <Text style={styles.footer}>© Vidya Poshak 2026</Text>
+          </View>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -412,34 +422,33 @@ const styles = StyleSheet.create({
   hero: {
     backgroundColor: colors.primary,
     alignItems: 'center',
-    paddingTop: Platform.OS === 'ios' ? 60 : 48,
-    paddingBottom: 40,
+    paddingTop: Platform.OS === 'ios' ? 48 : 32,
+    paddingBottom: 20,
     paddingHorizontal: spacing.lg,
   },
   logoCircle: {
-    width: 96,
-    height: 96,
-    borderRadius: 25,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.md,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
-    elevation: 6,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    elevation: 4,
   },
   logo: {
-    width: 150,
-    height: 150,
+    width: 62,
+    height: 62,
   },
   orgName: {
-    fontSize: 20,
-    fontWeight: '800',
+    marginTop: spacing.sm,
+    fontSize: 13,
+    fontWeight: '700',
     color: '#FFFFFF',
-    letterSpacing: 2,
-    marginBottom: spacing.xs,
+    letterSpacing: 1.8,
   },
   heroSubtitle: {
     fontSize: 14,
@@ -449,24 +458,32 @@ const styles = StyleSheet.create({
 
   // Form card that covers hero with rounded top
   formCard: {
-    backgroundColor: '#F5F6FA',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.xxxl,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xl,
     minHeight: 200,
   },
+  formInner: {
+    width: '100%',
+    maxWidth: 440,
+    alignSelf: 'center',
+  },
   formTitle: {
-    fontSize: 24,
+    fontSize: platform.normalize.fontSize.h1,
+    lineHeight: platform.normalize.lineHeight.h1,
     fontWeight: '700',
     color: colors.textPrimary,
-    marginBottom: spacing.xs,
+    marginBottom: 4,
   },
   formSubtitle: {
-    fontSize: 14,
+    fontSize: platform.normalize.fontSize.caption,
+    lineHeight: platform.normalize.lineHeight.caption,
     color: colors.textSecondary,
-    marginBottom: spacing.lg,
+    marginBottom: spacing.md,
   },
 
   // Banners
@@ -511,21 +528,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    paddingVertical: spacing.md,
-    borderRadius: 14,
-    minHeight: 52,
-    marginTop: spacing.sm,
-    marginBottom: spacing.md,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    elevation: 4,
+    height: platform.button.lg.height,
+    paddingHorizontal: platform.button.lg.paddingHorizontal,
+    paddingVertical: 0,
+    borderRadius: platform.button.lg.borderRadius,
   },
   buttonDisabled: {
-    opacity: 0.7,
-    shadowOpacity: 0,
-    elevation: 0,
+    opacity: 0.65,
+    ...platform.button.disabledFlat,
   },
   btnIcon: {
     marginRight: spacing.sm,
@@ -535,8 +545,8 @@ const styles = StyleSheet.create({
   termsCheckboxRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    marginTop: spacing.md,
-    marginBottom: spacing.sm,
+    marginTop: 0,
+    marginBottom: spacing.md,
     gap: spacing.sm,
   },
   checkbox: {
@@ -561,30 +571,49 @@ const styles = StyleSheet.create({
   },
   registerButtonText: {
     color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: platform.button.lg.fontSize,
+    lineHeight: platform.button.lg.lineHeight,
+    fontWeight: platform.button.lg.fontWeight,
     letterSpacing: 0.3,
   },
 
-  // Links
-  loginLinkRow: {
+  dividerRow: {
     flexDirection: 'row',
-    justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: spacing.lg,
+    marginVertical: spacing.md,
+    gap: spacing.sm,
   },
-  loginLinkText: {
-    fontSize: 14,
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: colors.border,
+  },
+  dividerText: {
+    fontSize: 13,
     color: colors.textSecondary,
+    fontWeight: '500',
   },
-  loginLink: {
-    fontSize: 14,
+  loginButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#EEF2FF',
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    height: platform.button.md.height,
+    paddingHorizontal: platform.button.md.paddingHorizontal,
+    paddingVertical: 0,
+    borderRadius: platform.button.md.borderRadius,
+  },
+  loginButtonText: {
     color: colors.primary,
-    fontWeight: '700',
+    fontSize: platform.button.md.fontSize,
+    lineHeight: platform.button.md.lineHeight,
+    fontWeight: platform.button.md.fontWeight,
   },
 
   footer: {
-    marginTop: spacing.xl,
+    marginTop: spacing.xs,
     fontSize: 12,
     color: colors.textSecondary,
     textAlign: 'center',
@@ -652,15 +681,18 @@ const styles = StyleSheet.create({
   goLoginButton: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: '#FFFFFF',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
-    borderRadius: 14,
+    height: platform.button.lg.height,
+    paddingVertical: 0,
+    paddingHorizontal: platform.button.lg.paddingHorizontal,
+    borderRadius: platform.button.lg.borderRadius,
     gap: spacing.sm,
   },
   goLoginText: {
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: platform.button.lg.fontSize,
+    lineHeight: platform.button.lg.lineHeight,
+    fontWeight: platform.button.lg.fontWeight,
     color: colors.primary,
   },
 });
