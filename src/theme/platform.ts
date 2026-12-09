@@ -1,5 +1,50 @@
 import { Platform } from 'react-native';
 
+export type ButtonSize = 'sm' | 'md' | 'lg';
+
+export interface ButtonSizeSpec {
+  height: number;
+  paddingHorizontal: number;
+  borderRadius: number;
+  fontSize: number;
+  lineHeight: number;
+  fontWeight: '600' | '700';
+  iconSize: number;
+}
+
+export const BUTTON_SIZES: Record<ButtonSize, ButtonSizeSpec> = {
+  // Compact card, toolbar, header, and pagination actions (paired with hitSlop for 44px+ touch area)
+  sm: {
+    height: 36,
+    paddingHorizontal: 12,
+    borderRadius: 8,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: '600',
+    iconSize: 15,
+  },
+  // Standard form footer, modal, and admin/section actions (44px touch target)
+  md: {
+    height: 44,
+    paddingHorizontal: 16,
+    borderRadius: 10,
+    fontSize: 15,
+    lineHeight: 20,
+    fontWeight: '600',
+    iconSize: 17,
+  },
+  // Primary full-width auth and standalone confirmation CTAs
+  lg: {
+    height: 52,
+    paddingHorizontal: 24,
+    borderRadius: 12,
+    fontSize: 16,
+    lineHeight: 22,
+    fontWeight: '700',
+    iconSize: 18,
+  },
+};
+
 export const platform = {
   // Normalize font sizes to prevent Android from appearing smaller
   normalize: {
@@ -57,21 +102,22 @@ export const platform = {
     },
   },
   
-  // Input-specific normalization
+  // Input-specific normalization (44px max single-line height, 8px radius)
   input: {
-    minHeight: 56,
-    paddingVertical: Platform.select({
-      ios: 16,
-      android: 18,
-    }),
-    paddingHorizontal: 16,
+    height: 44,
+    minHeight: 44,
+    borderRadius: 8,
+    paddingVertical: 0,
+    paddingHorizontal: 14,
+    multilineMinHeight: 88,
+    multilinePaddingVertical: 10,
     fontSize: Platform.select({
-      ios: 16,
-      android: 17,
+      ios: 15,
+      android: 16,
     }),
     lineHeight: Platform.select({
-      ios: 22,
-      android: 24,
+      ios: 20,
+      android: 22,
     }),
     // Android-specific fixes to prevent compression
     android: {
@@ -85,6 +131,16 @@ export const platform = {
     minSize: 44,
     buttonHeight: 44,
     iconButtonSize: 44,
+  },
+
+  // Standardized button dimensions (fixed heights prevent disabled/enabled size shifts)
+  button: {
+    ...BUTTON_SIZES,
+    smHitSlop: { top: 4, bottom: 4, left: 4, right: 4 },
+    disabledFlat: {
+      shadowOpacity: 0,
+      elevation: 0,
+    },
   },
   
   // Spacing normalization to ensure consistent density

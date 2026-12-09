@@ -67,6 +67,7 @@ export default function VPInputField({
 
       <View style={[
         styles.inputContainer,
+        multiline ? styles.inputContainerMultiline : styles.inputContainerSingle,
         hasError && styles.inputContainerError,
         hasSuccess && styles.inputContainerSuccess,
         disabled && styles.inputContainerDisabled,
@@ -95,7 +96,7 @@ export default function VPInputField({
           accessibilityHint={`Enter ${label?.toLowerCase() || 'value'}`}
           {...Platform.select({
             android: {
-              textAlignVertical: 'center' as const,
+              textAlignVertical: (multiline ? 'top' : 'center') as 'top' | 'center',
               includeFontPadding: false,
             },
           })}
@@ -134,9 +135,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 16,
+    borderRadius: platform.input.borderRadius,
     backgroundColor: colors.card,
-    minHeight: platform.input.minHeight,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
@@ -148,6 +148,13 @@ const styles = StyleSheet.create({
         elevation: 1,
       },
     }),
+  },
+  inputContainerSingle: {
+    height: platform.input.height,
+  },
+  inputContainerMultiline: {
+    minHeight: platform.input.multilineMinHeight,
+    alignItems: 'flex-start',
   },
   inputContainerError: {
     borderColor: colors.error,
@@ -161,10 +168,10 @@ const styles = StyleSheet.create({
     opacity: 0.6,
   },
   iconContainer: {
-    paddingHorizontal: platform.input.paddingHorizontal,
+    paddingHorizontal: 12,
     justifyContent: 'center',
     alignItems: 'center',
-    minWidth: platform.touchTarget.minSize,
+    minWidth: 40,
   },
   prefix: {
     fontSize: platform.normalize.fontSize.body,
@@ -180,12 +187,12 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    height: platform.input.height,
     paddingVertical: platform.input.paddingVertical,
     paddingHorizontal: platform.input.paddingHorizontal,
     color: colors.textPrimary,
     fontSize: platform.input.fontSize,
     lineHeight: platform.input.lineHeight,
-    minHeight: platform.input.minHeight,
     ...Platform.select({
       android: {
         textAlignVertical: 'center',
@@ -194,7 +201,9 @@ const styles = StyleSheet.create({
     }),
   },
   inputMultiline: {
-    minHeight: platform.input.minHeight * 2,
+    height: undefined,
+    minHeight: platform.input.multilineMinHeight,
+    paddingVertical: platform.input.multilinePaddingVertical,
     textAlignVertical: 'top',
   },
   inputDisabled: {

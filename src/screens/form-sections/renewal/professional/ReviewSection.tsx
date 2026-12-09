@@ -8,6 +8,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { preparePayload, submitApplication } from '@/submission';
 import { colors } from '@/theme/colors';
+import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 
 export default function RenewalProfessionalReviewSection({ navigation }: any) {
@@ -312,8 +313,10 @@ const styles = StyleSheet.create({
   },
   resetButton: {
     flex: 1,
-    height: 44,
-    borderRadius: 8,
+    height: platform.button.md.height,
+    paddingHorizontal: platform.button.md.paddingHorizontal,
+    paddingVertical: 0,
+    borderRadius: platform.button.md.borderRadius,
     borderWidth: 1,
     borderColor: '#cbd5e1',
     backgroundColor: '#f8fafc',
@@ -322,13 +325,16 @@ const styles = StyleSheet.create({
   },
   resetButtonText: {
     color: '#64748b',
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: platform.button.md.fontSize,
+    lineHeight: platform.button.md.lineHeight,
+    fontWeight: platform.button.md.fontWeight,
   },
   submitButton: {
     flex: 2,
-    height: 44,
-    borderRadius: 8,
+    height: platform.button.md.height,
+    paddingHorizontal: platform.button.md.paddingHorizontal,
+    paddingVertical: 0,
+    borderRadius: platform.button.md.borderRadius,
     backgroundColor: colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
@@ -337,10 +343,12 @@ const styles = StyleSheet.create({
   submitButtonDisabled: {
     backgroundColor: '#94a3b8',
     opacity: 0.6,
+    ...platform.button.disabledFlat,
   },
   submitButtonText: {
     color: '#ffffff',
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: platform.button.md.fontSize,
+    lineHeight: platform.button.md.lineHeight,
+    fontWeight: platform.button.md.fontWeight,
   },
 });
