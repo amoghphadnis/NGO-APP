@@ -23,14 +23,18 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { formatStudentTitleCase } from '@/components/approval/approvalCardUtils';
 import AppFooter from '@/components/common/AppFooter';
 import EmptyState from '@/components/common/EmptyState';
 import AppTopBar from '@/components/layout/AppTopBar';
+import DashboardDrawer, { useDashboardDrawer } from '@/components/layout/DashboardDrawer';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
+import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { ApprovalStudent } from '@/types/approval';
+import { safeGoBack } from '@/utils/navigateToDashboard';
 import { canApproveReject } from '@/utils/roleUtils';
 
 const STATUS_COLORS: Record<string, string> = {
@@ -65,6 +69,8 @@ export default function GenericApprovalListScreen({ title, api }: ApprovalListSc
   const [remark, setRemark] = useState('');
 
   const userCanApprove = canApproveReject(user?.Role);
+  const backFallback = user?.Role === 'Branch Executives' ? '/dashboard' : '/pdashboard';
+  const drawer = useDashboardDrawer({ fetchNotifications: hydrated && isLoggedIn && userCanApprove });
 
   const { data: students, isLoading, isError, error, refetch } = useQuery({
     queryKey: api.queryKey,
@@ -77,6 +83,7 @@ export default function GenericApprovalListScreen({ title, api }: ApprovalListSc
       api.approve(id, remark),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.invalidatePrefix] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
       setActionModal(null);
       setRemark('');
       Alert.alert('Success', 'Student Approved Successfully');
@@ -91,6 +98,7 @@ export default function GenericApprovalListScreen({ title, api }: ApprovalListSc
       api.reject(id, remark),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.invalidatePrefix] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
       setActionModal(null);
       setRemark('');
       Alert.alert('Success', 'Student Rejected Successfully');
@@ -148,7 +156,7 @@ export default function GenericApprovalListScreen({ title, api }: ApprovalListSc
         <View style={styles.cardHeader}>
           <View style={styles.cardHeaderLeft}>
             <Text style={styles.studentName} numberOfLines={1}>
-              {item.studentName}
+              {formatStudentTitleCase(item.studentName)}
             </Text>
             <Text style={styles.subText} numberOfLines={1}>
               {item.email || 'No email'}
@@ -249,7 +257,13 @@ export default function GenericApprovalListScreen({ title, api }: ApprovalListSc
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <AppTopBar />
+      <AppTopBar
+        variant="menu"
+        showBack
+        onMenuPress={drawer.openDrawer}
+        onBackPress={() => safeGoBack(backFallback)}
+        badgeCount={drawer.totalPending}
+      />
 
       <View style={styles.header}>
         <View style={styles.headerRow}>
@@ -338,6 +352,17 @@ export default function GenericApprovalListScreen({ title, api }: ApprovalListSc
       </Modal>
 
       <AppFooter />
+
+      <DashboardDrawer
+        open={drawer.open}
+        slideAnim={drawer.slideAnim}
+        backdropAnim={drawer.backdropAnim}
+        onClose={drawer.closeDrawer}
+        onNavigate={drawer.handleNavigate}
+        onLogout={drawer.handleLogout}
+        user={user}
+        dashboard={drawer.dashboard}
+      />
     </SafeAreaView>
   );
 }
@@ -352,7 +377,8 @@ function InfoRow({ label, value }: { label: string; value?: string | null }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -589,4 +615,4 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.body,
     fontWeight: '600',
   },
-});
+}));

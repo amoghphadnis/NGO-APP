@@ -1,0 +1,777 @@
+/**
+ * New Professional Approval Screen
+ *
+ * Displays the New Professional student approval grid using /api/new-professional-approval/*.
+ * Matches the PUC Approval mobile card UX:
+ * - Live search, status filter chips, sorting, and progressive lazy loading (5 per batch)
+ * - Expandable 4-part student cards (Header, Summary, Details Accordion, Actions)
+ * - View Documents modal (10 docs/links with Image, Video, PDF, Google Map previews)
+ * - Approve / Reject with Remark, Delete confirmation, and full Edit modal (/edit-new-professional-student)
+ */
+
+import { Ionicons } from '@expo/vector-icons';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import React, { useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Modal,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { professionalApprovalApi } from '@/api/professionalApprovalApi';
+import EditProfessionalStudentModal from '@/components/approval/EditProfessionalStudentModal';
+import ProfessionalApprovalCard from '@/components/approval/ProfessionalApprovalCard';
+import StudentDocumentsModal, {
+  buildProfessionalDocuments,
+} from '@/components/approval/StudentDocumentsModal';
+import AppFooter from '@/components/common/AppFooter';
+import EmptyState from '@/components/common/EmptyState';
+import AppTopBar from '@/components/layout/AppTopBar';
+import DashboardDrawer, { useDashboardDrawer } from '@/components/layout/DashboardDrawer';
+import { useAuthStore } from '@/store/useAuthStore';
+import { colors } from '@/theme/colors';
+import { withInterFontStyles } from '@/theme/interFont';
+import { platform } from '@/theme/platform';
+import { spacing } from '@/theme/spacing';
+import { RawProfessionalApprovalStudent } from '@/types/approval';
+import { safeGoBack } from '@/utils/navigateToDashboard';
+import { canApproveReject } from '@/utils/roleUtils';
+
+type StatusFilter = 'All' | 'Pending' | 'Approved' | 'Rejected';
+type SortKey = 'default' | 'name' | 'pct' | 'income';
+
+const STATUS_FILTERS: readonly StatusFilter[] = ['All', 'Pending', 'Approved', 'Rejected'];
+const SORT_OPTIONS: readonly { key: SortKey; label: string }[] = [
+  { key: 'default', label: 'Sort: Default' },
+  { key: 'name', label: 'Sort: Name' },
+  { key: 'pct', label: 'Sort: PU % High' },
+  { key: 'income', label: 'Sort: Income Low' },
+];
+const LAZY_BATCH_SIZE = 5;
+
+function getNormalizedStatus(status: string | null | undefined): 'Pending' | 'Approved' | 'Rejected' {
+  const lower = (status || '').trim().toLowerCase();
+  if (lower === 'approved') return 'Approved';
+  if (lower === 'rejected') return 'Rejected';
+  return 'Pending';
+}
+
+export default function NewProfessionalApprovalScreen() {
+  const queryClient = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+  const hydrated = useAuthStore((s) => s.hydrated);
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  const userCanApprove = canApproveReject(user?.Role);
+  const drawer = useDashboardDrawer({ fetchNotifications: userCanApprove });
+  const backFallback = user?.Role === 'Branch Executives' ? '/dashboard' : '/pdashboard';
+
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
+  const [sortKey, setSortKey] = useState<SortKey>('default');
+  const [visibleCount, setVisibleCount] = useState<number>(LAZY_BATCH_SIZE);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const [docsStudent, setDocsStudent] = useState<RawProfessionalApprovalStudent | null>(null);
+  const [actionModal, setActionModal] = useState<{
+    student: RawProfessionalApprovalStudent;
+    action: 'approve' | 'reject';
+  } | null>(null);
+  const [remark, setRemark] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<RawProfessionalApprovalStudent | null>(null);
+  const [editApplicationId, setEditApplicationId] = useState<number | null>(null);
+
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: professionalApprovalApi.queryKeys.fullList,
+    queryFn: () => professionalApprovalApi.getFullList(),
+    enabled: hydrated && isLoggedIn && userCanApprove,
+  });
+
+  const approveMutation = useMutation({
+    mutationFn: ({ id, remark: r }: { id: number; remark?: string }) =>
+      professionalApprovalApi.approve(id, r),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['professionalApproval'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+      setActionModal(null);
+      setRemark('');
+      Alert.alert('Success', res?.message || 'Student Approved Successfully');
+    },
+    onError: (err: any) => {
+      Alert.alert('Error', err?.message || 'Failed to approve student');
+    },
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: ({ id, remark: r }: { id: number; remark?: string }) =>
+      professionalApprovalApi.reject(id, r),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['professionalApproval'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+      setActionModal(null);
+      setRemark('');
+      Alert.alert('Success', res?.message || 'Student Rejected Successfully');
+    },
+    onError: (err: any) => {
+      Alert.alert('Error', err?.message || 'Failed to reject student');
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => professionalApprovalApi.delete(id),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['professionalApproval'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+      setDeleteTarget(null);
+      Alert.alert('Success', res?.message || 'Student Deleted Successfully');
+    },
+    onError: (err: any) => {
+      Alert.alert('Error', err?.message || 'Failed to delete student');
+    },
+  });
+
+  const rawStudents = useMemo(() => data ?? [], [data]);
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<StatusFilter, number> = {
+      All: rawStudents.length,
+      Pending: 0,
+      Approved: 0,
+      Rejected: 0,
+    };
+    for (const s of rawStudents) {
+      counts[getNormalizedStatus(s.ApproveStatus)] += 1;
+    }
+    return counts;
+  }, [rawStudents]);
+
+  const filteredAndSorted = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const filtered = rawStudents.filter((s) => {
+      if (statusFilter !== 'All' && getNormalizedStatus(s.ApproveStatus) !== statusFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const dist = s.OtherDistrict || s.DistrictName || '';
+      return (
+        (s.StudentName || '').toLowerCase().includes(q) ||
+        dist.toLowerCase().includes(q) ||
+        (s.CourseApplying || '').toLowerCase().includes(q) ||
+        (s.CourseStream || '').toLowerCase().includes(q) ||
+        (s.ContactNumber || '').toLowerCase().includes(q) ||
+        (s.Email || '').toLowerCase().includes(q) ||
+        (s.Remark || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (sortKey === 'default') return filtered;
+
+    return [...filtered].sort((a, b) => {
+      if (sortKey === 'name') {
+        return (a.StudentName || '').localeCompare(b.StudentName || '');
+      }
+      if (sortKey === 'pct') {
+        return (b.PUPercentage ?? -1) - (a.PUPercentage ?? -1);
+      }
+      const incA = a.FamilyIncome ?? Number.MAX_SAFE_INTEGER;
+      const incB = b.FamilyIncome ?? Number.MAX_SAFE_INTEGER;
+      return incA - incB;
+    });
+  }, [rawStudents, search, statusFilter, sortKey]);
+
+  const visibleStudents = filteredAndSorted.slice(0, visibleCount);
+  const hasMore = visibleCount < filteredAndSorted.length;
+
+  const handleLoadMore = () => {
+    if (!hasMore) return;
+    setVisibleCount((prev) => Math.min(prev + LAZY_BATCH_SIZE, filteredAndSorted.length));
+  };
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    setVisibleCount(LAZY_BATCH_SIZE);
+    await refetch();
+    setRefreshing(false);
+  };
+
+  const openApprove = (student: RawProfessionalApprovalStudent) => {
+    setRemark(student.Remark || '');
+    setActionModal({ student, action: 'approve' });
+  };
+
+  const openReject = (student: RawProfessionalApprovalStudent) => {
+    setRemark('');
+    setActionModal({ student, action: 'reject' });
+  };
+
+  const handleConfirmAction = () => {
+    if (!actionModal) return;
+    const { student, action } = actionModal;
+    if (action === 'approve') {
+      approveMutation.mutate({
+        id: student.ApplicationID,
+        remark: remark.trim() || undefined,
+      });
+    } else {
+      rejectMutation.mutate({
+        id: student.ApplicationID,
+        remark: remark.trim() || undefined,
+      });
+    }
+  };
+
+  const cycleSort = () => {
+    const idx = SORT_OPTIONS.findIndex((o) => o.key === sortKey);
+    const next = SORT_OPTIONS[(idx + 1) % SORT_OPTIONS.length];
+    setSortKey(next.key);
+    setVisibleCount(LAZY_BATCH_SIZE);
+  };
+
+  const isMutating =
+    approveMutation.isPending ||
+    rejectMutation.isPending ||
+    deleteMutation.isPending;
+
+  if (!userCanApprove) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <AppTopBar
+          variant="menu"
+          showBack
+          onMenuPress={drawer.openDrawer}
+          onBackPress={() => safeGoBack(backFallback)}
+          badgeCount={drawer.totalPending}
+        />
+        <View style={styles.centerState}>
+          <Ionicons name="lock-closed-outline" size={48} color={colors.textSecondary} />
+          <Text style={styles.errorText}>
+            You do not have permission to access the approval list.
+          </Text>
+        </View>
+        <AppFooter />
+        <DashboardDrawer
+          open={drawer.open}
+          slideAnim={drawer.slideAnim}
+          backdropAnim={drawer.backdropAnim}
+          onClose={drawer.closeDrawer}
+          onNavigate={drawer.handleNavigate}
+          onLogout={drawer.handleLogout}
+          user={user}
+          dashboard={drawer.dashboard}
+        />
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <AppTopBar
+        variant="menu"
+        showBack
+        onMenuPress={drawer.openDrawer}
+        onBackPress={() => safeGoBack(backFallback)}
+        badgeCount={drawer.totalPending}
+      />
+
+      {/* Top Controls Header */}
+      <View style={styles.controlsHeader}>
+        <View style={styles.titleRow}>
+          <View style={styles.titleCol}>
+            <Text style={styles.headerTitle}>Professional Approval</Text>
+            <Text style={styles.headerSubtitle}>
+              {filteredAndSorted.length === rawStudents.length
+                ? `${rawStudents.length} student${rawStudents.length === 1 ? '' : 's'}`
+                : `${filteredAndSorted.length} of ${rawStudents.length} students`}
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.sortChip}
+            onPress={cycleSort}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.sortChipText}>
+              {SORT_OPTIONS.find((o) => o.key === sortKey)?.label}
+            </Text>
+            <Ionicons name="chevron-down" size={14} color={colors.textPrimary} />
+          </TouchableOpacity>
+        </View>
+
+        {/* Search Input */}
+        <View style={styles.searchBox}>
+          <Ionicons name="search-outline" size={16} color={colors.textSubtitle} />
+          <TextInput
+            style={styles.searchInput}
+            value={search}
+            onChangeText={(text) => {
+              setSearch(text);
+              setVisibleCount(LAZY_BATCH_SIZE);
+            }}
+            placeholder="Search name, district, course, phone..."
+            placeholderTextColor={colors.textSubtitle}
+          />
+          {search.length > 0 && (
+            <TouchableOpacity
+              onPress={() => {
+                setSearch('');
+                setVisibleCount(LAZY_BATCH_SIZE);
+              }}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons name="close-circle" size={16} color={colors.textSubtitle} />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* Status Filter Chips */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.statusChipsRow}
+        >
+          {STATUS_FILTERS.map((st) => {
+            const active = statusFilter === st;
+            return (
+              <TouchableOpacity
+                key={st}
+                style={[styles.statusChip, active && styles.statusChipActive]}
+                onPress={() => {
+                  setStatusFilter(st);
+                  setVisibleCount(LAZY_BATCH_SIZE);
+                }}
+                activeOpacity={0.75}
+              >
+                <Text style={[styles.statusChipText, active && styles.statusChipTextActive]}>
+                  {st} ({statusCounts[st]})
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
+
+      {/* Main List Body */}
+      {isLoading ? (
+        <View style={styles.centerState}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingText}>Loading students...</Text>
+        </View>
+      ) : isError ? (
+        <View style={styles.centerState}>
+          <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
+          <Text style={styles.errorText}>
+            {(error as any)?.message || 'Failed to load approval list'}
+          </Text>
+          <TouchableOpacity style={styles.retryBtn} onPress={handleRefresh}>
+            <Text style={styles.retryBtnText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <FlatList
+          data={visibleStudents}
+          keyExtractor={(item, idx) => `${item.ApplicationID}-${idx}`}
+          renderItem={({ item }) => (
+            <ProfessionalApprovalCard
+              student={item}
+              canApprove={userCanApprove}
+              isMutating={isMutating}
+              onViewDocuments={setDocsStudent}
+              onApprove={openApprove}
+              onReject={openReject}
+              onEdit={(s) => setEditApplicationId(s.ApplicationID)}
+              onDelete={setDeleteTarget}
+            />
+          )}
+          contentContainerStyle={styles.listContent}
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.4}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={[colors.primary]}
+            />
+          }
+          ListFooterComponent={
+            hasMore ? (
+              <TouchableOpacity
+                style={styles.loadMoreBtn}
+                onPress={handleLoadMore}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.loadMoreText}>
+                  Load more ({filteredAndSorted.length - visibleCount} remaining)
+                </Text>
+              </TouchableOpacity>
+            ) : undefined
+          }
+          ListEmptyComponent={
+            <EmptyState
+              icon="document-text-outline"
+              title={
+                search || statusFilter !== 'All'
+                  ? 'No students match your filter'
+                  : 'No students found'
+              }
+            />
+          }
+        />
+      )}
+
+      {/* Documents List & Viewer Modal */}
+      <StudentDocumentsModal
+        visible={!!docsStudent}
+        studentName={docsStudent?.StudentName}
+        documents={docsStudent ? buildProfessionalDocuments(docsStudent) : undefined}
+        onClose={() => setDocsStudent(null)}
+      />
+
+      {/* Approve / Reject Remark Modal */}
+      <Modal
+        visible={!!actionModal}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setActionModal(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>
+              {actionModal?.action === 'approve' ? 'Approve Student' : 'Reject Student'}
+            </Text>
+            <Text style={styles.modalStudentName}>{actionModal?.student.StudentName}</Text>
+            <Text style={styles.modalLabel}>Remark</Text>
+            <TextInput
+              style={styles.modalInput}
+              value={remark}
+              onChangeText={setRemark}
+              placeholder="Enter remark (optional for approve, recommended for reject)"
+              placeholderTextColor={colors.textSecondary}
+              multiline
+              numberOfLines={3}
+              textAlignVertical="top"
+            />
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={[styles.modalBtn, styles.modalCancelBtn]}
+                onPress={() => {
+                  setActionModal(null);
+                  setRemark('');
+                }}
+                disabled={isMutating}
+              >
+                <Text style={styles.modalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.modalBtn,
+                  actionModal?.action === 'approve'
+                    ? styles.modalApproveBtn
+                    : styles.modalRejectBtn,
+                ]}
+                onPress={handleConfirmAction}
+                disabled={isMutating}
+              >
+                {isMutating ? (
+                  <ActivityIndicator size="small" color={colors.card} />
+                ) : (
+                  <Text style={styles.modalActionText}>
+                    {actionModal?.action === 'approve' ? 'Approve' : 'Reject'}
+                  </Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Delete Confirmation Modal */}
+      <Modal
+        visible={!!deleteTarget}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setDeleteTarget(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Delete Student</Text>
+            <Text style={styles.modalStudentName}>
+              Are you sure you want to delete {deleteTarget?.StudentName}? This action cannot be undone.
+            </Text>
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={[styles.modalBtn, styles.modalCancelBtn]}
+                onPress={() => setDeleteTarget(null)}
+                disabled={deleteMutation.isPending}
+              >
+                <Text style={styles.modalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalBtn, styles.modalRejectBtn]}
+                onPress={() => deleteTarget && deleteMutation.mutate(deleteTarget.ApplicationID)}
+                disabled={deleteMutation.isPending}
+              >
+                {deleteMutation.isPending ? (
+                  <ActivityIndicator size="small" color={colors.card} />
+                ) : (
+                  <Text style={styles.modalActionText}>Delete</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Full Edit Modal */}
+      <EditProfessionalStudentModal
+        visible={editApplicationId !== null}
+        applicationId={editApplicationId}
+        onClose={() => setEditApplicationId(null)}
+        onSaved={(message) => {
+          queryClient.invalidateQueries({ queryKey: ['professionalApproval'] });
+          queryClient.invalidateQueries({ queryKey: ['newProfessional'] });
+          setEditApplicationId(null);
+          Alert.alert('Success', message);
+        }}
+      />
+
+      <AppFooter compact />
+
+      <DashboardDrawer
+        open={drawer.open}
+        slideAnim={drawer.slideAnim}
+        backdropAnim={drawer.backdropAnim}
+        onClose={drawer.closeDrawer}
+        onNavigate={drawer.handleNavigate}
+        onLogout={drawer.handleLogout}
+        user={user}
+        dashboard={drawer.dashboard}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create(
+  withInterFontStyles({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  controlsHeader: {
+    backgroundColor: colors.card,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm + spacing.xs,
+    paddingBottom: spacing.sm + 2,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    gap: spacing.sm,
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  titleCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  headerTitle: {
+    fontSize: platform.normalize.fontSize.h2,
+    lineHeight: platform.normalize.lineHeight.h2,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  headerSubtitle: {
+    fontSize: platform.normalize.fontSize.small,
+    color: colors.textSecondary,
+    marginTop: 1,
+  },
+  sortChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 34,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  sortChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + 2,
+    height: 38,
+    paddingHorizontal: spacing.sm + 2,
+    borderRadius: 8,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 13,
+    color: colors.textPrimary,
+    paddingVertical: 0,
+  },
+  statusChipsRow: {
+    gap: spacing.xs + 2,
+    paddingVertical: 2,
+  },
+  statusChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  statusChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  statusChipText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+  statusChipTextActive: {
+    color: colors.card,
+  },
+  listContent: {
+    padding: spacing.md,
+    paddingBottom: spacing.xl,
+  },
+  loadMoreBtn: {
+    alignSelf: 'center',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 999,
+    backgroundColor: '#EEF2FF',
+    borderWidth: 1,
+    borderColor: 'rgba(79, 93, 255, 0.3)',
+    marginTop: spacing.xs,
+  },
+  loadMoreText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.primary,
+  },
+  centerState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing.xl,
+  },
+  loadingText: {
+    marginTop: spacing.sm,
+    fontSize: platform.normalize.fontSize.body,
+    color: colors.textSecondary,
+  },
+  errorText: {
+    marginTop: spacing.md,
+    fontSize: platform.normalize.fontSize.body,
+    color: colors.error,
+    textAlign: 'center',
+  },
+  retryBtn: {
+    marginTop: spacing.lg,
+    height: platform.button.sm.height,
+    paddingHorizontal: platform.button.sm.paddingHorizontal,
+    backgroundColor: colors.primary,
+    borderRadius: platform.button.sm.borderRadius,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  retryBtnText: {
+    color: colors.card,
+    fontSize: platform.button.sm.fontSize,
+    fontWeight: platform.button.sm.fontWeight,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.lg,
+  },
+  modalContent: {
+    backgroundColor: colors.card,
+    borderRadius: 16,
+    padding: spacing.lg,
+    width: '100%',
+    maxWidth: 400,
+  },
+  modalTitle: {
+    fontSize: platform.normalize.fontSize.h2,
+    fontWeight: '700',
+    color: colors.textPrimary,
+    marginBottom: spacing.xs,
+  },
+  modalStudentName: {
+    fontSize: platform.normalize.fontSize.body,
+    color: colors.textSecondary,
+    marginBottom: spacing.md,
+  },
+  modalLabel: {
+    fontSize: platform.normalize.fontSize.caption,
+    color: colors.textSecondary,
+    marginBottom: spacing.xs,
+  },
+  modalInput: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    padding: spacing.sm,
+    fontSize: platform.normalize.fontSize.body,
+    color: colors.textPrimary,
+    minHeight: 80,
+    marginBottom: spacing.md,
+  },
+  modalActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  modalBtn: {
+    flex: 1,
+    height: platform.button.md.height,
+    paddingHorizontal: platform.button.md.paddingHorizontal,
+    borderRadius: platform.button.md.borderRadius,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalCancelBtn: {
+    backgroundColor: colors.disabled,
+  },
+  modalCancelText: {
+    color: colors.textPrimary,
+    fontSize: platform.normalize.fontSize.body,
+    fontWeight: '600',
+  },
+  modalApproveBtn: {
+    backgroundColor: colors.success,
+  },
+  modalRejectBtn: {
+    backgroundColor: colors.error,
+  },
+  modalActionText: {
+    color: colors.card,
+    fontSize: platform.normalize.fontSize.body,
+    fontWeight: '600',
+  },
+}));

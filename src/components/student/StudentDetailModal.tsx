@@ -16,6 +16,7 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { StudentListViewModel, StudentType } from '@/types/studentList';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface StudentDetailModalProps {
   visible: boolean;
@@ -257,7 +258,8 @@ export default function StudentDetailModal({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.45)',
@@ -404,4 +406,4 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.body,
     fontWeight: '600',
   },
-});
+}));

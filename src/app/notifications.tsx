@@ -26,6 +26,7 @@ import {
     DashboardResponseDto
 } from '@/types/dashboard';
 import { canViewApprovals } from '@/utils/roleUtils';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface NotificationItem {
   id: string;
@@ -301,7 +302,8 @@ export default function NotificationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -430,4 +432,4 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.body,
     fontWeight: '600',
   },
-});
+}));

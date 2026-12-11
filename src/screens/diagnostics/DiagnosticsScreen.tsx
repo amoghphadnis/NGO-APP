@@ -22,6 +22,7 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { safeGoBack } from '@/utils/navigateToDashboard';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const LEVEL_COLORS: Record<string, string> = {
   error: colors.error,
@@ -216,7 +217,8 @@ export default function DiagnosticsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -371,4 +373,4 @@ const styles = StyleSheet.create({
     lineHeight: platform.normalize.lineHeight.body,
     color: colors.textSecondary,
   },
-});
+}));

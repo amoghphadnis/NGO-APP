@@ -8,6 +8,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function RenewalPayanaGuidelinesSection({ navigation }: any) {
   const { markStepComplete, updateValidationState, completedSteps, validationState } =
@@ -123,7 +124,8 @@ export default function RenewalPayanaGuidelinesSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   titleCard: {
     backgroundColor: colors.primary,
     borderRadius: 12,
@@ -231,4 +233,4 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#1f2937',
   },
-});
+}));

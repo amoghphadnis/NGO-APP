@@ -15,6 +15,7 @@ import { isPUCForm } from '@/types/forms';
 import { pickDocument } from '@/utils/filePicker';
 import { getTotalUploadSizeBytes } from '@/utils/uploadSize';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const PUC_FORMAT11_DOC_KEYS = [
   'SSLCMarksCard',
@@ -214,7 +215,8 @@ export default function DocumentSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   scrollView: {
     flex: 1,
   },
@@ -234,4 +236,4 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginBottom: spacing.xs,
   },
-});
+}));

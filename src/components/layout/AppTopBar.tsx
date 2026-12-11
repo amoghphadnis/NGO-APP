@@ -4,6 +4,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import BrandLogo from '@/components/common/BrandLogo';
 import { colors } from '@/theme/colors';
+import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { safeGoBack } from '@/utils/navigateToDashboard';
@@ -14,7 +15,7 @@ interface AppTopBarProps {
   /** Show a back arrow alongside the menu icon when `variant` is `'menu'`. */
   showBack?: boolean;
   onMenuPress?: () => void;
-  /** Override the default back behavior (`safeGoBack('/pdashboard')` or `safeGoBack('/form-selection')` when paired with `menu`). */
+  /** Override the default back behavior (`safeGoBack('/pdashboard')` or `safeGoBack('/')` when paired with `menu`). */
   onBackPress?: () => void;
   /** Hide the notifications bell (e.g. inside form flows). */
   hideBell?: boolean;
@@ -33,7 +34,7 @@ export default function AppTopBar({
   const router = useRouter();
   const handleBack =
     onBackPress ??
-    (() => safeGoBack(variant === 'menu' ? '/form-selection' : '/pdashboard'));
+    (() => safeGoBack(variant === 'menu' ? '/' : '/pdashboard'));
 
   return (
     <View style={styles.topBar}>
@@ -44,11 +45,13 @@ export default function AppTopBar({
               style={styles.backActionButton}
               onPress={handleBack}
               activeOpacity={0.7}
-              hitSlop={{ top: 6, bottom: 6, left: 6, right: 2 }}
+              hitSlop={{ top: 4, bottom: 4, left: 6, right: 4 }}
               accessibilityRole="button"
               accessibilityLabel="Go back"
             >
-              <Ionicons name="arrow-back" size={21} color="#FFFFFF" />
+              <View style={styles.backSquare}>
+                <Ionicons name="arrow-back" size={22} color={colors.primary} />
+              </View>
             </TouchableOpacity>
           )}
           <TouchableOpacity
@@ -62,19 +65,21 @@ export default function AppTopBar({
             accessibilityRole="button"
             accessibilityLabel="Open menu"
           >
-            <Ionicons name="menu-outline" size={20} color="#FFFFFF" />
+            <Ionicons name="menu-outline" size={24} color="#FFFFFF" />
             <Text style={styles.menuLabel}>Menu</Text>
           </TouchableOpacity>
         </View>
       ) : (
         <TouchableOpacity
-          style={[styles.iconButton, styles.iconButtonLeft]}
+          style={[styles.iconButton, styles.iconButtonLeft, styles.backOnlyButton]}
           onPress={handleBack}
           activeOpacity={0.7}
           accessibilityRole="button"
           accessibilityLabel="Go back"
         >
-          <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
+          <View style={styles.backSquare}>
+            <Ionicons name="arrow-back" size={22} color={colors.primary} />
+          </View>
         </TouchableOpacity>
       )}
 
@@ -93,7 +98,7 @@ export default function AppTopBar({
           accessibilityLabel="Notifications"
         >
           <View style={styles.bellWrapper}>
-            <Ionicons name="notifications-outline" size={22} color="#FFFFFF" />
+            <Ionicons name="notifications-outline" size={24} color="#FFFFFF" />
             {badgeCount > 0 && (
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>
@@ -110,7 +115,8 @@ export default function AppTopBar({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -122,14 +128,25 @@ const styles = StyleSheet.create({
   leftActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
-    marginRight: spacing.xs,
+    gap: spacing.xs,
+    marginRight: spacing.md,
   },
   backActionButton: {
-    minWidth: 34,
+    minWidth: 36,
     minHeight: 44,
     justifyContent: 'center',
-    alignItems: 'flex-start',
+    alignItems: 'center',
+  },
+  backOnlyButton: {
+    marginRight: spacing.sm,
+  },
+  backSquare: {
+    width: 36,
+    height: 36,
+    borderRadius: 8,
+    backgroundColor: '#EEF2FF',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   menuActionButton: {
     minWidth: 44,
@@ -159,8 +176,8 @@ const styles = StyleSheet.create({
   },
   bellWrapper: {
     position: 'relative',
-    width: 24,
-    height: 24,
+    width: 26,
+    height: 26,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -172,8 +189,8 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   brandName: {
-    fontSize: platform.normalize.fontSize.h3,
-    lineHeight: platform.normalize.lineHeight.h3,
+    fontSize: (platform.normalize.fontSize.h3 ?? 18) - 2,
+    lineHeight: (platform.normalize.lineHeight.h3 ?? 24) - 2,
     color: '#FFFFFF',
     fontWeight: '700',
     flexShrink: 1,
@@ -196,4 +213,4 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '700',
   },
-});
+}));

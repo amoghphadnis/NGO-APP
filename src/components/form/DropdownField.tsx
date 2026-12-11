@@ -12,6 +12,7 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { Ionicons } from '@expo/vector-icons';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface DropdownOption {
   label: string;
@@ -186,7 +187,8 @@ export const DropdownField: React.FC<DropdownFieldProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {},
   inputContainer: {
     height: platform.input.height,
@@ -245,4 +247,4 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   option: {},
-});
+}));

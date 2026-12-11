@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { TABLE_WIDTH } from './StudentRowSkeleton';
 import { colors } from '@/theme/colors';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export interface Student {
   id: string | number;
@@ -56,7 +57,8 @@ export default function StudentRow({ student, onApprove, onReject }: StudentRowP
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   row: {
     flexDirection: 'row',
     width: TABLE_WIDTH,
@@ -109,4 +111,4 @@ const styles = StyleSheet.create({
   w100: { width: 100 },
   w120: { width: 120 },
   w140: { width: 140 },
-});
+}));

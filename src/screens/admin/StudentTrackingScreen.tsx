@@ -36,6 +36,7 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { isAdminRole } from '@/utils/roleUtils';
+import { withInterFontStyles } from '@/theme/interFont';
 
 type StatusFilter = 'All' | 'Pending' | 'Approved' | 'Rejected';
 const STATUS_FILTERS: readonly StatusFilter[] = ['All', 'Pending', 'Approved', 'Rejected'];
@@ -346,7 +347,8 @@ export default function StudentTrackingScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -562,4 +564,4 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.body,
     color: colors.textSecondary,
   },
-});
+}));

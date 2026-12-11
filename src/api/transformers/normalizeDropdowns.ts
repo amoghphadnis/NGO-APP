@@ -134,10 +134,16 @@ function normalizeDistricts(data: any[]): NormalizedDropdownOption[] {
     return [];
   }
   return data
-    .map((item) => ({
-      value: item.DistrictID ?? item.Id ?? item.id ?? item.value ?? item.DistrictId ?? item.Value,
-      label: item.DistrictName ?? item.Name ?? item.name ?? item.label ?? item.Text ?? '',
-    }))
+    .map((item) => {
+      if (typeof item === 'string') {
+        const s = item.trim();
+        return { value: s, label: s };
+      }
+      return {
+        value: item.DistrictID ?? item.Id ?? item.id ?? item.value ?? item.DistrictId ?? item.Value,
+        label: item.DistrictName ?? item.Name ?? item.name ?? item.label ?? item.Text ?? '',
+      };
+    })
     .filter((item) => item.value !== undefined && item.value !== null && item.value !== '');
 }
 
@@ -212,10 +218,16 @@ function normalizeCollegeTypes(data: any[]): NormalizedDropdownOption[] {
     return [];
   }
   return data
-    .map((item) => ({
-      value: item.CollegeTypeID ?? item.Id ?? item.id ?? item.value ?? item.CollegeTypeId ?? item.Value,
-      label: item.CollegeTypeName ?? item.Name ?? item.name ?? item.label ?? item.Text ?? '',
-    }))
+    .map((item) => {
+      if (typeof item === 'string') {
+        const s = item.trim();
+        return { value: s, label: s };
+      }
+      return {
+        value: item.CollegeTypeID ?? item.Id ?? item.id ?? item.value ?? item.CollegeTypeId ?? item.Value,
+        label: item.CollegeTypeName ?? item.Name ?? item.name ?? item.label ?? item.Text ?? '',
+      };
+    })
     .filter((item) => item.value !== undefined && item.value !== null && item.value !== '');
 }
 

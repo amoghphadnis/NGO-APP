@@ -136,6 +136,13 @@ export function normalizeVolunteers(raw: any): SelectListItemDto[] {
     );
 }
 
+function assertSuccess(data: any, fallbackMessage: string): VolunteerAssignmentMutationResponse {
+  if (data && typeof data === 'object' && data.success === false) {
+    throw new Error(data.message || fallbackMessage);
+  }
+  return data as VolunteerAssignmentMutationResponse;
+}
+
 export function createVolunteerAssignmentApi(program: VolunteerAssignmentProgram): VolunteerAssignmentApi {
   const cfg = PROGRAM_CONFIG[program];
   const { prefix } = cfg;
@@ -204,7 +211,7 @@ export function createVolunteerAssignmentApi(program: VolunteerAssignmentProgram
     async assign(req) {
       const valid = assignVolunteerRequestSchema.parse(req);
       const res = await api.post(`${prefix}/assign`, assignBody(valid, cfg.bodyCasing));
-      return res.data as VolunteerAssignmentMutationResponse;
+      return assertSuccess(res.data, 'Failed to assign volunteer.');
     },
 
     async reassign(req) {
@@ -214,7 +221,7 @@ export function createVolunteerAssignmentApi(program: VolunteerAssignmentProgram
         cfg.reassignMethod === 'PUT'
           ? await api.put(`${prefix}/reassign`, body)
           : await api.post(`${prefix}/reassign`, body);
-      return res.data as VolunteerAssignmentMutationResponse;
+      return assertSuccess(res.data, 'Failed to reassign volunteer.');
     },
 
     async cancel(req) {
@@ -222,10 +229,10 @@ export function createVolunteerAssignmentApi(program: VolunteerAssignmentProgram
       if (cfg.cancelMode === 'delete-query') {
         const qs = `studentId=${valid.studentId}&source=${encodeURIComponent(valid.source)}`;
         const res = await api.delete(`${prefix}/cancel?${qs}`);
-        return res.data as VolunteerAssignmentMutationResponse;
+        return assertSuccess(res.data, 'Failed to cancel assignment.');
       }
       const res = await api.post(`${prefix}/cancel`, cancelBody(valid, cfg.bodyCasing));
-      return res.data as VolunteerAssignmentMutationResponse;
+      return assertSuccess(res.data, 'Failed to cancel assignment.');
     },
 
     queryKeys: {

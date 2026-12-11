@@ -9,6 +9,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { colors } from '@/theme/colors';
+import { getInterTextStyle, withInterFontStyles } from '@/theme/interFont';
 import { ButtonSize, platform } from '@/theme/platform';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'success' | 'danger' | 'outline';
@@ -85,7 +86,7 @@ export default function Button({
               color: palette.textColor,
               fontSize: spec.fontSize,
               lineHeight: spec.lineHeight,
-              fontWeight: spec.fontWeight,
+              ...getInterTextStyle(spec.fontWeight),
             },
             textStyle,
           ]}
@@ -97,7 +98,8 @@ export default function Button({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   button: {
     borderWidth: 1,
     paddingVertical: 0,
@@ -120,4 +122,4 @@ const styles = StyleSheet.create({
       },
     }),
   },
-});
+}));

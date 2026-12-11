@@ -32,6 +32,7 @@ import {
   StudentListViewModel,
   StudentType,
 } from '@/types/studentList';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface StudentListScreenProps {
   studentType: StudentType;
@@ -442,7 +443,8 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -654,4 +656,4 @@ const styles = StyleSheet.create({
     lineHeight: platform.button.sm.lineHeight,
     fontWeight: platform.button.sm.fontWeight,
   },
-});
+}));

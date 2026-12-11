@@ -20,6 +20,7 @@ import {
   RenewalPucStudentFormValues,
   renewalPucStudentSchema,
 } from '@/validation/renewalPucSchemas';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const GENDER_OPTIONS = ['Female', 'Male'] as const;
 
@@ -340,7 +341,8 @@ export default function RenewalPucPersonalSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   radioGroupContainer: {
     marginVertical: spacing.sm,
   },
@@ -374,4 +376,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 4,
   },
-});
+}));

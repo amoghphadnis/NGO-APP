@@ -21,6 +21,7 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { sanitizePhoneDigits } from '@/utils/phoneInput';
+import { withInterFontStyles } from '@/theme/interFont';
 
 type Row =
   | { kind: 'remote'; item: ApplicationStatusItem }
@@ -191,7 +192,8 @@ export default function MyApplicationsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -339,4 +341,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     maxWidth: 300,
   },
-});
+}));

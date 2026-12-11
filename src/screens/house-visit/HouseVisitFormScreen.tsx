@@ -48,6 +48,7 @@ import {
 } from '@/utils/houseVisitFormHelpers';
 import { pickDocument, pickFromGallery, takePhoto } from '@/utils/imagePicker';
 import { exitFormToDashboard } from '@/utils/navigateToDashboard';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const TOTAL_STEPS = HOUSE_VISIT_STEPS.length;
 
@@ -651,6 +652,7 @@ export default function HouseVisitFormScreen() {
     queryClient.invalidateQueries({ queryKey: ['professionalStudents'] });
     queryClient.invalidateQueries({ queryKey: ['semiProfessionalStudents'] });
     queryClient.invalidateQueries({ queryKey: ['houseVisit'] });
+    queryClient.invalidateQueries({ queryKey: ['houseVisitApproval'] });
     queryClient.invalidateQueries({ queryKey: ['dashboard'] });
   };
 
@@ -1646,7 +1648,8 @@ export default function HouseVisitFormScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: { flex: 1, backgroundColor: colors.background, position: 'relative' },
   watermarkWrap: {
     position: 'absolute',
@@ -1926,4 +1929,4 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   loadingText: { marginTop: spacing.sm, fontSize: 14, color: colors.textSecondary },
-});
+}));

@@ -20,6 +20,7 @@ import {
   payanaUnifiedBankSchema,
   PayanaUnifiedBankFormValues,
 } from '@/validation/payanaSchemas';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function PayanaBankSection({ navigation }: any) {
   const {
@@ -170,7 +171,8 @@ export default function PayanaBankSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   noteBanner: {
     backgroundColor: '#eff6ff',
     borderWidth: 1,
@@ -190,4 +192,4 @@ const styles = StyleSheet.create({
     color: '#1e3a8a',
     lineHeight: 18,
   },
-});
+}));

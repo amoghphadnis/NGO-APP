@@ -14,6 +14,7 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { getFormLastDate } from '@/utils/applicationDeadline';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const guidelinesSchema = z.object({
   guidelinesAccepted: z.boolean().refine(val => val === true, {
@@ -241,7 +242,8 @@ export default function GuidelinesSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   topNoticeBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -324,4 +326,4 @@ const styles = StyleSheet.create({
     lineHeight: platform.normalize.lineHeight.body,
     color: colors.textPrimary,
   },
-});
+}));

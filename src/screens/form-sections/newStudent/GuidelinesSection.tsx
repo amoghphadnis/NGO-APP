@@ -9,6 +9,7 @@ import FormCard from '@/components/common/FormCard';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function GuidelinesSection({ navigation }: any) {
   const { updateValidationState, markStepComplete } = useFormEngineStore();
@@ -82,7 +83,8 @@ export default function GuidelinesSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   scrollView: {
     flex: 1,
   },
@@ -139,4 +141,4 @@ const styles = StyleSheet.create({
     color: colors.error,
     fontWeight: '700',
   },
-});
+}));

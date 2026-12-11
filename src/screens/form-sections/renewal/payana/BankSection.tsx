@@ -19,6 +19,7 @@ import {
   RenewalPayanaBankFormValues,
   renewalPayanaBankSchema,
 } from '@/validation/renewalPayanaSchemas';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function RenewalPayanaBankSection({ navigation }: any) {
   const { formData, updateSectionData, markStepComplete, updateValidationState } =
@@ -159,7 +160,8 @@ export default function RenewalPayanaBankSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   infoBanner: {
     backgroundColor: '#eff6ff',
     borderWidth: 1,
@@ -173,4 +175,4 @@ const styles = StyleSheet.create({
     color: '#1e40af',
     lineHeight: 18,
   },
-});
+}));

@@ -17,6 +17,7 @@ import {
   RenewalPucAcademicFormValues,
   renewalPucAcademicSchema,
 } from '@/validation/renewalPucSchemas';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const COLLEGE_TYPE_OPTIONS = ['Aided', 'Private', 'Government'] as const;
 
@@ -318,7 +319,8 @@ export default function RenewalPucAcademicSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   radioGroupContainer: {
     marginVertical: spacing.sm,
   },
@@ -352,4 +354,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 4,
   },
-});
+}));

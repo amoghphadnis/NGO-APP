@@ -4,6 +4,7 @@ import { spacing } from '@/theme/spacing';
 import { HouseVisitFormValues } from '@/validation/houseVisitSchemas';
 import { Control, Controller } from 'react-hook-form';
 import { StyleSheet, Text, View } from 'react-native';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const RATION_OPTIONS = ['BPL', 'PHH', 'NPHH', 'APL'];
 const DIGITAL_OPTIONS = ['Smartphone', 'Keypad', 'iPhone', 'Laptop / Tablet'];
@@ -170,7 +171,8 @@ export default function SectionCSocial({ control }: Props) {
 
 import { TouchableOpacity } from 'react-native';
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     gap: spacing.md,
   },
@@ -208,4 +210,4 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '500',
   },
-});
+}));

@@ -204,6 +204,56 @@ describe('PUC House Visit Approval API — Contract Tests', () => {
       // CRITICAL: PUC uses POST for delete, not DELETE
       expect(mockDelete).not.toHaveBeenCalled();
     });
+
+    test('throws when server returns success: false', async () => {
+      mockPost.mockResolvedValue({
+        data: { success: false, message: 'House visit not found' },
+        status: 200,
+        ok: true,
+      });
+      await expect(pucHouseVisitApprovalApi.delete(999)).rejects.toThrow('House visit not found');
+    });
+  });
+
+  describe('getDetail — GET /{id}', () => {
+    test('calls GET /puc-housevisits-grid/{id} and preserves raw fields & family members', async () => {
+      mockGet.mockResolvedValue({
+        data: {
+          success: true,
+          data: makeRawRow({
+            HouseVisitID: 123,
+            StudentID: 55,
+            StudentName: 'Usha Test',
+            DistrictName: 'Dharwad',
+            Place: 'Hubli',
+            HouseVisitLink: 'https://maps.google.com',
+            FamilyMembers: [
+              {
+                FamilyID: 1,
+                HouseVisitID: 123,
+                StudentID: 55,
+                Name: 'Ramesh',
+                Relation: 'Father',
+                Age: '45',
+                Education: 'SSLC',
+                Occupation: 'Farmer',
+                MonthlyIncome: '12000',
+              },
+            ],
+          }),
+        },
+        status: 200,
+        ok: true,
+      });
+
+      const detail = await pucHouseVisitApprovalApi.getDetail?.(123);
+      expect(mockGet).toHaveBeenCalledWith('/puc-housevisits-grid/123');
+      expect(detail?.id).toBe(123);
+      expect(detail?.raw?.FamilyMembers).toHaveLength(1);
+      expect(detail?.raw && 'HouseVisitLink' in detail.raw ? detail.raw.HouseVisitLink : null).toBe(
+        'https://maps.google.com'
+      );
+    });
   });
 
   test('queryKeys.list is correct shape', () => {

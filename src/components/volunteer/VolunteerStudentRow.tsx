@@ -5,6 +5,7 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { StudentListViewModel, StudentType } from '@/types/studentList';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface VolunteerStudentRowProps {
   student: StudentListViewModel;
@@ -163,7 +164,8 @@ export default function VolunteerStudentRow({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   card: {
     backgroundColor: colors.card,
     borderRadius: 12,
@@ -272,4 +274,4 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '600',
   },
-});
+}));

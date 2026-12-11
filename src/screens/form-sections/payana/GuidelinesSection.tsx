@@ -12,6 +12,7 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { payanaGuidelinesSchema, PayanaGuidelinesFormValues } from '@/validation/payanaSchemas';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function PayanaGuidelinesSection({ navigation }: any) {
   const { markStepComplete, updateValidationState, completedSteps, validationState } =
@@ -122,7 +123,8 @@ export default function PayanaGuidelinesSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   topNoticeBanner: {
     flexDirection: 'row',
     backgroundColor: '#f0f9ff',
@@ -193,4 +195,4 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
     marginLeft: 28,
   },
-});
+}));

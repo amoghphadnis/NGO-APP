@@ -18,6 +18,7 @@ import { isPUCForm } from '@/types/forms';
 import { formatNumericValue, parseIntegerInput } from '@/utils/decimalInput';
 import { PucFormat11AcademicFormValues, pucFormat11AcademicSchema } from '@/validation/pucFormat11Schemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function AcademicSection({ navigation }: any) {
   const { updateSectionData, markStepComplete, updateValidationState, formData } = useFormEngineStore();
@@ -196,7 +197,8 @@ export default function AcademicSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   infoContainer: {
     padding: spacing.sm,
   },
@@ -213,4 +215,4 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginBottom: spacing.xs,
   },
-});
+}));

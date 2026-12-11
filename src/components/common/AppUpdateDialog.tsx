@@ -13,6 +13,7 @@ import { MARKET_URL, PLAY_STORE_URL } from '@/services/appUpdate';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface AppUpdateDialogProps {
   visible: boolean;
@@ -84,7 +85,8 @@ export default function AppUpdateDialog({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   backdrop: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -151,4 +153,4 @@ const styles = StyleSheet.create({
     fontSize: typography.body,
     fontWeight: '600',
   },
-});
+}));

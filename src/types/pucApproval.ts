@@ -1,21 +1,28 @@
 /**
- * PUC Student Approval API Contract Types
+ * PUC Student Approval Grid API Contract Types
  *
- * Source: PUC Student Approval API Contract.docx
- * Base Route: /api/students
- * Content-Type: application/json (except EditStudent uses multipart/form-data)
+ * Controller: VP_StudentApprovalGridApiController
+ * Base Route: /api/student-approval-grid
  *
- * Endpoints:
- *   GET  /api/students/getall          → PucApprovalStudent[]
- *   GET  /api/students/get/{id}        → PucApprovalStudentDetail
- *   POST /api/students/approve?id=...  → ApprovalMutationResponse
- *   POST /api/students/reject?id=...   → ApprovalMutationResponse
+ * Endpoints (12):
+ *   1.  GET  /api/student-approval-grid/list
+ *   2.  POST /api/student-approval-grid/approve/{id}              (body: { Remark })
+ *   3.  POST /api/student-approval-grid/reject/{id}               (body: { Remark })
+ *   4.  POST /api/student-approval-grid/delete/{id}
+ *   5.  GET  /api/student-approval-grid/edit/{id}
+ *   6.  GET  /api/student-approval-grid/genders
+ *   7.  GET  /api/student-approval-grid/districts
+ *   8.  GET  /api/student-approval-grid/areas
+ *   9.  POST /api/student-approval-grid/import                    (multipart form-data: file)
+ *   10. GET  /api/student-approval-grid/import-grid
+ *   11. POST /api/student-approval-grid/import-grid/approve/{id}  (body: { Remark })
+ *   12. POST /api/student-approval-grid/import-grid/reject/{id}   (body: { Remark })
  */
 
 /** Student application approval status values from the approval grid */
 export type StudentApprovalStatus = 'Pending' | 'Approved' | 'Rejected' | string;
 
-/** Row returned by GET /api/students/getall (approval grid) */
+/** Normalized row returned by GET /api/student-approval-grid/list */
 export interface PucApprovalStudent {
   StudentID: number;
   StudentName: string;
@@ -55,10 +62,11 @@ export interface PucApprovalStudent {
   IncomeCertificatePath: string | null;
   FamilyPhotoPath: string | null;
   HouseVideoPath: string | null;
+  HouseVisitLink: string | null;
   Remark: string | null;
 }
 
-/** Response from GET /api/students/get/{id} (student detail for edit) */
+/** Response from GET /api/student-approval-grid/edit/{id} (student detail for edit) */
 export interface PucApprovalStudentDetail {
   StudentID: number;
   StudentName: string;
@@ -72,6 +80,24 @@ export interface PucApprovalStudentDetail {
   DistrictID: number;
   Taluka: string | null;
   PinCode: string | null;
+  FatherName?: string | null;
+  MotherName?: string | null;
+  FatherOccupation?: string | null;
+  MotherOccupation?: string | null;
+  FamilyIncome?: number | null;
+  FamilyMembers?: number | null;
+  CategoryName?: string | null;
+  HouseTypeName?: string | null;
+  MonthlyRent?: string | null;
+  SourceName?: string | null;
+  CourseName?: string | null;
+  CollegeName?: string | null;
+  CollegeTypeName?: string | null;
+  ExpectedFees?: number | null;
+  SecuredPercentage?: number | null;
+  TotalMarks?: number | null;
+  HouseVisitLink?: string | null;
+  Remark?: string | null;
   StudentPhotoPath: string | null;
   SSLCMarksCardPath: string | null;
   ElectricityBillPath: string | null;
@@ -81,7 +107,14 @@ export interface PucApprovalStudentDetail {
   HouseVideoPath: string | null;
 }
 
-/** Raw response from POST /api/students/approve and /api/students/reject */
+/** Normalized row returned by GET /api/student-approval-grid/import-grid */
+export interface PucImportedStudent extends PucApprovalStudent {
+  ImportID: number;
+  Timestamp?: string | null;
+  ImportedDate?: string | null;
+}
+
+/** Normalized mutation response across approve, reject, delete, and import endpoints */
 export interface ApprovalMutationResponse {
   Success: boolean;
   Message: string;
@@ -94,7 +127,7 @@ export interface PucApprovalDropdownDto {
   Name: string;
 }
 
-/** Query params for GET /api/students/getall */
+/** Query params for GET /api/student-approval-grid/list */
 export interface PucApprovalListQueryParams {
   role?: string;
   userId?: number;

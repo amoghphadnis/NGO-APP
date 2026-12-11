@@ -14,6 +14,7 @@ import { LegalSection } from '@/constants/legalContent';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface LegalModalProps {
   visible: boolean;
@@ -66,7 +67,8 @@ export default function LegalModal({ visible, onClose, title, content }: LegalMo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -134,4 +136,4 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     lineHeight: 22,
   },
-});
+}));

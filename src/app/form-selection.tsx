@@ -25,6 +25,7 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { fetchApplicationDeadlines, ProgramDeadline, ProgramKey } from '@/utils/applicationDeadline';
 import { navigateToDashboard } from '@/utils/navigateToDashboard';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const { width: screenWidth } = Dimensions.get('window');
 
@@ -78,7 +79,7 @@ export default function FormSelectionScreen() {
 
   const handlePrimaryDashboard = () => {
     if (user) {
-      navigateToDashboard(user.Role);
+      navigateToDashboard(user.Role, 'push');
     } else {
       (router.push as any)('/login');
     }
@@ -273,7 +274,8 @@ export default function FormSelectionScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -612,4 +614,4 @@ const styles = StyleSheet.create({
     color: colors.primary,
     fontWeight: '600',
   },
-});
+}));

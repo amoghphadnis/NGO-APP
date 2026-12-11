@@ -10,6 +10,7 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const FORM_TYPE_LABELS: Record<string, string> = {
   professional: 'Professional Scholarship',
@@ -212,7 +213,8 @@ export default function SuccessSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   successContainer: {
     alignItems: 'center',
     paddingVertical: spacing.xl,
@@ -376,4 +378,4 @@ const styles = StyleSheet.create({
   buttonIcon: {
     marginRight: spacing.xs,
   },
-});
+}));

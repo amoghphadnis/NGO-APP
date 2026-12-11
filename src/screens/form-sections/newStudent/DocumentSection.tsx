@@ -13,6 +13,7 @@ import { spacing } from '@/theme/spacing';
 import { pickDocument } from '@/utils/filePicker';
 import { isVideoFile, MAX_VIDEO_SIZE_BYTES } from '@/utils/fileValidation';
 import { getTotalUploadSizeBytes } from '@/utils/uploadSize';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface DocumentSectionProps {
   navigation: any;
@@ -234,7 +235,8 @@ export default function DocumentSection({ navigation }: DocumentSectionProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   scrollView: {
     flex: 1,
   },
@@ -259,4 +261,4 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
     lineHeight: 20,
   },
-});
+}));

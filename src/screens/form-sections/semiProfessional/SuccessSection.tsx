@@ -10,6 +10,7 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { SemiProfessionalFormValues } from '@/validation/semiProfessionalSchemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function SuccessSection({ navigation }: any) {
   const { formData, resetForm, submissionState } = useFormEngineStore();
@@ -194,7 +195,8 @@ export default function SuccessSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   successContainer: {
     alignItems: 'center',
     paddingVertical: spacing.xl,
@@ -358,4 +360,4 @@ const styles = StyleSheet.create({
   buttonIcon: {
     marginRight: spacing.xs,
   },
-});
+}));

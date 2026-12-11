@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TextInput, StyleSheet, TextInputProps, Platform } from 'react-native';
 import { colors } from '@/theme/colors';
+import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { a11yPatterns } from '@/utils/accessibility';
 import { sanitizePhoneDigits } from '@/utils/phoneInput';
@@ -115,7 +116,8 @@ export default function VPInputField({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     marginBottom: platform.spacing.fieldSpacing,
   },
@@ -227,4 +229,4 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.caption,
     lineHeight: platform.normalize.lineHeight.caption,
   },
-});
+}));

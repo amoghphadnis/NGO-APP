@@ -12,17 +12,22 @@
  *   4. Undefined fields are omitted (partial update)
  *   5. VolunteerApprovalStatus is included when provided
  *   6. No manual Content-Type
+ *   7. Blank VisitDate / DeclarationDate are omitted
+ * - Program-specific update formats for Professional (`model` JSON) and
+ *   Semi-Professional (`FamilyMembers[i].*` indexed fields)
  */
 
 import {
   buildHouseVisitUpdateFormData,
+  buildProfessionalHouseVisitUpdateFormData,
+  buildSemiProfessionalHouseVisitUpdateFormData,
   createHouseVisitEditApi,
   pucHouseVisitEditApi,
   professionalHouseVisitEditApi,
   payanaHouseVisitEditApi,
   semiProfessionalHouseVisitEditApi,
 } from '@/api/houseVisitEditApi';
-import { HouseVisitUpdateRequest, HouseVisitProgram } from '@/types/houseVisitEdit';
+import { HouseVisitUpdateRequest } from '@/types/houseVisitEdit';
 import { DocumentFile } from '@/types/documents';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -82,7 +87,6 @@ describe('House Visit Edit API — program prefixes', () => {
 });
 
 describe('House Visit Edit — buildHouseVisitUpdateFormData contract', () => {
-  // 1. Only defined scalar fields are appended
   test('Only defined scalar fields are appended; undefined fields are omitted', () => {
     const req: HouseVisitUpdateRequest = {
       fields: {
@@ -98,7 +102,6 @@ describe('House Visit Edit — buildHouseVisitUpdateFormData contract', () => {
     expect(names).not.toContain('VisitDate');
   });
 
-  // 2. FamilyMembers is one JSON string with FamilyID > 0
   test('FamilyMembers is appended as a single JSON string with FamilyID > 0', () => {
     const req: HouseVisitUpdateRequest = {
       fields: {},
@@ -119,7 +122,6 @@ describe('House Visit Edit — buildHouseVisitUpdateFormData contract', () => {
     expect(parsed[1]).toHaveProperty('FamilyID', 2);
   });
 
-  // 3. UploadedFile entries use the same field name
   test('Multiple UploadedFile entries are appended under "UploadedFile"', () => {
     const files: DocumentFile[] = [
       { uri: 'file://doc1.pdf', name: 'doc1.pdf', type: 'application/pdf' },
@@ -134,7 +136,6 @@ describe('House Visit Edit — buildHouseVisitUpdateFormData contract', () => {
     expect(values).toHaveLength(2);
   });
 
-  // 4. Undefined fields are omitted (partial update)
   test('Empty fields object produces no scalar form fields', () => {
     const req: HouseVisitUpdateRequest = {
       fields: {},
@@ -145,7 +146,6 @@ describe('House Visit Edit — buildHouseVisitUpdateFormData contract', () => {
     expect(names).not.toContain('Address');
   });
 
-  // 5. VolunteerApprovalStatus is included when provided
   test('VolunteerApprovalStatus is appended as a scalar field when provided', () => {
     const req: HouseVisitUpdateRequest = {
       fields: {
@@ -159,14 +159,12 @@ describe('House Visit Edit — buildHouseVisitUpdateFormData contract', () => {
     expect(values[0]).toBe('Selected');
   });
 
-  // 6. No manual Content-Type (FormData instance returned)
   test('buildHouseVisitUpdateFormData returns FormData without manual Content-Type', () => {
     const req: HouseVisitUpdateRequest = { fields: { StudentName: 'Test' } };
     const fd = buildHouseVisitUpdateFormData(req);
     expect(fd).toBeInstanceOf(FormData);
   });
 
-  // Additional: null values are converted to empty strings
   test('Null field values are converted to empty strings', () => {
     const req: HouseVisitUpdateRequest = {
       fields: {
@@ -178,5 +176,110 @@ describe('House Visit Edit — buildHouseVisitUpdateFormData contract', () => {
     const names = getFormFieldNames(fd);
     expect(names).toContain('StudentName');
     expect(names).toContain('Address');
+  });
+
+  test('Blank VisitDate and DeclarationDate are omitted to avoid 500 FormatException', () => {
+    const req: HouseVisitUpdateRequest = {
+      fields: {
+        StudentName: 'Payana Student',
+        VisitDate: '',
+        DeclarationDate: '   ',
+      },
+    };
+    const fd = buildHouseVisitUpdateFormData(req);
+    const names = getFormFieldNames(fd);
+    expect(names).toContain('StudentName');
+    expect(names).not.toContain('VisitDate');
+    expect(names).not.toContain('DeclarationDate');
+  });
+});
+
+describe('Professional House Visit Edit — model JSON FormData contract', () => {
+  test('Serializes HouseVisitID, scalar fields, and FamilyMembers inside "model" JSON field', () => {
+    const req: HouseVisitUpdateRequest = {
+      fields: {
+        StudentName: 'Usha Test',
+        Address: 'Dharwad',
+        VisitDate: '',
+        Remarks: 'Updated house visit details',
+      },
+      familyMembers: [
+        { FamilyID: 1, Name: 'Ramesh', Relation: 'Father', MonthlyIncome: '12000' },
+        { FamilyID: 0, Name: 'Ignored', Relation: 'Other' },
+      ],
+      uploadedFiles: [
+        { uri: 'file://photo.jpg', name: 'photo.jpg', type: 'image/jpeg' },
+      ],
+    };
+
+    const fd = buildProfessionalHouseVisitUpdateFormData(23, req);
+    const names = getFormFieldNames(fd);
+    expect(names).toContain('model');
+    expect(names).toContain('UploadedFile');
+    expect(names).not.toContain('FamilyMembers');
+
+    const modelValues = getFormFieldValues(fd, 'model');
+    expect(modelValues).toHaveLength(1);
+    const parsed = JSON.parse(modelValues[0]);
+    expect(parsed.HouseVisitID).toBe(23);
+    expect(parsed.StudentName).toBe('Usha Test');
+    expect(parsed.Address).toBe('Dharwad');
+    expect(parsed.Remarks).toBe('Updated house visit details');
+    expect(parsed.VisitDate).toBeUndefined();
+    expect(parsed.FamilyMembers).toEqual([
+      {
+        FamilyID: 1,
+        HouseVisitID: 23,
+        Name: 'Ramesh',
+        Relation: 'Father',
+        MonthlyIncome: '12000',
+      },
+    ]);
+  });
+});
+
+describe('Semi-Professional House Visit Edit — indexed FamilyMembers contract', () => {
+  test('Serializes scalar fields and indexed FamilyMembers[i].* fields', () => {
+    const req: HouseVisitUpdateRequest = {
+      fields: {
+        StudentName: 'Usha Test',
+        Address: 'Dharwad',
+        VisitDate: '2026-12-04',
+        Remarks: 'Verified',
+      },
+      familyMembers: [
+        {
+          FamilyID: 1,
+          Name: 'Ramesh',
+          Relation: 'Father',
+          Age: '45',
+          Education: 'SSLC',
+          Occupation: 'Farmer',
+          MonthlyIncome: '12000',
+        },
+        { FamilyID: 0, Name: 'Skipped', Relation: 'Other' },
+      ],
+      uploadedFiles: [
+        { uri: 'file://house.jpg', name: 'house.jpg', type: 'image/jpeg' },
+      ],
+    };
+
+    const fd = buildSemiProfessionalHouseVisitUpdateFormData(req);
+    const names = getFormFieldNames(fd);
+    expect(names).toContain('StudentName');
+    expect(names).toContain('Address');
+    expect(names).toContain('Remarks');
+    expect(names).toContain('FamilyMembers[0].FamilyID');
+    expect(names).toContain('FamilyMembers[0].Name');
+    expect(names).toContain('FamilyMembers[0].Relation');
+    expect(names).toContain('FamilyMembers[0].Age');
+    expect(names).toContain('FamilyMembers[0].Education');
+    expect(names).toContain('FamilyMembers[0].Occupation');
+    expect(names).toContain('FamilyMembers[0].MonthlyIncome');
+    expect(names).not.toContain('FamilyMembers');
+    expect(names).not.toContain('FamilyMembers[1].FamilyID');
+    expect(names).toContain('UploadedFile');
+    expect(getFormFieldValues(fd, 'FamilyMembers[0].FamilyID')).toEqual(['1']);
+    expect(getFormFieldValues(fd, 'FamilyMembers[0].Name')).toEqual(['Ramesh']);
   });
 });

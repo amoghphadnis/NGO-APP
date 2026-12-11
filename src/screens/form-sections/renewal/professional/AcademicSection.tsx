@@ -17,6 +17,7 @@ import {
   RenewalProfessionalAcademicFormValues,
   renewalProfessionalAcademicSchema,
 } from '@/validation/renewalProfessionalSchemas';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const YEAR_OPTIONS = [1, 2, 3, 4] as const;
 
@@ -318,7 +319,8 @@ export default function RenewalProfessionalAcademicSection({ navigation }: any) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   radioGroupContainer: {
     marginVertical: spacing.sm,
   },
@@ -352,4 +354,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 4,
   },
-});
+}));

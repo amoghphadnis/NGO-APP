@@ -4,7 +4,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
-import { isDistrictScopedRole } from '@/utils/roleUtils';
+import { navigateToDashboard } from '@/utils/navigateToDashboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -20,6 +20,7 @@ import {
     TouchableOpacity,
     View,
 } from 'react-native';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function LoginScreen() {
   const login = useAuthStore((state) => state.login);
@@ -59,11 +60,7 @@ export default function LoginScreen() {
 
     if (success) {
       const currentUser = useAuthStore.getState().user;
-      if (currentUser && isDistrictScopedRole(currentUser.Role)) {
-        router.replace('/dashboard');
-      } else {
-        router.replace('/pdashboard');
-      }
+      navigateToDashboard(currentUser?.Role, 'replace');
     }
   };
 
@@ -220,7 +217,8 @@ export default function LoginScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.primary,
@@ -399,4 +397,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.textSecondary,
   },
-});
+}));

@@ -26,6 +26,7 @@ import {
   RegistrationFieldName,
 } from '@/utils/registrationValidation';
 import { getRegistrationRoleOptions, isDistrictScopedRole } from '@/utils/roleUtils';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const ROLE_OPTIONS = getRegistrationRoleOptions();
 
@@ -73,7 +74,7 @@ export default function RegisterScreen() {
       });
     }, 1000);
     const redirect = setTimeout(() => {
-      router.replace('/login');
+      router.dismissTo('/login' as any);
     }, 3000);
     return () => {
       clearInterval(interval);
@@ -163,7 +164,7 @@ export default function RegisterScreen() {
         </View>
         <TouchableOpacity
           style={styles.goLoginButton}
-          onPress={() => router.replace('/login')}
+          onPress={() => router.dismissTo('/login' as any)}
           activeOpacity={0.8}
         >
           <Text style={styles.goLoginText}>Go to Login now</Text>
@@ -386,7 +387,7 @@ export default function RegisterScreen() {
           {/* Secondary Login Button */}
           <TouchableOpacity
             style={styles.loginButton}
-            onPress={() => router.replace('/login')}
+            onPress={() => router.dismissTo('/login' as any)}
             activeOpacity={0.8}
           >
             <Ionicons
@@ -409,7 +410,8 @@ export default function RegisterScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.primary,
@@ -695,4 +697,4 @@ const styles = StyleSheet.create({
     fontWeight: platform.button.lg.fontWeight,
     color: colors.primary,
   },
-});
+}));

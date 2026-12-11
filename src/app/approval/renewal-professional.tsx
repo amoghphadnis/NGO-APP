@@ -1,14 +1,10 @@
 import RequireAuthentication from '@/components/auth/RequireAuthentication';
-import GenericApprovalListScreen from '@/screens/approval/GenericApprovalListScreen';
-import { renewalProfessionalApprovalApi } from '@/api/renewalProfessionalApprovalApi';
+import RenewalProfessionalApprovalScreen from '@/screens/approval/RenewalProfessionalApprovalScreen';
 
-export default function RenewalProfessionalApprovalScreen() {
+export default function RenewalProfessionalApprovalRoute() {
   return (
     <RequireAuthentication>
-      <GenericApprovalListScreen
-        title="Pending Professional Renewals"
-        api={renewalProfessionalApprovalApi}
-      />
+      <RenewalProfessionalApprovalScreen />
     </RequireAuthentication>
   );
 }

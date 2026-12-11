@@ -10,6 +10,7 @@ import VPDatePickerField from '@/components/common/VPDatePickerField';
 import { HouseVisitFormValues } from '@/validation/houseVisitSchemas';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface Props {
   control: Control<HouseVisitFormValues>;
@@ -109,7 +110,8 @@ export default function SectionABasicDetails({ control, errors }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     gap: spacing.md,
   },
@@ -120,4 +122,4 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     marginBottom: spacing.xs,
   },
-});
+}));

@@ -1,16 +1,26 @@
 /**
- * PUC Approval API Contract Tests
+ * PUC Approval Grid API Contract Tests
  *
- * Verifies:
- * 1. GET /students/getall — correct URL construction with optional query params
- * 2. GET /students/get/{id} — correct URL with path parameter
- * 3. POST /students/approve — correct URL with id + remark query params
- * 4. POST /students/reject — correct URL with id + remark query params
- * 5. Query key shapes for React Query
- * 6. Dropdown endpoints (genders, districts, areas)
+ * Verifies all 12 endpoints under /student-approval-grid:
+ * 1.  GET  /student-approval-grid/list
+ * 2.  POST /student-approval-grid/approve/{id}  ({ Remark })
+ * 3.  POST /student-approval-grid/reject/{id}   ({ Remark })
+ * 4.  POST /student-approval-grid/delete/{id}
+ * 5.  GET  /student-approval-grid/edit/{id}
+ * 6.  GET  /student-approval-grid/genders
+ * 7.  GET  /student-approval-grid/districts
+ * 8.  GET  /student-approval-grid/areas
+ * 9.  POST /student-approval-grid/import (FormData with file)
+ * 10. GET  /student-approval-grid/import-grid
+ * 11. POST /student-approval-grid/import-grid/approve/{id} ({ Remark })
+ * 12. POST /student-approval-grid/import-grid/reject/{id}  ({ Remark })
  */
 
-import { pucApprovalApi } from '@/api/pucApprovalApi';
+import {
+  pucApprovalApi,
+  resolveStudentMediaCandidates,
+  resolveStudentMediaUrl,
+} from '@/api/pucApprovalApi';
 
 // ── Mock the API client ──────────────────────────────────────────────────────
 
@@ -34,15 +44,15 @@ import api from '@/api/client';
 const mockGet = api.get as jest.MockedFunction<typeof api.get>;
 const mockPost = api.post as jest.MockedFunction<typeof api.post>;
 
-describe('PUC Approval API — Contract Tests', () => {
+describe('PUC Approval Grid API — Contract Tests', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  // ── 1. GET /students/getall ───────────────────────────────────────────────
+  // ── 1. GET /student-approval-grid/list ────────────────────────────────────
 
   describe('getApprovalList', () => {
-    test('calls GET /students/getall with no params', async () => {
+    test('calls GET /student-approval-grid/list with no params (unwrapped array)', async () => {
       mockGet.mockResolvedValue({
         data: [{ StudentID: 1, StudentName: 'Rahul', ApprovalStatus: 'Pending' }],
         status: 200,
@@ -51,180 +61,192 @@ describe('PUC Approval API — Contract Tests', () => {
 
       const result = await pucApprovalApi.getList();
 
-      expect(mockGet).toHaveBeenCalledWith('/students/getall');
+      expect(mockGet).toHaveBeenCalledWith('/student-approval-grid/list');
       expect(result).toHaveLength(1);
       expect(result[0].StudentID).toBe(1);
       expect(result[0].ApprovalStatus).toBe('Pending');
     });
 
-    test('calls GET /students/getall with role + userId for Branch Executives', async () => {
-      mockGet.mockResolvedValue({ data: [], status: 200, ok: true });
+    test('unwraps { success, data } wrapper and optional query params', async () => {
+      mockGet.mockResolvedValue({
+        data: {
+          success: true,
+          count: 1,
+          data: [
+            {
+              StudentID: 1,
+              StudentName: 'Rahul',
+              DOB: '2003-04-20T00:00:00',
+              GenderID: 1,
+              Gender: 'Male',
+              WhatsappNumber: '9876543210',
+              AlternateNumber: null,
+              Email: 'rahul@test.com',
+              Address: 'Bangalore',
+              Area: 'Urban',
+              District: 'Bangalore',
+              Taluk: 'North',
+              Pincode: '560001',
+              FatherName: 'Ramesh',
+              MotherName: 'Suma',
+              FatherOccupation: 'Farmer',
+              MotherOccupation: 'Teacher',
+              FamilyIncome: 500000,
+              FamilyMembers: 4,
+              Caste: 'OBC',
+              HouseType: 'Owned',
+              MonthlyRent: '0',
+              ReferenceSource: 'Website',
+              CourseName: 'B.Tech',
+              CollegeName: 'ABC College',
+              CollegeType: 'Private',
+              ExpectedFees: 75000,
+              Percentage: 92,
+              TotalMarks: 580,
+              Status: '1',
+              ApproveStatus: 'Pending',
+              StudentPhotoPath: 'photo.jpg',
+              SSLCMarksCardPath: 'sslc.pdf',
+              ElectricityBillPath: 'bill.pdf',
+              RationCardPath: 'ration.pdf',
+              IncomeCertificatePath: 'income.pdf',
+              FamilyPhotoPath: 'family.jpg',
+              HouseVideoPath: 'house.mp4',
+              HouseVisitLink: 'https://maps.google.com/?q=12.9,77.5',
+              Remarks: 'Eligible',
+            },
+          ],
+        },
+        status: 200,
+        ok: true,
+      });
 
-      await pucApprovalApi.getList({ role: 'Branch Executives', userId: 5 });
+      const result = await pucApprovalApi.getList({ role: 'Branch Executives', userId: 5 });
 
       expect(mockGet).toHaveBeenCalledWith(
-        '/students/getall?role=Branch+Executives&userId=5'
+        '/student-approval-grid/list?role=Branch+Executives&userId=5'
       );
-    });
-
-    test('returns array of PucApprovalStudent', async () => {
-      const mockData = [
-        {
-          StudentID: 1,
-          StudentName: 'Rahul',
-          DateOfBirth: '2003-04-20T00:00:00',
-          GenderID: 1,
-          GenderName: 'Male',
-          ContactNumber: '9876543210',
-          AlternateNumber: null,
-          Email: 'rahul@test.com',
-          Address: 'Bangalore',
-          AreaTypeName: 'Urban',
-          District: 'Bangalore',
-          Taluka: 'North',
-          PinCode: '560001',
-          FatherName: 'Ramesh',
-          MotherName: 'Suma',
-          FatherOccupation: 'Farmer',
-          MotherOccupation: 'Teacher',
-          FamilyIncome: 500000,
-          FamilyMembers: 4,
-          CategoryName: 'OBC',
-          HouseTypeName: 'Owned',
-          MonthlyRent: '0',
-          SourceName: 'Website',
-          CourseName: 'B.Tech',
-          CollegeName: 'ABC College',
-          CollegeTypeName: 'Private',
-          ExpectedFees: 75000,
-          SecuredPercentage: 92,
-          TotalMarks: 580,
-          Status: '1',
-          ApprovalStatus: 'Pending',
-          StudentPhotoPath: 'photo.jpg',
-          SSLCMarksCardPath: 'sslc.pdf',
-          ElectricityBillPath: 'bill.pdf',
-          RationCardPath: 'ration.pdf',
-          IncomeCertificatePath: 'income.pdf',
-          FamilyPhotoPath: 'family.jpg',
-          HouseVideoPath: 'house.mp4',
-          Remark: '',
-        },
-      ];
-      mockGet.mockResolvedValue({ data: mockData, status: 200, ok: true });
-
-      const result = await pucApprovalApi.getList();
-
       expect(result[0]).toMatchObject({
         StudentID: 1,
         StudentName: 'Rahul',
-        ApprovalStatus: 'Pending',
-        FamilyIncome: 500000,
+        GenderName: 'Male',
+        ContactNumber: '9876543210',
+        AreaTypeName: 'Urban',
+        Taluka: 'North',
+        PinCode: '560001',
+        CategoryName: 'OBC',
+        HouseTypeName: 'Owned',
+        SourceName: 'Website',
+        CollegeTypeName: 'Private',
         SecuredPercentage: 92,
+        ApprovalStatus: 'Pending',
+        HouseVisitLink: 'https://maps.google.com/?q=12.9,77.5',
+        Remark: 'Eligible',
       });
     });
   });
 
-  // ── 2. GET /students/get/{id} ─────────────────────────────────────────────
-
-  describe('getApprovalStudentById', () => {
-    test('calls GET /students/get/{id} with correct path', async () => {
-      mockGet.mockResolvedValue({
-        data: { StudentID: 1, StudentName: 'Rahul' },
-        status: 200,
-        ok: true,
-      });
-
-      await pucApprovalApi.getById(42);
-
-      expect(mockGet).toHaveBeenCalledWith('/students/get/42');
-    });
-  });
-
-  // ── 3. POST /students/approve ─────────────────────────────────────────────
+  // ── 2. POST /student-approval-grid/approve/{id} ───────────────────────────
 
   describe('approveStudent', () => {
-    test('calls POST /students/approve with id query param', async () => {
+    test('calls POST /student-approval-grid/approve/{id} with empty Remark by default', async () => {
       mockPost.mockResolvedValue({
-        data: { Success: true, Message: 'Student Approved Successfully', Data: null },
+        data: { success: true, message: 'Student Approved Successfully' },
         status: 200,
         ok: true,
       });
 
-      const result = await pucApprovalApi.approve(1);
+      const result = await pucApprovalApi.approve(101);
 
-      expect(mockPost).toHaveBeenCalledWith('/students/approve?id=1');
+      expect(mockPost).toHaveBeenCalledWith('/student-approval-grid/approve/101', { Remark: '' });
       expect(result.Success).toBe(true);
       expect(result.Message).toBe('Student Approved Successfully');
     });
 
-    test('calls POST /students/approve with id + remark query params', async () => {
+    test('calls POST /student-approval-grid/approve/{id} with Remark body', async () => {
       mockPost.mockResolvedValue({
         data: { Success: true, Message: 'Student Approved Successfully', Data: null },
         status: 200,
         ok: true,
       });
 
-      await pucApprovalApi.approve(1, 'Approved');
+      await pucApprovalApi.approve(101, 'Documents verified successfully');
 
-      expect(mockPost).toHaveBeenCalledWith('/students/approve?id=1&remark=Approved');
+      expect(mockPost).toHaveBeenCalledWith('/student-approval-grid/approve/101', {
+        Remark: 'Documents verified successfully',
+      });
     });
   });
 
-  // ── 4. POST /students/reject ──────────────────────────────────────────────
+  // ── 3. POST /student-approval-grid/reject/{id} ────────────────────────────
 
   describe('rejectStudent', () => {
-    test('calls POST /students/reject with id query param', async () => {
+    test('calls POST /student-approval-grid/reject/{id} with Remark body', async () => {
       mockPost.mockResolvedValue({
-        data: { Success: true, Message: 'Student Rejected Successfully', Data: null },
+        data: { success: true, message: 'Student Rejected Successfully' },
         status: 200,
         ok: true,
       });
 
-      const result = await pucApprovalApi.reject(1);
+      const result = await pucApprovalApi.reject(101, 'Documents missing');
 
-      expect(mockPost).toHaveBeenCalledWith('/students/reject?id=1');
+      expect(mockPost).toHaveBeenCalledWith('/student-approval-grid/reject/101', {
+        Remark: 'Documents missing',
+      });
       expect(result.Success).toBe(true);
       expect(result.Message).toBe('Student Rejected Successfully');
     });
+  });
 
-    test('calls POST /students/reject with id + remark query params', async () => {
+  // ── 4. POST /student-approval-grid/delete/{id} ────────────────────────────
+
+  describe('deleteStudent', () => {
+    test('calls POST /student-approval-grid/delete/{id}', async () => {
       mockPost.mockResolvedValue({
-        data: { Success: true, Message: 'Student Rejected Successfully', Data: null },
+        data: { success: true, message: 'Student Deleted Successfully' },
         status: 200,
         ok: true,
       });
 
-      await pucApprovalApi.reject(1, 'Documents missing');
+      const result = await pucApprovalApi.delete(101);
 
-      expect(mockPost).toHaveBeenCalledWith('/students/reject?id=1&remark=Documents+missing');
+      expect(mockPost).toHaveBeenCalledWith('/student-approval-grid/delete/101');
+      expect(result.Success).toBe(true);
+      expect(result.Message).toBe('Student Deleted Successfully');
+    });
+
+    test('throws when server returns success: false with HTTP 200', async () => {
+      mockPost.mockResolvedValue({
+        data: { success: false, message: 'Student not found.' },
+        status: 200,
+        ok: true,
+      });
+
+      await expect(pucApprovalApi.delete(999)).rejects.toThrow('Student not found.');
     });
   });
 
-  // ── 5. Query keys ─────────────────────────────────────────────────────────
+  // ── 5. GET /student-approval-grid/edit/{id} ───────────────────────────────
 
-  describe('queryKeys', () => {
-    test('list query key without params', () => {
-      expect(pucApprovalApi.queryKeys.list()).toEqual(['pucApproval', 'list', undefined]);
-    });
+  describe('getApprovalStudentById', () => {
+    test('calls GET /student-approval-grid/edit/{id} and unwraps data', async () => {
+      mockGet.mockResolvedValue({
+        data: { data: { StudentID: 42, StudentName: 'Rahul' } },
+        status: 200,
+        ok: true,
+      });
 
-    test('list query key with params', () => {
-      expect(pucApprovalApi.queryKeys.list({ role: 'Admin' })).toEqual([
-        'pucApproval',
-        'list',
-        { role: 'Admin' },
-      ]);
-    });
+      const detail = await pucApprovalApi.getById(42);
 
-    test('detail query key', () => {
-      expect(pucApprovalApi.queryKeys.detail(42)).toEqual(['pucApproval', 'detail', 42]);
+      expect(mockGet).toHaveBeenCalledWith('/student-approval-grid/edit/42');
+      expect(detail.StudentID).toBe(42);
     });
   });
 
-  // ── 6. Dropdown endpoints ─────────────────────────────────────────────────
+  // ── 6-8. Dropdown endpoints ───────────────────────────────────────────────
 
   describe('Dropdown endpoints', () => {
-    test('getGenders calls GET /students/genders', async () => {
+    test('getGenders calls GET /student-approval-grid/genders', async () => {
       mockGet.mockResolvedValue({
         data: [{ Id: 1, Name: 'Male' }],
         status: 200,
@@ -233,33 +255,164 @@ describe('PUC Approval API — Contract Tests', () => {
 
       const result = await pucApprovalApi.getGenders();
 
-      expect(mockGet).toHaveBeenCalledWith('/students/genders');
-      expect(result[0].Id).toBe(1);
-      expect(result[0].Name).toBe('Male');
+      expect(mockGet).toHaveBeenCalledWith('/student-approval-grid/genders');
+      expect(result[0]).toEqual({ Id: 1, Name: 'Male' });
     });
 
-    test('getDistricts calls GET /students/districts', async () => {
+    test('getDistricts calls GET /student-approval-grid/districts', async () => {
       mockGet.mockResolvedValue({
-        data: [{ Id: 1, Name: 'Bangalore' }],
+        data: { data: [{ id: 2, name: 'Dharwad' }] },
         status: 200,
         ok: true,
       });
 
-      await pucApprovalApi.getDistricts();
+      const result = await pucApprovalApi.getDistricts();
 
-      expect(mockGet).toHaveBeenCalledWith('/students/districts');
+      expect(mockGet).toHaveBeenCalledWith('/student-approval-grid/districts');
+      expect(result[0]).toEqual({ Id: 2, Name: 'Dharwad' });
     });
 
-    test('getAreas calls GET /students/areas', async () => {
+    test('getAreas calls GET /student-approval-grid/areas', async () => {
       mockGet.mockResolvedValue({
-        data: [{ Id: 1, Name: 'Urban' }],
+        data: [{ Value: 1, Text: 'Urban' }],
         status: 200,
         ok: true,
       });
 
-      await pucApprovalApi.getAreas();
+      const result = await pucApprovalApi.getAreas();
 
-      expect(mockGet).toHaveBeenCalledWith('/students/areas');
+      expect(mockGet).toHaveBeenCalledWith('/student-approval-grid/areas');
+      expect(result[0]).toEqual({ Id: 1, Name: 'Urban' });
+    });
+  });
+
+  // ── 9-12. Excel Import APIs ───────────────────────────────────────────────
+
+  describe('Excel import endpoints', () => {
+    test('importExcel posts FormData with file key to /student-approval-grid/import', async () => {
+      mockPost.mockResolvedValue({
+        data: { success: true, message: 'Imported 5 records' },
+        status: 200,
+        ok: true,
+      });
+
+      const result = await pucApprovalApi.importExcel({
+        uri: 'file:///tmp/students.xlsx',
+        name: 'students.xlsx',
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      });
+
+      expect(mockPost).toHaveBeenCalledTimes(1);
+      const [path, body] = mockPost.mock.calls[0];
+      expect(path).toBe('/student-approval-grid/import');
+      expect(body).toBeInstanceOf(FormData);
+      expect(result.Success).toBe(true);
+      expect(result.Message).toBe('Imported 5 records');
+    });
+
+    test('getImportGrid calls GET /student-approval-grid/import-grid', async () => {
+      mockGet.mockResolvedValue({
+        data: {
+          data: [
+            {
+              ImportID: 10,
+              StudentName: 'Imported Student',
+              EmailAddress: 'imported@example.com',
+              Place: 'Rural',
+              CasteCategory: 'OBC',
+              Course: 'Science',
+              Approve: 'Approved',
+              Timestamp: '2026-08-28 10:30:00',
+              ImportedDate: '2026-08-28T10:35:00',
+            },
+          ],
+        },
+        status: 200,
+        ok: true,
+      });
+
+      const rows = await pucApprovalApi.getImportGrid();
+
+      expect(mockGet).toHaveBeenCalledWith('/student-approval-grid/import-grid');
+      expect(rows[0].ImportID).toBe(10);
+      expect(rows[0].StudentName).toBe('Imported Student');
+      expect(rows[0].Email).toBe('imported@example.com');
+      expect(rows[0].AreaTypeName).toBe('Rural');
+      expect(rows[0].CategoryName).toBe('OBC');
+      expect(rows[0].CourseName).toBe('Science');
+      expect(rows[0].ApprovalStatus).toBe('Approved');
+      expect(rows[0].Timestamp).toBe('2026-08-28 10:30:00');
+      expect(rows[0].ImportedDate).toBe('2026-08-28T10:35:00');
+    });
+
+    test('approveImported calls POST /student-approval-grid/import-grid/approve/{id}', async () => {
+      mockPost.mockResolvedValue({
+        data: { success: true, message: 'Imported Student Approved' },
+        status: 200,
+        ok: true,
+      });
+
+      await pucApprovalApi.approveImported(10, 'Verified');
+
+      expect(mockPost).toHaveBeenCalledWith('/student-approval-grid/import-grid/approve/10', {
+        Remark: 'Verified',
+      });
+    });
+
+    test('rejectImported calls POST /student-approval-grid/import-grid/reject/{id}', async () => {
+      mockPost.mockResolvedValue({
+        data: { success: true, message: 'Imported Student Rejected' },
+        status: 200,
+        ok: true,
+      });
+
+      await pucApprovalApi.rejectImported(10, 'Duplicate row');
+
+      expect(mockPost).toHaveBeenCalledWith('/student-approval-grid/import-grid/reject/10', {
+        Remark: 'Duplicate row',
+      });
+    });
+  });
+
+  // ── Query keys & Media URL helper ─────────────────────────────────────────
+
+  describe('queryKeys & resolveStudentMediaUrl', () => {
+    test('query key shapes', () => {
+      expect(pucApprovalApi.queryKeys.list()).toEqual(['pucApproval', 'list', undefined]);
+      expect(pucApprovalApi.queryKeys.list({ role: 'Admin' })).toEqual([
+        'pucApproval',
+        'list',
+        { role: 'Admin' },
+      ]);
+      expect(pucApprovalApi.queryKeys.detail(42)).toEqual(['pucApproval', 'detail', 42]);
+      expect(pucApprovalApi.queryKeys.importGrid()).toEqual(['pucApproval', 'importGrid']);
+    });
+
+    test('resolveStudentMediaUrl keeps absolute URLs and resolves relative paths', () => {
+      expect(resolveStudentMediaUrl(null)).toBeNull();
+      expect(resolveStudentMediaUrl('  ')).toBeNull();
+      expect(resolveStudentMediaUrl('https://example.com/a.pdf')).toBe('https://example.com/a.pdf');
+      expect(resolveStudentMediaUrl('~/Uploads/photo.jpg')).toBe(
+        'https://vpwebservices.testserver.envisage-workflow.in/Uploads/photo.jpg'
+      );
+      expect(resolveStudentMediaUrl('/Uploads/marks.pdf')).toBe(
+        'https://vpwebservices.testserver.envisage-workflow.in/Uploads/marks.pdf'
+      );
+    });
+
+    test('resolveStudentMediaCandidates resolves /VPUploads/ for bare filenames and falls back across origins', () => {
+      expect(resolveStudentMediaCandidates('/Uploads/house.mp4')).toEqual([
+        'https://vpwebservices.testserver.envisage-workflow.in/Uploads/house.mp4',
+        'https://testserver.envisage-workflow.in/Uploads/house.mp4',
+      ]);
+      expect(resolveStudentMediaCandidates('house.mp4')).toEqual([
+        'https://testserver.envisage-workflow.in/VPUploads/house.mp4',
+        'https://vpwebservices.testserver.envisage-workflow.in/VPUploads/house.mp4',
+        'https://testserver.envisage-workflow.in/Uploads/house.mp4',
+        'https://vpwebservices.testserver.envisage-workflow.in/Uploads/house.mp4',
+        'https://vpwebservices.testserver.envisage-workflow.in/house.mp4',
+        'https://testserver.envisage-workflow.in/house.mp4',
+      ]);
     });
   });
 });
@@ -392,5 +545,18 @@ describe('field-work role checks', () => {
     expect(isDistrictScopedRole('Account Manager')).toBe(false);
     expect(isDistrictScopedRole('Program Manager')).toBe(false);
     expect(isDistrictScopedRole('Resource Mobilisation')).toBe(false);
+  });
+});
+
+describe('resolveStudentMediaCandidates — folder hints', () => {
+  test('prioritizes HouseDocUploads on website origin when passed preferredFolders', () => {
+    const urls = resolveStudentMediaCandidates('house1.jpg', ['HouseDocUploads', 'Uploads']);
+    expect(urls[0]).toBe('https://testserver.envisage-workflow.in/HouseDocUploads/house1.jpg');
+    expect(urls).toContain('https://testserver.envisage-workflow.in/Uploads/house1.jpg');
+  });
+
+  test('prioritizes website origin for explicit ~/HouseDocUploads/ paths', () => {
+    const urls = resolveStudentMediaCandidates('~/HouseDocUploads/doc.pdf');
+    expect(urls[0]).toBe('https://testserver.envisage-workflow.in/HouseDocUploads/doc.pdf');
   });
 });

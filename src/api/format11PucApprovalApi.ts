@@ -1,16 +1,16 @@
 /**
  * Format 1.1 PUC Student Approval API
  *
- * Maps to web menu: Approval/Reject → "Format 1.1 PUC-I Student Approval/Reject"
- * (legacy /VP_Format1_1PUC_Grid/Format1_1PUC_Grid)
+ * Controller: VP_Format1_1PUC_GridAPIController
+ * Maps to web menu: Approval/Reject -> "Format 1.1 PUC-I Student Approval/Reject"
  *
  * Base Route: /api/format1-1-puc
  *
- * Endpoints:
- *   GET  /api/format1-1-puc/list            → { success, count, data: [...] } or Format1_1PUCModel[]
- *   POST /api/format1-1-puc/approve/{id}    → { success, message }  body: { Remark }
- *   POST /api/format1-1-puc/reject/{id}     → { success, message }  body: { Remark }
- *   DELETE /api/format1-1-puc/delete/{id}   → { success, message }
+ * Endpoints (4):
+ *   1. GET    /api/format1-1-puc/list         -> { success, count, data: [...] } or array
+ *   2. POST   /api/format1-1-puc/approve/{id} -> { success, message }  body: { StudentFormat1ID, Remark }
+ *   3. POST   /api/format1-1-puc/reject/{id}  -> { success, message }  body: { StudentFormat1ID, Remark }
+ *   4. DELETE /api/format1-1-puc/delete/{id}  -> { success, message }  (soft delete: Status = 0)
  *
  * All endpoints require JWT authentication.
  * Branch Executives are scoped to their mapped districts server-side.
@@ -58,6 +58,30 @@ export interface RawFormat11PucApprovalStudent {
   Remark: string | null;
 }
 
+function unwrapArray(payload: unknown): RawFormat11PucApprovalStudent[] {
+  if (Array.isArray(payload)) return payload as RawFormat11PucApprovalStudent[];
+  if (payload && typeof payload === 'object') {
+    const obj = payload as Record<string, unknown>;
+    const candidate = obj.data ?? obj.Data ?? obj.items ?? obj.Items;
+    if (Array.isArray(candidate)) return candidate as RawFormat11PucApprovalStudent[];
+  }
+  return [];
+}
+
+function assertMutationSuccess(payload: unknown, fallbackMessage: string): ApprovalMutationResponse {
+  const data = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
+  const success = Boolean(data.success ?? data.Success ?? true);
+  const message = String(data.message ?? data.Message ?? fallbackMessage);
+  if (!success) {
+    throw new Error(message || fallbackMessage);
+  }
+  return {
+    ...data,
+    success,
+    message,
+  };
+}
+
 function mapToApprovalStudent(raw: RawFormat11PucApprovalStudent): ApprovalStudent {
   return {
     id: raw.StudentFormat1ID,
@@ -81,17 +105,22 @@ function mapToApprovalStudent(raw: RawFormat11PucApprovalStudent): ApprovalStude
 
 export async function getFormat11PucApprovalList(): Promise<ApprovalStudent[]> {
   const response = await api.get(`${BASE_URL}/list`);
-  const rawData = response.data;
-  const list: RawFormat11PucApprovalStudent[] = Array.isArray(rawData)
-    ? rawData
-    : Array.isArray(rawData?.data)
-      ? rawData.data
-      : Array.isArray(rawData?.Data)
-        ? rawData.Data
-        : [];
-  return list.map(mapToApprovalStudent);
+  return unwrapArray(response.data).map(mapToApprovalStudent);
 }
 
+/**
+ * 1. Fetch full Format 1.1 PUC student records (all columns + document paths).
+ * GET /api/format1-1-puc/list
+ */
+export async function getFormat11PucFullList(): Promise<RawFormat11PucApprovalStudent[]> {
+  const response = await api.get(`${BASE_URL}/list`);
+  return unwrapArray(response.data);
+}
+
+/**
+ * 2. Approve a Format 1.1 PUC student.
+ * POST /api/format1-1-puc/approve/{id}
+ */
 export async function approveFormat11PucStudent(
   id: number,
   remark?: string
@@ -100,9 +129,13 @@ export async function approveFormat11PucStudent(
     StudentFormat1ID: id,
     Remark: remark || '',
   });
-  return response.data as ApprovalMutationResponse;
+  return assertMutationSuccess(response.data, 'Format 1.1 PUC student approved successfully.');
 }
 
+/**
+ * 3. Reject a Format 1.1 PUC student.
+ * POST /api/format1-1-puc/reject/{id}
+ */
 export async function rejectFormat11PucStudent(
   id: number,
   remark?: string
@@ -111,14 +144,29 @@ export async function rejectFormat11PucStudent(
     StudentFormat1ID: id,
     Remark: remark || '',
   });
-  return response.data as ApprovalMutationResponse;
+  return assertMutationSuccess(response.data, 'Format 1.1 PUC student rejected successfully.');
+}
+
+/**
+ * 4. Soft-delete a Format 1.1 PUC student (Status = 0).
+ * DELETE /api/format1-1-puc/delete/{id}
+ */
+export async function deleteFormat11PucStudent(id: number): Promise<ApprovalMutationResponse> {
+  const response = await api.delete(`${BASE_URL}/delete/${id}`);
+  return assertMutationSuccess(response.data, 'Format 1.1 PUC student deleted successfully.');
 }
 
 export const format11PucApprovalApi = {
   getList: getFormat11PucApprovalList,
+  getFullList: getFormat11PucFullList,
   approve: approveFormat11PucStudent,
   reject: rejectFormat11PucStudent,
+  delete: deleteFormat11PucStudent,
 
   queryKey: ['format11PucApproval', 'list'] as const,
+  queryKeys: {
+    list: ['format11PucApproval', 'list'] as const,
+    fullList: ['format11PucApproval', 'fullList'] as const,
+  },
   invalidatePrefix: 'format11PucApproval',
 };

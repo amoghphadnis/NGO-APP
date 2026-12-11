@@ -90,7 +90,7 @@ export interface PucFormat11DropdownsResponse {
 export const PUC_FORMAT11_FILE_FIELDS = [
   'StudentSelfie',
   'SSLCMarksCard',
-  'FeeReceipts',
+  'FeeReceipt',
   'BankPassbook',
   'AadhaarCard',
 ] as const;
@@ -310,4 +310,274 @@ export type PayanaUpdateFields = Partial<
 export interface PayanaUpdateRequest {
   fields: PayanaUpdateFields;
   files?: Partial<Record<PayanaEditFileField, DocumentFile>>;
+}
+
+// ============================================================================
+// VP PUC Student Edit (/api/edit-vp-student/puc/*)
+// ============================================================================
+
+export const PUC_VP_FILE_FIELDS = [
+  'SSLCMarksCard',
+  'StudentPhoto',
+  'ElectricityBill',
+  'RationCards',
+  'IncomeCertificate',
+  'FamilyPhoto',
+  'HouseVideo',
+] as const;
+export type PucVpFileField = (typeof PUC_VP_FILE_FIELDS)[number];
+
+export interface PucVpStudentDto {
+  StudentID: number;
+  StudentName: string | null;
+  DateOfBirth: string | null;
+  GenderID: number | null;
+  ContactNumber: string | null;
+  AlternateNumber: string | null;
+  Email: string | null;
+  Address: string | null;
+  AreaTypeID: number | null;
+  DistrictID: number | null;
+  Taluka: string | null;
+  PinCode: string | null;
+  FatherName: string | null;
+  MotherName: string | null;
+  FatherOccupationID: number | null;
+  MotherOccupationID: number | null;
+  FamilyIncome: number | null;
+  FamilyMembers: number | null;
+  CasteCategoryID: number | null;
+  HouseTypeID: number | null;
+  MonthlyRent: string | number | null;
+  ReferenceSourceID: number | null;
+  ReferenceSourceOther: string | null;
+  CourseID: number | null;
+  CollegeName: string | null;
+  CollegeTypeID: number | null;
+  ExpectedFees: number | null;
+  SecuredPercentage: number | null;
+  TotalMarks: number | null;
+  HouseVisitLink: string | null;
+  StudentPhotoPath: string | null;
+  SSLCMarksCardPath: string | null;
+  ElectricityBillPath: string | null;
+  RationCardPath: string | null;
+  IncomeCertificatePath: string | null;
+  FamilyPhotoPath: string | null;
+  HouseVideoPath: string | null;
+}
+
+export interface PucVpDropdownOption {
+  id: number;
+  name: string;
+}
+
+export interface PucVpDropdownsNormalized {
+  genders: PucVpDropdownOption[];
+  areaTypes: PucVpDropdownOption[];
+  districts: PucVpDropdownOption[];
+  fatherOccupations: PucVpDropdownOption[];
+  motherOccupations: PucVpDropdownOption[];
+  casteCategories: PucVpDropdownOption[];
+  houseTypes: PucVpDropdownOption[];
+  referenceSources: PucVpDropdownOption[];
+  courses: PucVpDropdownOption[];
+  collegeTypes: PucVpDropdownOption[];
+}
+
+export type PucVpUpdateFields = Partial<
+  Omit<
+    PucVpStudentDto,
+    | 'StudentID'
+    | 'StudentPhotoPath'
+    | 'SSLCMarksCardPath'
+    | 'ElectricityBillPath'
+    | 'RationCardPath'
+    | 'IncomeCertificatePath'
+    | 'FamilyPhotoPath'
+    | 'HouseVideoPath'
+  >
+>;
+
+export interface PucVpUpdateRequest {
+  fields: PucVpUpdateFields;
+  files?: Partial<Record<PucVpFileField, DocumentFile>>;
+}
+
+// ============================================================================
+// Semi Professional (/api/semi-professional-students/*)
+// ============================================================================
+
+export interface SemiProfessionalStudentEditDto {
+  ApplicationID: number;
+  Email: string | null;
+  StudentName: string | null;
+  DOB: string | null;
+  ContactNumber: string | null;
+  AlternateNumber: string | null;
+  ResidentialAddress: string | null;
+  GoogleMapLink: string | null;
+  AreaTypeID: number | null;
+  DistrictID: number | null;
+  OtherDistrict: string | null;
+  GenderID: number | null;
+  CasteCategoryID: number | null;
+  FatherName: string | null;
+  MotherName: string | null;
+  FatherOccupationID: number | null;
+  MotherOccupationID: number | null;
+  FamilyMembers: number | null;
+  HouseTypeID: number | null;
+  MonthlyRent: number | null;
+  FamilyIncome: number | null;
+  PUPercentage: number | null;
+  CETRank: string | number | null;
+  PTRank: string | number | null;
+  CourseApplying: string | null;
+  CourseStream: string | null;
+  StudentSelfiePath: string | null;
+  CETRankSheetPath: string | null;
+  PTRankSheetPath: string | null;
+  DwellingUnitPhotoPath: string | null;
+  MarksSheet12Path: string | null;
+  HouseVideoPath: string | null;
+  ElectricityBillPath: string | null;
+  IncomeCertificatePath: string | null;
+  RationCardPath: string | null;
+}
+
+export interface SemiProfessionalDropdownsNormalized {
+  areas: IdNameDto[];
+  districts: IdNameDto[];
+  genders: IdNameDto[];
+  castes: IdNameDto[];
+  fatherOccupations: IdNameDto[];
+  motherOccupations: IdNameDto[];
+  houseTypes: IdNameDto[];
+}
+
+export const SEMI_PROFESSIONAL_EDIT_FILE_FIELDS = [
+  'StudentSelfiePath',
+  'CETRankSheetPath',
+  'PTRankSheetPath',
+  'DwellingUnitPhotoPath',
+  'MarksSheet12Path',
+  'HouseVideoPath',
+  'ElectricityBillPath',
+  'IncomeCertificatePath',
+  'RationCardPath',
+] as const;
+export type SemiProfessionalEditFileField = (typeof SEMI_PROFESSIONAL_EDIT_FILE_FIELDS)[number];
+
+/** POST /api/semi-professional-students/{id}/update — ApplicationID goes in URL, fields optional. */
+export type SemiProfessionalUpdateFields = Partial<
+  Omit<
+    SemiProfessionalStudentEditDto,
+    | 'ApplicationID'
+    | 'StudentSelfiePath'
+    | 'CETRankSheetPath'
+    | 'PTRankSheetPath'
+    | 'DwellingUnitPhotoPath'
+    | 'MarksSheet12Path'
+    | 'HouseVideoPath'
+    | 'ElectricityBillPath'
+    | 'IncomeCertificatePath'
+    | 'RationCardPath'
+  >
+>;
+
+export interface SemiProfessionalUpdateRequest {
+  fields: SemiProfessionalUpdateFields;
+  files?: Partial<Record<SemiProfessionalEditFileField, DocumentFile>>;
+}
+
+// ============================================================================
+// VP Professional Student Edit (/api/edit-vp-student/professional/*)
+// ============================================================================
+
+export const PROFESSIONAL_VP_FILE_FIELDS = [
+  'PUCMarksCard',
+  'IncomeCertificate',
+  'RationCardPath',
+  'ElectricityBillPath',
+  'CollegeIDPath',
+  'StudentPhotoPath',
+  'AadharCard',
+] as const;
+export type ProfessionalVpFileField = (typeof PROFESSIONAL_VP_FILE_FIELDS)[number];
+
+export interface ProfessionalVpStudentDto {
+  StudentID: number;
+  StudentName: string | null;
+  Email: string | null;
+  DateOfBirth: string | null;
+  MobileNumber: string | null;
+  AlternateNumber: string | null;
+  Address: string | null;
+  DistrictID: number | null;
+  OtherDistrict: string | null;
+  Taluka: string | null;
+  PinCode: string | null;
+  GenderID: number | null;
+  Gender: string | null;
+  CasteCategoryID: number | null;
+  AreaTypeID: number | null;
+  FatherName: string | null;
+  MotherName: string | null;
+  FatherOccupationID: number | null;
+  MotherOccupationID: number | null;
+  FamilyMembers: number | null;
+  FamilyIncome: number | null;
+  ParentBankBalance: number | null;
+  PUPercentage: number | null;
+  CET_NEET_Rank: string | null;
+  CourseID: number | null;
+  CourseStream: string | null;
+  CollegeName: string | null;
+  CollegeTypeID: number | null;
+  CollegeFees: number | null;
+  CollegeContactNumber: string | null;
+  AccountHolderName: string | null;
+  AccountNumber: string | null;
+  IFSCCode: string | null;
+  BankName: string | null;
+  BranchName: string | null;
+  HouseVisitLink: string | null;
+  PUCMarksCardPath: string | null;
+  IncomeCertificatePath: string | null;
+  RationCardPath: string | null;
+  ElectricityBillPath: string | null;
+  CollegeIDPath: string | null;
+  StudentPhotoPath: string | null;
+  AadharCardPath: string | null;
+}
+
+export interface ProfessionalVpDropdownsNormalized {
+  genders: IdNameDto[];
+  districts: IdNameDto[];
+  areas: IdNameDto[];
+  castes: IdNameDto[];
+  courses: IdNameDto[];
+  collegeTypes: IdNameDto[];
+  fatherOccupations: IdNameDto[];
+  motherOccupations: IdNameDto[];
+}
+
+export type ProfessionalVpUpdateFields = Partial<
+  Omit<
+    ProfessionalVpStudentDto,
+    | 'StudentID'
+    | 'PUCMarksCardPath'
+    | 'IncomeCertificatePath'
+    | 'RationCardPath'
+    | 'ElectricityBillPath'
+    | 'CollegeIDPath'
+    | 'StudentPhotoPath'
+    | 'AadharCardPath'
+  >
+>;
+
+export interface ProfessionalVpUpdateRequest {
+  fields: ProfessionalVpUpdateFields;
+  files?: Partial<Record<ProfessionalVpFileField, DocumentFile>>;
 }

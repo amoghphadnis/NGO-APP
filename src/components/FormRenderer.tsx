@@ -4,6 +4,7 @@ import { Alert, BackHandler, Text, View } from 'react-native';
 import { getFormConfig } from '../forms/shared/registry';
 import { getDraft } from '../services/draftStorage';
 import { useFormEngineStore } from '../store/useFormEngineStore';
+import { getInterTextStyle } from '../theme/interFont';
 
 // Import shared/professional form section components
 import ProfAcademicSection from '../screens/form-sections/professional/AcademicSection';
@@ -275,7 +276,7 @@ export default function FormRenderer({ navigation, route }: FormRendererProps) {
     console.error('Failed to get form config:', error);
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
-        <Text style={{ fontSize: 16, color: '#666', textAlign: 'center' }}>
+        <Text style={{ fontSize: 16, color: '#666', textAlign: 'center', ...getInterTextStyle('400') }}>
           Form configuration not found. Please try again.
         </Text>
       </View>
@@ -304,7 +305,7 @@ export default function FormRenderer({ navigation, route }: FormRendererProps) {
   if (!ComponentToRender) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <Text>Step {currentStepId} - Component coming soon</Text>
+        <Text style={getInterTextStyle('400')}>Step {currentStepId} - Component coming soon</Text>
       </View>
     );
   }

@@ -2,6 +2,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface ProgressHeaderProps {
   step: number;
@@ -29,7 +30,8 @@ export default function ProgressHeader({ step, total, remainingSteps }: Progress
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     marginBottom: spacing.sm + 4,
   },
@@ -48,4 +50,4 @@ const styles = StyleSheet.create({
     height: '100%',
     backgroundColor: colors.primary,
   },
-});
+}));

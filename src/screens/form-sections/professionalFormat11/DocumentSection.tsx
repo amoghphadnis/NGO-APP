@@ -12,6 +12,7 @@ import { pickDocument } from '@/utils/filePicker';
 import { getTotalUploadSizeBytes } from '@/utils/uploadSize';
 import { PROFESSIONAL_FORMAT11_UPLOAD_RULES } from '@/forms/professionalFormat11/uploads';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function ProfessionalFormat11DocumentSection({ navigation }: any) {
   const {
@@ -141,7 +142,8 @@ export default function ProfessionalFormat11DocumentSection({ navigation }: any)
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   topNoticeBanner: {
     backgroundColor: '#fef3c7',
     borderWidth: 1,
@@ -162,4 +164,4 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginBottom: 2,
   },
-});
+}));

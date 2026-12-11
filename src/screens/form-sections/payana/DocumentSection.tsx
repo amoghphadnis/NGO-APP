@@ -12,6 +12,7 @@ import { spacing } from '@/theme/spacing';
 import { pickDocument } from '@/utils/filePicker';
 import { getTotalUploadSizeBytes } from '@/utils/uploadSize';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const PAYANA_DOC_KEYS = [
   'latestMarksCard',
@@ -204,7 +205,8 @@ export default function PayanaDocumentSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   topNoticeBanner: {
     backgroundColor: '#fffbeb',
     borderWidth: 1,
@@ -224,4 +226,4 @@ const styles = StyleSheet.create({
     color: '#78350f',
     lineHeight: 18,
   },
-});
+}));

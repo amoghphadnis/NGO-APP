@@ -36,6 +36,7 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { canManageSettings } from '@/utils/roleUtils';
 import { safeGoBack } from '@/utils/navigateToDashboard';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -251,7 +252,8 @@ function EditDateModal({ setting, onClose, onSaved }: EditDateModalProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -419,4 +421,4 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.body,
     fontWeight: '600',
   },
-});
+}));

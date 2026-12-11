@@ -5,6 +5,7 @@ import { Alert, Platform, StyleSheet, Text, TouchableOpacity } from 'react-nativ
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { withInterFontStyles } from '@/theme/interFont';
 
 /** Prompt the user to confirm before logging out. */
 export function confirmLogout(onConfirm: () => void): void {
@@ -42,7 +43,8 @@ export default function LogoutButton({ onLogout }: LogoutButtonProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -61,4 +63,4 @@ const styles = StyleSheet.create({
     color: colors.error,
     fontWeight: '600',
   },
-});
+}));

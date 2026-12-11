@@ -2,6 +2,7 @@ import { DocumentFile, DocumentsMetaItem } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface FileUploadFieldProps {
   title: string;
@@ -157,7 +158,8 @@ export default function FileUploadField({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     marginBottom: spacing.md,
   },
@@ -340,4 +342,4 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
-});
+}));

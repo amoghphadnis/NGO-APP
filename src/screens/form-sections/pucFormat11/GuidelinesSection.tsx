@@ -13,6 +13,7 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { pucFormat11GuidelinesSchema } from '@/forms/pucFormat11/validation';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface GuidelinesFormData {
   guidelinesAccepted: boolean;
@@ -134,7 +135,8 @@ export default function PucFormat11GuidelinesSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   topNoticeBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -223,4 +225,4 @@ const styles = StyleSheet.create({
     color: colors.error,
     marginTop: spacing.xs,
   },
-});
+}));

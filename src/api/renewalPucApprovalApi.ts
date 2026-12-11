@@ -1,39 +1,30 @@
 /**
  * PUC Renewal Approval API
  *
- * Contract: RENEVAL PUC API CONTRACT.md
+ * Contract: RENEWAL PUC API CONTRACT.md
  * Base Route: /api/renewalpuc
  *
  * Endpoints:
- *   GET   /api/renewalpuc/list           → renewal list
- *   POST  /api/renewalpuc/approve/{id}   → approve with remark
- *   POST  /api/renewalpuc/reject/{id}    → reject with remark
+ *   GET   /api/renewalpuc/list                      -> renewal list
+ *   POST  /api/renewalpuc/approve/{id}              -> approve with remark
+ *   POST  /api/renewalpuc/reject/{id}               -> reject with remark
+ *   POST  /api/renewalpuc/delete/{id}               -> soft delete (Status = 0)
+ *   GET   /api/renewalpuc/import-grid               -> imported GoogleSheet_VP_Renewal rows
+ *   POST  /api/renewalpuc/import-grid/approve/{id}  -> approve imported student
+ *   POST  /api/renewalpuc/import-grid/reject/{id}   -> reject imported student
  *
  * All endpoints require JWT authentication.
  */
 
 import api from './client';
-import { ApprovalStudent } from '@/types/approval';
+import { assertMutationSuccess, unwrapArray } from './renewalApiHelpers';
+import { ApprovalMutationResponse, ApprovalStudent } from '@/types/approval';
+import {
+  RawRenewalPucImportedStudent,
+  RawRenewalPucStudent,
+} from '@/types/renewalApproval';
 
 const BASE_URL = '/renewalpuc';
-
-interface RawRenewalPucStudent {
-  Id: number;
-  ApplicantName: string;
-  Email: string | null;
-  VPID: string | null;
-  WhatsApp: string | null;
-  AlternateNumber: string | null;
-  District: number | null;
-  DistrictName: string | null;
-  Taluk: string | null;
-  Gender: string | null;
-  Course: string | null;
-  CollegeName: string | null;
-  CollegeType: string | null;
-  ApproveStatus: string;
-  Remark: string | null;
-}
 
 function mapToApprovalStudent(raw: RawRenewalPucStudent): ApprovalStudent {
   return {
@@ -41,12 +32,12 @@ function mapToApprovalStudent(raw: RawRenewalPucStudent): ApprovalStudent {
     studentName: raw.ApplicantName || 'Unknown',
     email: raw.Email,
     contactNumber: raw.WhatsApp || raw.AlternateNumber || null,
-    district: raw.DistrictName,
+    district: raw.DistrictName || raw.OtherDistrict || null,
     approvalStatus: raw.ApproveStatus || 'Pending',
     remark: raw.Remark,
     infoRows: [
       { label: 'VPID', value: raw.VPID },
-      { label: 'District', value: raw.DistrictName },
+      { label: 'District', value: raw.DistrictName || raw.OtherDistrict || null },
       { label: 'Course', value: raw.Course },
       { label: 'College', value: raw.CollegeName },
       { label: 'College Type', value: raw.CollegeType },
@@ -54,33 +45,64 @@ function mapToApprovalStudent(raw: RawRenewalPucStudent): ApprovalStudent {
   };
 }
 
-async function getList(): Promise<ApprovalStudent[]> {
+async function getFullList(): Promise<RawRenewalPucStudent[]> {
   const response = await api.get(`${BASE_URL}/list`);
-  const data = response.data;
-  const rows: RawRenewalPucStudent[] = data.data || data || [];
+  return unwrapArray<RawRenewalPucStudent>(response.data);
+}
+
+async function getList(): Promise<ApprovalStudent[]> {
+  const rows = await getFullList();
   return rows.map(mapToApprovalStudent);
 }
 
-async function approve(id: number, remark?: string): Promise<{ success: boolean; message: string }> {
+async function approve(id: number, remark?: string): Promise<ApprovalMutationResponse> {
   const response = await api.post(`${BASE_URL}/approve/${id}`, { Remark: remark || '' });
-  return {
-    success: response.data.success ?? response.data.Success ?? true,
-    message: response.data.message ?? response.data.Message ?? 'Approved',
-  };
+  return assertMutationSuccess(response.data, 'Student approved successfully.');
 }
 
-async function reject(id: number, remark?: string): Promise<{ success: boolean; message: string }> {
+async function reject(id: number, remark?: string): Promise<ApprovalMutationResponse> {
   const response = await api.post(`${BASE_URL}/reject/${id}`, { Remark: remark || '' });
-  return {
-    success: response.data.success ?? response.data.Success ?? true,
-    message: response.data.message ?? response.data.Message ?? 'Rejected',
-  };
+  return assertMutationSuccess(response.data, 'Student rejected successfully.');
+}
+
+async function deleteStudent(id: number): Promise<ApprovalMutationResponse> {
+  const response = await api.post(`${BASE_URL}/delete/${id}`);
+  return assertMutationSuccess(response.data, 'Renewal PUC deleted successfully.');
+}
+
+async function getImportedList(): Promise<RawRenewalPucImportedStudent[]> {
+  const response = await api.get(`${BASE_URL}/import-grid`);
+  return unwrapArray<RawRenewalPucImportedStudent>(response.data);
+}
+
+async function approveImported(id: number, remark?: string): Promise<ApprovalMutationResponse> {
+  const response = await api.post(`${BASE_URL}/import-grid/approve/${id}`, {
+    Remark: remark || '',
+  });
+  return assertMutationSuccess(response.data, 'Student approved successfully.');
+}
+
+async function rejectImported(id: number, remark?: string): Promise<ApprovalMutationResponse> {
+  const response = await api.post(`${BASE_URL}/import-grid/reject/${id}`, {
+    Remark: remark || '',
+  });
+  return assertMutationSuccess(response.data, 'Student rejected successfully.');
 }
 
 export const renewalPucApprovalApi = {
   getList,
+  getFullList,
   approve,
   reject,
+  delete: deleteStudent,
+  getImportedList,
+  approveImported,
+  rejectImported,
   queryKey: ['renewalPucApproval', 'list'] as const,
+  queryKeys: {
+    list: ['renewalPucApproval', 'list'] as const,
+    fullList: ['renewalPucApproval', 'fullList'] as const,
+    importedList: ['renewalPucApproval', 'importedList'] as const,
+  },
   invalidatePrefix: 'renewalPucApproval',
 };

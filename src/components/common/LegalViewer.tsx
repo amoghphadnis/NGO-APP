@@ -7,6 +7,7 @@ import { LEGAL_DOCUMENTS, LegalDocumentType } from '@/config/legal';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface LegalViewerProps {
   type: LegalDocumentType;
@@ -42,7 +43,8 @@ export default function LegalViewer({ type }: LegalViewerProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     backgroundColor: colors.background,
     flex: 1,
@@ -94,4 +96,4 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.caption,
     lineHeight: platform.normalize.lineHeight.caption,
   },
-});
+}));
