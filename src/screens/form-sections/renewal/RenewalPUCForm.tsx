@@ -36,6 +36,7 @@ import {
 import { pickDocument } from '@/utils/filePicker';
 import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { RenewalPucFormValues, renewalPucSchema } from '@/validation/renewalPucSchemas';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const GENDER_OPTIONS = ['Female', 'Male'] as const;
 const COLLEGE_TYPE_OPTIONS = ['Aided', 'Private', 'Government'] as const;
@@ -1308,7 +1309,8 @@ export default function RenewalPUCForm({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,
@@ -1684,4 +1686,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
-});
+}));

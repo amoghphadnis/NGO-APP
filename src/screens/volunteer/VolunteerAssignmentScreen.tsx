@@ -1,64 +1,85 @@
 /**
  * Volunteer Assignment Screen
  *
- * Uses the volunteerAssignmentApi to:
- * 1. Load districts
- * 2. Load students by district (pending house visit)
- * 3. Load volunteers by district
- * 4. Assign / Reassign / Cancel volunteer for a student
- *
- * Program-specific API differences (body casing, reassign method, cancel mode)
- * are handled by the API factory — this screen stays program-agnostic.
+ * Shared across all 4 programs (PUC, Payana, Professional, Semi Professional):
+ * 1. Select District via bottom-sheet picker
+ * 2. Filter by Status (All / Pending / Assigned / Visited) and Taluka
+ * 3. Assign / Reassign volunteer via bottom-sheet picker with integrated confirm CTA
+ * 4. Cancel assignment via confirmation modal
+ * 5. Completed house visits display a read-only "House Visit Completed" badge
  */
 
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    FlatList,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  FlatList,
+  Modal,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { houseVisitApi } from '@/api/houseVisitApi';
-import { houseVisitApprovalApis } from '@/api/houseVisitApprovalApi';
 import { VolunteerAssignmentApi } from '@/api/volunteerAssignmentApi';
 import AppFooter from '@/components/common/AppFooter';
+import EmptyState from '@/components/common/EmptyState';
 import AppTopBar from '@/components/layout/AppTopBar';
 import VolunteerPickerModal from '@/components/volunteer/VolunteerPickerModal';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
+import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { SelectListItemDto } from '@/types/payana';
 import {
-    AssignVolunteerRequest,
-    CancelVolunteerAssignmentRequest,
-    VOLUNTEER_ASSIGNMENT_SOURCES,
-    VolunteerAssignmentProgram,
-    VolunteerAssignmentStudentDto,
+  AssignVolunteerRequest,
+  CancelVolunteerAssignmentRequest,
+  VOLUNTEER_ASSIGNMENT_SOURCES,
+  VolunteerAssignmentProgram,
+  VolunteerAssignmentStudentDto,
 } from '@/types/volunteerAssignment';
 import { canAssignVolunteers } from '@/utils/roleUtils';
 
-// ── Program metadata ────────────────────────────────────────────────────────
+// ── Program metadata ─────────────────────────────────────────────────────────
 
 const PROGRAM_META: Record<
   VolunteerAssignmentProgram,
-  { title: string; icon: keyof typeof Ionicons.glyphMap }
+  { title: string; subtitle: string; icon: keyof typeof Ionicons.glyphMap }
 > = {
-  puc: { title: 'PUC — Volunteer Assignment', icon: 'school-outline' },
-  payana: { title: 'Payana — Volunteer Assignment', icon: 'bicycle-outline' },
-  professional: { title: 'Professional — Volunteer Assignment', icon: 'briefcase-outline' },
-  semiProfessional: { title: 'Semi Professional — Volunteer Assignment', icon: 'book-outline' },
+  puc: {
+    title: 'PUC — Volunteer Assignment',
+    subtitle: 'House Visit Volunteer Assignment',
+    icon: 'school-outline',
+  },
+  payana: {
+    title: 'Payana — Volunteer Assignment',
+    subtitle: 'House Visit Volunteer Assignment',
+    icon: 'bicycle-outline',
+  },
+  professional: {
+    title: 'Professional — Volunteer Assignment',
+    subtitle: 'House Visit Volunteer Assignment',
+    icon: 'briefcase-outline',
+  },
+  semiProfessional: {
+    title: 'Semi Professional — Volunteer Assignment',
+    subtitle: 'House Visit Volunteer Assignment',
+    icon: 'book-outline',
+  },
 };
+
+type StatusFilter = 'all' | 'pending' | 'assigned' | 'visited';
+
+interface ToastState {
+  type: 'success' | 'error';
+  message: string;
+}
 
 // ── Props ────────────────────────────────────────────────────────────────────
 
@@ -67,23 +88,42 @@ interface VolunteerAssignmentScreenProps {
   api: VolunteerAssignmentApi;
 }
 
+function resolveSource(
+  rawSource?: string | null,
+): (typeof VOLUNTEER_ASSIGNMENT_SOURCES)[number] {
+  if (rawSource?.trim().toLowerCase() === 'google sheet') return 'Google Sheet';
+  return 'New Student';
+}
+
 // ── Component ────────────────────────────────────────────────────────────────
 
 export default function VolunteerAssignmentScreen({
   program,
   api,
 }: VolunteerAssignmentScreenProps) {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const userCanAssign = canAssignVolunteers(user?.Role);
   const meta = PROGRAM_META[program];
 
-  const [selectedDistrictId, setSelectedDistrictId] = useState<number | undefined>();
-  const [showDistrictDropdown, setShowDistrictDropdown] = useState(false);
+  const [userSelectedDistrictId, setUserSelectedDistrictId] = useState<number | undefined>();
+  const [districtSheetVisible, setDistrictSheetVisible] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
+  const [talukaFilter, setTalukaFilter] = useState<string>('ALL');
+
   const [pickerVisible, setPickerVisible] = useState(false);
   const [activeStudent, setActiveStudent] = useState<VolunteerAssignmentStudentDto | null>(null);
   const [pickedVolunteerId, setPickedVolunteerId] = useState<number | null>(null);
+
+  const [cancelTarget, setCancelTarget] = useState<VolunteerAssignmentStudentDto | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
+
+  // Auto-hide toast feedback after 3.5 seconds
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3500);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   // ── Queries ──────────────────────────────────────────────────────────────
 
@@ -92,6 +132,24 @@ export default function VolunteerAssignmentScreen({
     queryFn: () => api.getDistricts(),
     staleTime: 5 * 60 * 1000,
   });
+
+  const districts = useMemo(() => districtsQuery.data?.data ?? [], [districtsQuery.data?.data]);
+
+  const userDistrict = user?.District;
+
+  const defaultDistrictId = useMemo(() => {
+    if (districts.length === 0) return undefined;
+    if (userDistrict) {
+      const match = districts.find(
+        (d: SelectListItemDto) =>
+          d.Text?.trim().toLowerCase() === userDistrict.trim().toLowerCase(),
+      );
+      if (match) return Number(match.Value);
+    }
+    return Number(districts[0].Value);
+  }, [districts, userDistrict]);
+
+  const selectedDistrictId = userSelectedDistrictId ?? defaultDistrictId;
 
   const studentsQuery = useQuery({
     queryKey: api.queryKeys.students(selectedDistrictId ?? 0),
@@ -113,71 +171,116 @@ export default function VolunteerAssignmentScreen({
     queryClient.invalidateQueries({ queryKey: api.queryKeys.students(selectedDistrictId ?? 0) });
   }, [queryClient, api, selectedDistrictId]);
 
+  const closePicker = useCallback(() => {
+    setPickerVisible(false);
+    setPickedVolunteerId(null);
+    setActiveStudent(null);
+  }, []);
+
   const assignMutation = useMutation({
     mutationFn: (req: AssignVolunteerRequest) => api.assign(req),
     onSuccess: (res: { success: boolean; message: string }) => {
-      Alert.alert('Success', res.message || 'Volunteer assigned successfully');
+      closePicker();
+      setToast({ type: 'success', message: res.message || 'Volunteer assigned successfully' });
       invalidateStudents();
     },
     onError: (err: any) => {
-      Alert.alert('Error', err?.message || 'Failed to assign volunteer');
+      setToast({ type: 'error', message: err?.message || 'Failed to assign volunteer' });
     },
   });
 
   const reassignMutation = useMutation({
     mutationFn: (req: AssignVolunteerRequest) => api.reassign(req),
     onSuccess: (res: { success: boolean; message: string }) => {
-      Alert.alert('Success', res.message || 'Volunteer reassigned successfully');
+      closePicker();
+      setToast({ type: 'success', message: res.message || 'Volunteer reassigned successfully' });
       invalidateStudents();
     },
     onError: (err: any) => {
-      Alert.alert('Error', err?.message || 'Failed to reassign volunteer');
+      setToast({ type: 'error', message: err?.message || 'Failed to reassign volunteer' });
     },
   });
 
   const cancelMutation = useMutation({
     mutationFn: (req: CancelVolunteerAssignmentRequest) => api.cancel(req),
     onSuccess: (res: { success: boolean; message: string }) => {
-      Alert.alert('Success', res.message || 'Assignment cancelled successfully');
+      setCancelTarget(null);
+      setToast({ type: 'success', message: res.message || 'Assignment cancelled successfully' });
       invalidateStudents();
     },
     onError: (err: any) => {
-      Alert.alert('Error', err?.message || 'Failed to cancel assignment');
+      setCancelTarget(null);
+      setToast({ type: 'error', message: err?.message || 'Failed to cancel assignment' });
     },
   });
 
   // ── Derived data ─────────────────────────────────────────────────────────
 
-  const districts = districtsQuery.data?.data ?? [];
-  const students = studentsQuery.data?.data ?? [];
-  // "Pending" means not yet visited — visited students are listed but excluded
-  // from the count.
-  const pendingCount = students.filter((s) => !s.IsHouseVisitCompleted).length;
-  const volunteers = volunteersQuery.data?.data ?? [];
+  const students = useMemo(() => studentsQuery.data?.data ?? [], [studentsQuery.data?.data]);
+  const volunteers = useMemo(() => volunteersQuery.data?.data ?? [], [volunteersQuery.data?.data]);
 
-  const isMutating = assignMutation.isPending || reassignMutation.isPending || cancelMutation.isPending;
+  const isAssigning = assignMutation.isPending || reassignMutation.isPending;
+  const isMutating = isAssigning || cancelMutation.isPending;
 
-  // Auto-select user district or first district when districts load
-  useEffect(() => {
-    if (selectedDistrictId === undefined && districts.length > 0) {
-      if (user?.District) {
-        const match = districts.find(
-          (d: SelectListItemDto) => d.Text?.trim().toLowerCase() === user.District?.trim().toLowerCase()
-        );
-        if (match) {
-          setSelectedDistrictId(Number(match.Value));
-          return;
-        }
-      }
-      setSelectedDistrictId(Number(districts[0].Value));
+  const selectedDistrictName = useMemo(() => {
+    if (!selectedDistrictId) return 'Select District';
+    return (
+      districts.find((d: SelectListItemDto) => Number(d.Value) === selectedDistrictId)?.Text ??
+      'Select District'
+    );
+  }, [districts, selectedDistrictId]);
+
+  const counts = useMemo(() => {
+    let pending = 0;
+    let assigned = 0;
+    let visited = 0;
+    for (const s of students) {
+      if (s.IsHouseVisitCompleted) visited += 1;
+      else if (s.IsAssigned) assigned += 1;
+      else pending += 1;
     }
-  }, [districts, user?.District, selectedDistrictId]);
+    return { all: students.length, pending, assigned, visited };
+  }, [students]);
+
+  const talukas = useMemo(() => {
+    const byLower = new Map<string, string>();
+    for (const s of students) {
+      const t = s.Taluka?.trim();
+      if (!t) continue;
+      const key = t.toLowerCase();
+      const existing = byLower.get(key);
+      // Prefer a variant with an uppercase first letter (e.g. "Dharwad" over "dharwad")
+      if (!existing || (existing[0] === existing[0].toLowerCase() && t[0] !== t[0].toLowerCase())) {
+        byLower.set(key, t);
+      }
+    }
+    return Array.from(byLower.values());
+  }, [students]);
+
+  const filteredStudents = useMemo(() => {
+    return students.filter((s) => {
+      const isVisited = Boolean(s.IsHouseVisitCompleted);
+      const isAssigned = Boolean(s.IsAssigned);
+      if (statusFilter === 'pending' && (isAssigned || isVisited)) return false;
+      if (statusFilter === 'assigned' && (!isAssigned || isVisited)) return false;
+      if (statusFilter === 'visited' && !isVisited) return false;
+      if (
+        talukaFilter !== 'ALL' &&
+        (s.Taluka?.trim() ?? '').toLowerCase() !== talukaFilter.toLowerCase()
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [students, statusFilter, talukaFilter]);
 
   // ── Handlers ─────────────────────────────────────────────────────────────
 
-  const handleDistrictSelect = (districtId: number | undefined) => {
-    setSelectedDistrictId(districtId);
-    setShowDistrictDropdown(false);
+  const handleDistrictSelect = (districtId: number) => {
+    setUserSelectedDistrictId(districtId);
+    setTalukaFilter('ALL');
+    setStatusFilter('all');
+    setDistrictSheetVisible(false);
   };
 
   const handleOpenPicker = (student: VolunteerAssignmentStudentDto) => {
@@ -186,141 +289,99 @@ export default function VolunteerAssignmentScreen({
     setPickerVisible(true);
   };
 
-  const handleHouseVisit = (student: VolunteerAssignmentStudentDto) => {
-    const link = houseVisitApi.getLink(
-      student.StudentID,
-      program,
-      student.StudentName ?? undefined,
-    );
-    router.push(link as any);
-  };
-
-  const handleEditHouseVisit = async (student: VolunteerAssignmentStudentDto) => {
-    let visitId = student.HouseVisitID ?? null;
-
-    // Some program controllers mark a visit complete without returning its
-    // record id. Resolve it from the program's approval grid, which does
-    // expose HouseVisitID per student.
-    if (!visitId) {
-      try {
-        const approvalApi = houseVisitApprovalApis[program];
-        const items = await approvalApi.getList();
-        const match = items.find((i) => Number(i.studentId) === Number(student.StudentID));
-        visitId = match?.id ?? null;
-      } catch {
-        // Fall through to the not-found alert below.
-      }
-    }
-
-    if (!visitId) {
-      Alert.alert(
-        'House visit record not found',
-        `No saved house visit record was found for ${student.StudentName || 'this student'}. Please contact your coordinator.`
-      );
-      return;
-    }
-    const link = `/housevisit/edit?houseVisitId=${visitId}&program=${program}`;
-    router.push(link as any);
-  };
-
-  const handlePickVolunteer = (volunteer: { Value: string; Text: string }) => {
+  const handlePickVolunteer = (volunteer: SelectListItemDto) => {
     setPickedVolunteerId(Number(volunteer.Value));
   };
 
   const handleConfirmAssignment = () => {
     if (!activeStudent || pickedVolunteerId === null) return;
 
-    const source = (activeStudent.Source as typeof VOLUNTEER_ASSIGNMENT_SOURCES[number]) ?? 'New Student';
-    const isAssigned = Boolean(activeStudent.IsAssigned);
-
     const req: AssignVolunteerRequest = {
       studentId: activeStudent.StudentID,
       volunteerId: pickedVolunteerId,
-      source,
+      source: resolveSource(activeStudent.Source),
     };
 
-    if (isAssigned) {
+    if (Boolean(activeStudent.IsAssigned)) {
       reassignMutation.mutate(req);
     } else {
       assignMutation.mutate(req);
     }
-
-    setPickerVisible(false);
   };
 
-  const handleCancelAssignment = (student: VolunteerAssignmentStudentDto) => {
-    const source = (student.Source as typeof VOLUNTEER_ASSIGNMENT_SOURCES[number]) ?? 'New Student';
-
-    Alert.alert(
-      'Cancel Assignment',
-      `Remove volunteer assignment for ${student.StudentName ?? 'this student'}?`,
-      [
-        { text: 'No', style: 'cancel' },
-        {
-          text: 'Yes, Cancel',
-          style: 'destructive',
-          onPress: () => {
-            cancelMutation.mutate({
-              studentId: student.StudentID,
-              source,
-            });
-          },
-        },
-      ],
-    );
+  const handleConfirmCancel = () => {
+    if (!cancelTarget) return;
+    cancelMutation.mutate({
+      studentId: cancelTarget.StudentID,
+      source: resolveSource(cancelTarget.Source),
+    });
   };
 
   // ── Render helpers ───────────────────────────────────────────────────────
 
-  const renderDistrictDropdown = () => (
-    <View style={styles.dropdownContainer}>
-      <TouchableOpacity
-        style={styles.dropdownButton}
-        onPress={() => setShowDistrictDropdown(!showDistrictDropdown)}
-        activeOpacity={0.8}
-      >
-        <Ionicons name="location-outline" size={18} color={colors.primary} />
-        <Text style={styles.dropdownButtonText} numberOfLines={1}>
-          {selectedDistrictId
-            ? districts.find((d: SelectListItemDto) => Number(d.Value) === selectedDistrictId)?.Text ?? 'District'
-            : 'Select District'}
-        </Text>
-        <Ionicons
-          name={showDistrictDropdown ? 'chevron-up' : 'chevron-down'}
-          size={16}
-          color={colors.textSecondary}
-        />
-      </TouchableOpacity>
+  const renderStatusTabs = () => {
+    const tabs: { key: StatusFilter; label: string; count: number }[] = [
+      { key: 'all', label: 'All', count: counts.all },
+      { key: 'pending', label: 'Pending', count: counts.pending },
+      { key: 'assigned', label: 'Assigned', count: counts.assigned },
+      { key: 'visited', label: 'Visited', count: counts.visited },
+    ];
 
-      {showDistrictDropdown && (
-        <ScrollView
-          style={styles.dropdownMenu}
-          nestedScrollEnabled
-          showsVerticalScrollIndicator
-        >
-          {districts.map((d: SelectListItemDto) => (
+    return (
+      <View style={styles.statusTabsBar}>
+        {tabs.map((tab) => {
+          const active = statusFilter === tab.key;
+          return (
             <TouchableOpacity
-              key={d.Value}
-              style={[
-                styles.dropdownItem,
-                selectedDistrictId === Number(d.Value) && styles.dropdownItemActive,
-              ]}
-              onPress={() => handleDistrictSelect(Number(d.Value))}
+              key={tab.key}
+              style={[styles.statusTab, active && styles.statusTabActive]}
+              onPress={() => setStatusFilter(tab.key)}
+              activeOpacity={0.8}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
             >
               <Text
-                style={[
-                  styles.dropdownItemText,
-                  selectedDistrictId === Number(d.Value) && styles.dropdownItemTextActive,
-                ]}
+                style={[styles.statusTabText, active && styles.statusTabTextActive]}
+                numberOfLines={1}
               >
-                {d.Text}
+                {tab.label} ({tab.count})
               </Text>
             </TouchableOpacity>
-          ))}
-        </ScrollView>
-      )}
-    </View>
-  );
+          );
+        })}
+      </View>
+    );
+  };
+
+  const renderTalukaChips = () => {
+    if (talukas.length <= 1) return null;
+    const options = ['ALL', ...talukas];
+
+    return (
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.talukaRow}
+        style={styles.talukaScroll}
+      >
+        {options.map((t) => {
+          const active = talukaFilter === t;
+          return (
+            <TouchableOpacity
+              key={t}
+              style={[styles.talukaChip, active && styles.talukaChipActive]}
+              onPress={() => setTalukaFilter(t)}
+              activeOpacity={0.8}
+            >
+              <Text style={[styles.talukaChipText, active && styles.talukaChipTextActive]}>
+                {t === 'ALL' ? 'All Talukas' : t}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+    );
+  };
 
   const renderStudentCard = ({ item }: { item: VolunteerAssignmentStudentDto }) => {
     const isAssigned = Boolean(item.IsAssigned);
@@ -328,14 +389,25 @@ export default function VolunteerAssignmentScreen({
 
     return (
       <View style={styles.studentCard}>
-        {/* Top row: name + status badge */}
+        {/* Top row: name + meta + status badge */}
         <View style={styles.cardTopRow}>
-          <View style={styles.cardNameRow}>
-            <Ionicons name="person-circle-outline" size={22} color={colors.primary} />
+          <View style={styles.cardIdentity}>
             <Text style={styles.studentName} numberOfLines={2}>
-              {item.StudentName ?? 'Unknown'}
+              {item.StudentName?.trim() || 'Unknown Student'}
             </Text>
+            <View style={styles.subMetaRow}>
+              <View style={styles.sourceChip}>
+                <Text style={styles.sourceChipText}>{item.Source?.trim() || 'New Student'}</Text>
+              </View>
+              {!!item.Taluka?.trim() && (
+                <View style={styles.talukaInline}>
+                  <Ionicons name="location-outline" size={12} color={colors.textSecondary} />
+                  <Text style={styles.talukaInlineText}>{item.Taluka.trim()}</Text>
+                </View>
+              )}
+            </View>
           </View>
+
           <View
             style={[
               styles.statusBadge,
@@ -346,6 +418,7 @@ export default function VolunteerAssignmentScreen({
                   : styles.statusPending,
             ]}
           >
+            {isVisited && <Ionicons name="checkmark-circle" size={13} color="#15803D" />}
             <Text
               style={[
                 styles.statusText,
@@ -356,121 +429,127 @@ export default function VolunteerAssignmentScreen({
                     : styles.statusTextPending,
               ]}
             >
-              {isVisited ? 'Visited' : isAssigned ? 'Assigned' : 'Pending'}
+              {isVisited ? 'House Visit Completed' : isAssigned ? 'Assigned' : 'Pending'}
             </Text>
           </View>
         </View>
 
-        {/* Info grid */}
+        {/* Key decision metrics */}
         <View style={styles.infoGrid}>
-          <View style={styles.infoItem}>
-            <Ionicons name="call-outline" size={14} color={colors.textSecondary} />
-            <Text style={styles.infoText}>{item.ContactNumber ?? '—'}</Text>
-          </View>
-          <View style={styles.infoItem}>
-            <Ionicons name="location-outline" size={14} color={colors.textSecondary} />
-            <Text style={styles.infoText}>{item.Taluka ?? '—'}</Text>
-          </View>
-          <View style={styles.infoItem}>
+          <View style={styles.infoCell}>
             <Ionicons name="school-outline" size={14} color={colors.textSecondary} />
-            <Text style={styles.infoText} numberOfLines={1}>{item.CollegeName ?? '—'}</Text>
+            <Text style={styles.infoText} numberOfLines={1}>
+              {item.CollegeName?.trim() || '—'}
+            </Text>
           </View>
-          <View style={styles.infoItem}>
+          <View style={styles.infoCell}>
+            <Ionicons name="call-outline" size={14} color={colors.textSecondary} />
+            <Text style={styles.infoText} numberOfLines={1}>
+              {item.ContactNumber?.trim() || '—'}
+            </Text>
+          </View>
+          <View style={styles.infoCell}>
             <Ionicons name="cash-outline" size={14} color={colors.textSecondary} />
-            <Text style={styles.infoText}>
+            <Text style={styles.infoText} numberOfLines={1}>
               {item.FamilyIncome != null ? `₹${item.FamilyIncome.toLocaleString()}` : '—'}
             </Text>
           </View>
+          <View style={styles.infoCell}>
+            <Ionicons name="stats-chart-outline" size={14} color={colors.textSecondary} />
+            <Text style={styles.infoText} numberOfLines={1}>
+              {item.SecuredPercentage != null ? `${item.SecuredPercentage}%` : '—'}
+            </Text>
+          </View>
         </View>
 
-        {/* Assigned volunteer */}
-        {isAssigned && item.VolunteerName && (
-          <View style={styles.assignedRow}>
-            <Ionicons name="person-outline" size={14} color={colors.success} />
-            <Text style={styles.assignedText}>Volunteer: {item.VolunteerName}</Text>
+        {/* Remark */}
+        {!!item.Remark?.trim() && (
+          <View style={styles.remarkBox}>
+            <Ionicons name="chatbubble-ellipses-outline" size={13} color={colors.textSecondary} />
+            <Text style={styles.remarkText} numberOfLines={2}>
+              {item.Remark.trim()}
+            </Text>
           </View>
         )}
 
-        {/* Source badge */}
-        <View style={styles.sourceRow}>
-          <Text style={styles.sourceText}>Source: {item.Source ?? '—'}</Text>
-        </View>
-
-        {/* Action buttons (Assign / Reassign / Cancel) — only for coordinators/admins */}
-        {userCanAssign && (
-          <View style={styles.actionRow}>
-            <TouchableOpacity
-              style={[styles.actionBtn, isAssigned ? styles.reassignBtn : styles.assignBtn]}
-              onPress={() => handleOpenPicker(item)}
-              disabled={isMutating}
-              activeOpacity={0.7}
-            >
-              <Ionicons
-                name={isAssigned ? 'swap-horizontal-outline' : 'person-add-outline'}
-                size={16}
-                color="#FFFFFF"
-              />
-              <Text style={styles.actionBtnText}>
-                {isAssigned ? 'Reassign' : 'Assign'}
-              </Text>
-            </TouchableOpacity>
-
-            {isAssigned && !isVisited && (
-              <TouchableOpacity
-                style={[styles.actionBtn, styles.cancelBtn]}
-                onPress={() => handleCancelAssignment(item)}
-                disabled={isMutating}
-                activeOpacity={0.7}
-              >
-                <Ionicons name="remove-circle-outline" size={16} color="#FFFFFF" />
-                <Text style={styles.actionBtnText}>Cancel</Text>
-              </TouchableOpacity>
+        {/* Footer — strict 3 actions + read-only completed state */}
+        {isVisited ? (
+          <View style={styles.visitedFooter}>
+            <Text style={styles.visitedVolunteerText} numberOfLines={1}>
+              {item.VolunteerName?.trim()
+                ? `Visited by: ${item.VolunteerName.trim()}`
+                : 'House visit completed'}
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.cardFooter}>
+            {isAssigned && !!item.VolunteerName?.trim() && (
+              <View style={styles.assignedRow}>
+                <Ionicons name="person-outline" size={14} color={colors.brandNavy} />
+                <Text style={styles.assignedText} numberOfLines={1}>
+                  Assigned to: <Text style={styles.assignedName}>{item.VolunteerName.trim()}</Text>
+                </Text>
+              </View>
             )}
+
+            {userCanAssign &&
+              (isAssigned ? (
+                <View style={styles.actionRow}>
+                  <TouchableOpacity
+                    style={[styles.actionBtn, styles.reassignBtn]}
+                    onPress={() => handleOpenPicker(item)}
+                    disabled={isMutating}
+                    activeOpacity={0.8}
+                    hitSlop={platform.button.smHitSlop}
+                  >
+                    <Ionicons name="swap-horizontal-outline" size={16} color={colors.primary} />
+                    <Text style={styles.reassignBtnText}>Reassign</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.actionBtn, styles.cancelBtn]}
+                    onPress={() => setCancelTarget(item)}
+                    disabled={isMutating}
+                    activeOpacity={0.8}
+                    hitSlop={platform.button.smHitSlop}
+                  >
+                    <Ionicons name="close-circle-outline" size={16} color={colors.error} />
+                    <Text style={styles.cancelBtnText}>Cancel</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <TouchableOpacity
+                  style={styles.assignBtn}
+                  onPress={() => handleOpenPicker(item)}
+                  disabled={isMutating}
+                  activeOpacity={0.85}
+                >
+                  <Ionicons name="person-add-outline" size={16} color="#FFFFFF" />
+                  <Text style={styles.assignBtnText}>Assign Volunteer</Text>
+                </TouchableOpacity>
+              ))}
           </View>
-        )}
-
-        {/* House Visit action — only for assigned, not-yet-visited students */}
-        {isAssigned && !isVisited && (
-          <TouchableOpacity
-            style={styles.houseVisitBtn}
-            onPress={() => handleHouseVisit(item)}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="home-outline" size={16} color="#FFFFFF" />
-            <Text style={styles.actionBtnText}>Create House Visit</Text>
-          </TouchableOpacity>
-        )}
-
-        {/* View/Edit House Visit — for visited students */}
-        {isVisited && (
-          <TouchableOpacity
-            style={styles.editHouseVisitBtn}
-            onPress={() => handleEditHouseVisit(item)}
-            activeOpacity={0.7}
-          >
-            <Ionicons name="create-outline" size={16} color="#FFFFFF" />
-            <Text style={styles.actionBtnText}>Edit House Visit</Text>
-          </TouchableOpacity>
         )}
       </View>
     );
   };
 
   const renderEmpty = () => (
-    <View style={styles.emptyContainer}>
-      <Ionicons name="people-outline" size={48} color={colors.textSecondary} />
-      <Text style={styles.emptyText}>
-        {selectedDistrictId
-          ? 'No students pending house visit in this district'
-          : 'Select a district to view students'}
-      </Text>
-    </View>
+    <EmptyState
+      icon="people-outline"
+      title={selectedDistrictId ? 'No students found' : 'Select a district'}
+      subtitle={
+        selectedDistrictId
+          ? statusFilter === 'all' && talukaFilter === 'ALL'
+            ? 'No students pending house visit in this district.'
+            : 'Try switching the status tab or taluka filter.'
+          : 'Choose a district above to view students.'
+      }
+    />
   );
 
   const renderError = (message: string) => (
-    <View style={styles.errorContainer}>
-      <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
-      <Text style={styles.errorText}>{message}</Text>
+    <EmptyState icon="alert-circle-outline" title={message}>
       <TouchableOpacity
         style={styles.retryButton}
         onPress={() => {
@@ -483,42 +562,101 @@ export default function VolunteerAssignmentScreen({
       >
         <Text style={styles.retryButtonText}>Retry</Text>
       </TouchableOpacity>
-    </View>
+    </EmptyState>
   );
 
   // ── Main render ──────────────────────────────────────────────────────────
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      {/* Top Bar */}
       <AppTopBar />
 
-      <View style={styles.body}>
-        {/* District selector */}
+      {/* Program Header + Controls */}
+      <View style={styles.controlsHeader}>
+        <View style={styles.programHeaderRow}>
+          <View style={styles.programIconWell}>
+            <Ionicons name={meta.icon} size={18} color={colors.primary} />
+          </View>
+          <View style={styles.programTitleWrap}>
+            <Text style={styles.programTitle} numberOfLines={1}>
+              {meta.title}
+            </Text>
+            {selectedDistrictId !== undefined && !studentsQuery.isLoading && !studentsQuery.error && (
+              <Text style={styles.programSubtitle}>
+                {counts.pending} pending · {counts.assigned} assigned · {counts.visited} visited
+              </Text>
+            )}
+          </View>
+        </View>
+
+        {/* District Picker Button */}
         {districtsQuery.isLoading ? (
           <View style={styles.districtLoading}>
             <ActivityIndicator size="small" color={colors.primary} />
             <Text style={styles.districtLoadingText}>Loading districts...</Text>
           </View>
         ) : districtsQuery.error ? (
-          renderError('Failed to load districts')
+          <TouchableOpacity style={styles.districtErrorBtn} onPress={() => districtsQuery.refetch()}>
+            <Ionicons name="alert-circle-outline" size={16} color={colors.error} />
+            <Text style={styles.districtErrorText}>Failed to load districts — Tap to retry</Text>
+          </TouchableOpacity>
         ) : (
-          renderDistrictDropdown()
+          <TouchableOpacity
+            style={styles.districtButton}
+            onPress={() => setDistrictSheetVisible(true)}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Select district"
+          >
+            <Ionicons name="location-outline" size={18} color={colors.primary} />
+            <Text style={styles.districtLabel}>District:</Text>
+            <Text style={styles.districtValue} numberOfLines={1}>
+              {selectedDistrictName}
+            </Text>
+            <Ionicons name="chevron-down" size={16} color={colors.textSecondary} />
+          </TouchableOpacity>
         )}
 
-        {/* Students count */}
-        {selectedDistrictId !== undefined && !studentsQuery.isLoading && !studentsQuery.error && (
-          <Text style={styles.resultsCount}>
-            {pendingCount} student{pendingCount !== 1 ? 's' : ''} pending house visit
-          </Text>
-        )}
+        {/* Status Filter Tabs */}
+        {selectedDistrictId !== undefined && renderStatusTabs()}
 
-        {/* Student list */}
+        {/* Taluka Chips */}
+        {selectedDistrictId !== undefined && renderTalukaChips()}
+      </View>
+
+      {/* Inline Toast Feedback */}
+      {toast && (
+        <View
+          style={[
+            styles.toastBanner,
+            toast.type === 'error' ? styles.toastError : styles.toastSuccess,
+          ]}
+        >
+          <Ionicons
+            name={toast.type === 'error' ? 'alert-circle' : 'checkmark-circle'}
+            size={18}
+            color="#FFFFFF"
+          />
+          <Text style={styles.toastText}>{toast.message}</Text>
+          <TouchableOpacity
+            onPress={() => setToast(null)}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Ionicons name="close" size={16} color="#FFFFFF" />
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Student List */}
+      <View style={styles.listBody}>
         <FlatList
-          data={students}
+          data={filteredStudents}
           renderItem={renderStudentCard}
-          keyExtractor={(item, index) => `${item.StudentID}-${index}`}
-          contentContainerStyle={styles.listContent}
+          keyExtractor={(item, index) => `${item.StudentID}-${item.Source ?? 'ns'}-${index}`}
+          contentContainerStyle={[
+            styles.listContent,
+            filteredStudents.length === 0 && styles.listContentEmpty,
+          ]}
           ListEmptyComponent={
             studentsQuery.isLoading
               ? undefined
@@ -536,8 +674,10 @@ export default function VolunteerAssignmentScreen({
           }
           refreshControl={
             <RefreshControl
-              refreshing={studentsQuery.isFetching}
-              onRefresh={() => { void studentsQuery.refetch(); }}
+              refreshing={studentsQuery.isFetching && !studentsQuery.isLoading}
+              onRefresh={() => {
+                void studentsQuery.refetch();
+              }}
               colors={[colors.primary]}
               tintColor={colors.primary}
             />
@@ -548,375 +688,662 @@ export default function VolunteerAssignmentScreen({
         <AppFooter compact />
       </View>
 
-      {/* Volunteer Picker Modal */}
+      {/* District Picker Bottom Sheet */}
+      <Modal
+        visible={districtSheetVisible}
+        animationType="slide"
+        transparent
+        statusBarTranslucent
+        onRequestClose={() => setDistrictSheetVisible(false)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setDistrictSheetVisible(false)}
+        >
+          <Pressable style={styles.districtSheet} onPress={(e) => e.stopPropagation()}>
+            <View style={styles.sheetHeader}>
+              <Text style={styles.sheetTitle}>Select District</Text>
+              <TouchableOpacity
+                onPress={() => setDistrictSheetVisible(false)}
+                style={styles.sheetCloseBtn}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Ionicons name="close" size={20} color={colors.textSecondary} />
+              </TouchableOpacity>
+            </View>
+            <FlatList
+              data={districts}
+              keyExtractor={(item) => item.Value}
+              contentContainerStyle={styles.districtListContent}
+              renderItem={({ item }) => {
+                const active = selectedDistrictId === Number(item.Value);
+                return (
+                  <TouchableOpacity
+                    style={[styles.districtOption, active && styles.districtOptionActive]}
+                    onPress={() => handleDistrictSelect(Number(item.Value))}
+                    activeOpacity={0.75}
+                  >
+                    <Text
+                      style={[
+                        styles.districtOptionText,
+                        active && styles.districtOptionTextActive,
+                      ]}
+                    >
+                      {item.Text}
+                    </Text>
+                    {active && <Ionicons name="checkmark" size={18} color={colors.primary} />}
+                  </TouchableOpacity>
+                );
+              }}
+            />
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      {/* Volunteer Picker Modal (Confirm CTA lives inside the modal) */}
       <VolunteerPickerModal
         visible={pickerVisible}
+        mode={activeStudent && Boolean(activeStudent.IsAssigned) ? 'reassign' : 'assign'}
+        studentName={activeStudent?.StudentName}
+        studentTaluka={activeStudent?.Taluka}
+        currentVolunteerName={activeStudent?.VolunteerName}
         volunteers={volunteers}
         loading={volunteersQuery.isLoading}
+        submitting={isAssigning}
         selectedVolunteerId={pickedVolunteerId}
         onSelect={handlePickVolunteer}
-        onClose={() => {
-          setPickerVisible(false);
-          setPickedVolunteerId(null);
-          setActiveStudent(null);
-        }}
+        onConfirm={handleConfirmAssignment}
+        onClose={closePicker}
       />
 
-      {/* Confirm button overlay when a volunteer is picked */}
-      {pickerVisible && pickedVolunteerId !== null && (
-        <View style={styles.confirmOverlay}>
-          <TouchableOpacity
-            style={styles.confirmButton}
-            onPress={handleConfirmAssignment}
-            disabled={isMutating}
-            activeOpacity={0.8}
-          >
-            {isMutating ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
-              <>
-                <Ionicons name="checkmark-circle" size={18} color="#FFFFFF" />
-                <Text style={styles.confirmButtonText}>
-                  {activeStudent && Boolean(activeStudent.IsAssigned) ? 'Confirm Reassign' : 'Confirm Assign'}
-                </Text>
-              </>
-            )}
-          </TouchableOpacity>
-        </View>
-      )}
+      {/* Cancel Assignment Confirmation Modal */}
+      <Modal
+        visible={cancelTarget !== null}
+        animationType="fade"
+        transparent
+        statusBarTranslucent
+        onRequestClose={() => {
+          if (!cancelMutation.isPending) setCancelTarget(null);
+        }}
+      >
+        <Pressable
+          style={styles.dialogOverlay}
+          onPress={() => {
+            if (!cancelMutation.isPending) setCancelTarget(null);
+          }}
+        >
+          <Pressable style={styles.dialogCard} onPress={(e) => e.stopPropagation()}>
+            <View style={styles.dialogHeader}>
+              <View style={styles.dialogIconWell}>
+                <Ionicons name="warning-outline" size={20} color={colors.error} />
+              </View>
+              <Text style={styles.dialogTitle}>Cancel Assignment?</Text>
+            </View>
+            <Text style={styles.dialogMessage}>
+              Remove{' '}
+              <Text style={styles.dialogBold}>
+                {cancelTarget?.VolunteerName?.trim() || 'the assigned volunteer'}
+              </Text>{' '}
+              from{' '}
+              <Text style={styles.dialogBold}>
+                {cancelTarget?.StudentName?.trim() || 'this student'}
+              </Text>
+              ? The student will return to Pending status.
+            </Text>
+            <View style={styles.dialogActions}>
+              <TouchableOpacity
+                style={styles.dialogSecondaryBtn}
+                onPress={() => setCancelTarget(null)}
+                disabled={cancelMutation.isPending}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.dialogSecondaryText}>Keep Assigned</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.dialogDangerBtn}
+                onPress={handleConfirmCancel}
+                disabled={cancelMutation.isPending}
+                activeOpacity={0.85}
+              >
+                {cancelMutation.isPending ? (
+                  <ActivityIndicator size="small" color="#FFFFFF" />
+                ) : (
+                  <Text style={styles.dialogDangerText}>Yes, Cancel</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </SafeAreaView>
   );
 }
 
 // ── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    minHeight: 52,
-  },
-  backButton: {
-    padding: spacing.xs,
-    marginRight: spacing.sm,
-  },
-  topBarIcon: {
-    marginRight: spacing.xs,
-  },
-  topBarTitle: {
-    flex: 1,
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#FFFFFF',
-  },
-  body: {
-    flex: 1,
-    padding: spacing.md,
-  },
-  // ── District dropdown ──────────────────────────────────────────────────
-  dropdownContainer: {
-    position: 'relative',
-    zIndex: 10,
-    marginBottom: spacing.md,
-  },
-  dropdownButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    borderRadius: platform.input.borderRadius,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: platform.input.paddingHorizontal,
-    height: platform.input.height,
-    gap: spacing.xs,
-    ...platform.elevation.card,
-  },
-  dropdownButtonText: {
-    flex: 1,
-    fontSize: platform.normalize.fontSize.body,
-    color: colors.textPrimary,
-  },
-  dropdownMenu: {
-    backgroundColor: colors.card,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginTop: spacing.xs,
-    maxHeight: 220,
-    overflow: 'hidden',
-    ...platform.elevation.card,
-  },
-  dropdownItem: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.md,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  dropdownItemActive: {
-    backgroundColor: colors.primary + '0A',
-  },
-  dropdownItemText: {
-    fontSize: platform.normalize.fontSize.body,
-    color: colors.textPrimary,
-  },
-  dropdownItemTextActive: {
-    color: colors.primary,
-    fontWeight: '600',
-  },
-  districtLoading: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
-  },
-  districtLoadingText: {
-    fontSize: platform.normalize.fontSize.body,
-    color: colors.textSecondary,
-  },
-  // ── Results count ──────────────────────────────────────────────────────
-  resultsCount: {
-    fontSize: platform.normalize.fontSize.caption,
-    color: colors.textSecondary,
-    marginBottom: spacing.sm,
-  },
-  // ── Student card ───────────────────────────────────────────────────────
-  listContent: {
-    paddingBottom: spacing.xl,
-  },
-  studentCard: {
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-    ...platform.elevation.card,
-  },
-  cardTopRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: spacing.sm,
-  },
-  cardNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-    gap: spacing.xs,
-  },
-  studentName: {
-    flex: 1,
-    fontSize: platform.normalize.fontSize.body,
-    fontWeight: '600',
-    color: colors.textPrimary,
-  },
-  statusBadge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  statusPending: {
-    backgroundColor: colors.warning + '20',
-  },
-  statusAssigned: {
-    backgroundColor: colors.primary + '15',
-  },
-  statusVisited: {
-    backgroundColor: colors.success + '20',
-  },
-  statusText: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  statusTextPending: {
-    color: colors.warning,
-  },
-  statusTextAssigned: {
-    color: colors.primary,
-  },
-  statusTextVisited: {
-    color: colors.success,
-  },
-  // ── Info grid ──────────────────────────────────────────────────────────
-  infoGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  infoItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  infoText: {
-    fontSize: 13,
-    color: colors.textSecondary,
-  },
-  // ── Assigned volunteer ─────────────────────────────────────────────────
-  assignedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    marginBottom: spacing.xs,
-  },
-  assignedText: {
-    fontSize: 13,
-    color: colors.success,
-    fontWeight: '500',
-  },
-  // ── Source ─────────────────────────────────────────────────────────────
-  sourceRow: {
-    marginBottom: spacing.sm,
-  },
-  sourceText: {
-    fontSize: 12,
-    color: colors.textSecondary,
-    fontStyle: 'italic',
-  },
-  // ── Actions ────────────────────────────────────────────────────────────
-  actionRow: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-  },
-  actionBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    height: platform.button.sm.height,
-    paddingHorizontal: platform.button.sm.paddingHorizontal,
-    paddingVertical: 0,
-    borderRadius: platform.button.sm.borderRadius,
-    flex: 1,
-  },
-  assignBtn: {
-    backgroundColor: colors.primary,
-  },
-  reassignBtn: {
-    backgroundColor: colors.primaryDark,
-  },
-  cancelBtn: {
-    backgroundColor: colors.error,
-    flex: 0.6,
-  },
-  actionBtnText: {
-    fontSize: 13,
-    color: '#FFFFFF',
-    fontWeight: '600',
-  },
-  // ── Empty / Error / Loading ────────────────────────────────────────────
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: spacing.xl * 2,
-    gap: spacing.md,
-  },
-  emptyText: {
-    fontSize: platform.normalize.fontSize.body,
-    color: colors.textSecondary,
-    textAlign: 'center',
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: spacing.xl * 2,
-    gap: spacing.md,
-  },
-  errorText: {
-    fontSize: platform.normalize.fontSize.body,
-    color: colors.error,
-    textAlign: 'center',
-  },
-  retryButton: {
-    height: platform.button.sm.height,
-    paddingHorizontal: platform.button.sm.paddingHorizontal,
-    paddingVertical: 0,
-    backgroundColor: colors.primary,
-    borderRadius: platform.button.sm.borderRadius,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  retryButtonText: {
-    color: '#FFFFFF',
-    fontSize: platform.button.sm.fontSize,
-    lineHeight: platform.button.sm.lineHeight,
-    fontWeight: platform.button.sm.fontWeight,
-  },
-  loadingContainer: {
-    paddingVertical: spacing.xl,
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  loadingText: {
-    fontSize: platform.normalize.fontSize.body,
-    color: colors.textSecondary,
-  },
-  // ── Confirm overlay ────────────────────────────────────────────────────
-  confirmOverlay: {
-    position: 'absolute',
-    bottom: spacing.xl,
-    left: spacing.md,
-    right: spacing.md,
-  },
-  confirmButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.xs,
-    backgroundColor: colors.success,
-    height: platform.button.lg.height,
-    paddingHorizontal: platform.button.lg.paddingHorizontal,
-    paddingVertical: 0,
-    borderRadius: platform.button.lg.borderRadius,
-    ...platform.elevation.button,
-  },
-  confirmButtonText: {
-    fontSize: platform.button.lg.fontSize,
-    lineHeight: platform.button.lg.lineHeight,
-    color: '#FFFFFF',
-    fontWeight: platform.button.lg.fontWeight,
-  },
-  houseVisitBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    marginTop: spacing.sm,
-    height: platform.button.sm.height,
-    paddingHorizontal: platform.button.sm.paddingHorizontal,
-    paddingVertical: 0,
-    borderRadius: platform.button.sm.borderRadius,
-    backgroundColor: colors.success,
-  },
-  editHouseVisitBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    marginTop: spacing.sm,
-    height: platform.button.sm.height,
-    paddingHorizontal: platform.button.sm.paddingHorizontal,
-    paddingVertical: 0,
-    borderRadius: platform.button.sm.borderRadius,
-    backgroundColor: colors.primary,
-  },
-  visitedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    marginTop: spacing.sm,
-  },
-  visitedRowText: {
-    fontSize: 13,
-    color: colors.success,
-    fontWeight: '500',
-  },
-});
+const styles = StyleSheet.create(
+  withInterFontStyles({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    controlsHeader: {
+      backgroundColor: colors.card,
+      paddingHorizontal: spacing.md,
+      paddingTop: spacing.sm + 4,
+      paddingBottom: spacing.sm + 4,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+      gap: spacing.sm,
+    },
+    programHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    programIconWell: {
+      width: 36,
+      height: 36,
+      borderRadius: 10,
+      backgroundColor: colors.brandTint,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    programTitleWrap: {
+      flex: 1,
+    },
+    programTitle: {
+      fontSize: platform.normalize.fontSize.h3 ?? 17,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    programSubtitle: {
+      fontSize: 12,
+      color: colors.textSecondary,
+      marginTop: 1,
+    },
+    districtButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.background,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: 12,
+      height: platform.input.height,
+      gap: spacing.xs,
+    },
+    districtLabel: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+    districtValue: {
+      flex: 1,
+      fontSize: platform.normalize.fontSize.body ?? 15,
+      fontWeight: '600',
+      color: colors.textPrimary,
+    },
+    districtLoading: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      height: platform.input.height,
+    },
+    districtLoadingText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    districtErrorBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.xs,
+      paddingVertical: spacing.sm,
+    },
+    districtErrorText: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.error,
+    },
+    statusTabsBar: {
+      flexDirection: 'row',
+      backgroundColor: colors.background,
+      borderRadius: 10,
+      padding: 4,
+      gap: 4,
+    },
+    statusTab: {
+      flex: 1,
+      paddingVertical: 8,
+      paddingHorizontal: 4,
+      borderRadius: 8,
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: 36,
+    },
+    statusTabActive: {
+      backgroundColor: colors.card,
+      ...platform.elevation.card,
+    },
+    statusTabText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+    statusTabTextActive: {
+      color: colors.primary,
+      fontWeight: '700',
+    },
+    talukaScroll: {
+      flexGrow: 0,
+    },
+    talukaRow: {
+      gap: spacing.xs,
+      paddingVertical: 2,
+    },
+    talukaChip: {
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.card,
+    },
+    talukaChipActive: {
+      backgroundColor: colors.brandTint,
+      borderColor: colors.primary,
+    },
+    talukaChipText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+    talukaChipTextActive: {
+      color: colors.brandNavy,
+    },
+    toastBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      marginHorizontal: spacing.md,
+      marginTop: spacing.sm,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      borderRadius: 10,
+    },
+    toastSuccess: {
+      backgroundColor: colors.brandNavy,
+    },
+    toastError: {
+      backgroundColor: colors.error,
+    },
+    toastText: {
+      flex: 1,
+      fontSize: 13,
+      fontWeight: '600',
+      color: '#FFFFFF',
+    },
+    listBody: {
+      flex: 1,
+    },
+    listContent: {
+      padding: spacing.md,
+      paddingBottom: spacing.xl,
+      gap: spacing.sm + 4,
+    },
+    listContentEmpty: {
+      flexGrow: 1,
+    },
+    studentCard: {
+      backgroundColor: colors.card,
+      borderRadius: 12,
+      padding: spacing.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      gap: spacing.sm,
+      ...platform.elevation.card,
+    },
+    cardTopRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      gap: spacing.sm,
+    },
+    cardIdentity: {
+      flex: 1,
+      gap: 4,
+    },
+    studentName: {
+      fontSize: platform.normalize.fontSize.body ?? 15,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    subMetaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      gap: spacing.xs,
+    },
+    sourceChip: {
+      backgroundColor: colors.background,
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 6,
+    },
+    sourceChipText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+    talukaInline: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 2,
+    },
+    talukaInlineText: {
+      fontSize: 12,
+      color: colors.textSecondary,
+    },
+    statusBadge: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 12,
+    },
+    statusPending: {
+      backgroundColor: colors.warning + '20',
+    },
+    statusAssigned: {
+      backgroundColor: colors.primary + '15',
+    },
+    statusVisited: {
+      backgroundColor: colors.success + '20',
+    },
+    statusText: {
+      fontSize: 11,
+      fontWeight: '700',
+    },
+    statusTextPending: {
+      color: '#B45309',
+    },
+    statusTextAssigned: {
+      color: colors.primary,
+    },
+    statusTextVisited: {
+      color: '#15803D',
+    },
+    infoGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      rowGap: 6,
+      columnGap: spacing.sm,
+    },
+    infoCell: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+      width: '47%',
+    },
+    infoText: {
+      flex: 1,
+      fontSize: 13,
+      color: colors.textSecondary,
+    },
+    remarkBox: {
+      flexDirection: 'row',
+      alignItems: 'flex-start',
+      gap: 6,
+      backgroundColor: colors.background,
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+      borderRadius: 8,
+    },
+    remarkText: {
+      flex: 1,
+      fontSize: 12,
+      color: colors.textSecondary,
+    },
+    visitedFooter: {
+      paddingTop: spacing.sm,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    visitedVolunteerText: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: '#15803D',
+    },
+    cardFooter: {
+      paddingTop: spacing.sm,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      gap: spacing.sm,
+    },
+    assignedRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      backgroundColor: colors.brandTint,
+      paddingHorizontal: 10,
+      paddingVertical: 7,
+      borderRadius: 8,
+    },
+    assignedText: {
+      flex: 1,
+      fontSize: 13,
+      color: colors.brandNavy,
+    },
+    assignedName: {
+      fontWeight: '700',
+    },
+    actionRow: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    actionBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      height: platform.button.md.height,
+      borderRadius: platform.button.md.borderRadius,
+      borderWidth: 1,
+    },
+    assignBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 6,
+      height: platform.button.md.height,
+      borderRadius: platform.button.md.borderRadius,
+      backgroundColor: colors.primary,
+    },
+    assignBtnText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    reassignBtn: {
+      flex: 1,
+      borderColor: colors.primary,
+      backgroundColor: colors.card,
+    },
+    reassignBtnText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.primary,
+    },
+    cancelBtn: {
+      paddingHorizontal: spacing.md,
+      borderColor: colors.error + '60',
+      backgroundColor: colors.card,
+    },
+    cancelBtnText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.error,
+    },
+    loadingContainer: {
+      paddingVertical: spacing.xl * 2,
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    loadingText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    retryButton: {
+      height: platform.button.md.height,
+      paddingHorizontal: spacing.lg,
+      backgroundColor: colors.primary,
+      borderRadius: platform.button.md.borderRadius,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: spacing.xs,
+    },
+    retryButtonText: {
+      color: '#FFFFFF',
+      fontSize: 14,
+      fontWeight: '700',
+    },
+    // ── District Bottom Sheet ──────────────────────────────────────────────
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      justifyContent: 'flex-end',
+    },
+    districtSheet: {
+      backgroundColor: colors.card,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      maxHeight: '65%',
+      overflow: 'hidden',
+    },
+    sheetHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    sheetTitle: {
+      fontSize: platform.normalize.fontSize.h3 ?? 18,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    sheetCloseBtn: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.background,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    districtListContent: {
+      padding: spacing.md,
+      gap: spacing.xs,
+    },
+    districtOption: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 14,
+      paddingVertical: 14,
+      borderRadius: 10,
+      minHeight: 48,
+    },
+    districtOptionActive: {
+      backgroundColor: colors.primary + '12',
+    },
+    districtOptionText: {
+      fontSize: platform.normalize.fontSize.body ?? 15,
+      fontWeight: '500',
+      color: colors.textPrimary,
+    },
+    districtOptionTextActive: {
+      color: colors.primary,
+      fontWeight: '700',
+    },
+    // ── Cancel Confirmation Dialog ─────────────────────────────────────────
+    dialogOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: spacing.lg,
+    },
+    dialogCard: {
+      width: '100%',
+      maxWidth: 380,
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      padding: spacing.md + 4,
+      gap: spacing.md,
+    },
+    dialogHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    dialogIconWell: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.error + '18',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    dialogTitle: {
+      fontSize: 17,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    dialogMessage: {
+      fontSize: 14,
+      lineHeight: 20,
+      color: colors.textSecondary,
+    },
+    dialogBold: {
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    dialogActions: {
+      flexDirection: 'row',
+      gap: spacing.sm,
+    },
+    dialogSecondaryBtn: {
+      flex: 1,
+      height: platform.button.md.height,
+      borderRadius: platform.button.md.borderRadius,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    dialogSecondaryText: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: colors.textPrimary,
+    },
+    dialogDangerBtn: {
+      flex: 1,
+      height: platform.button.md.height,
+      borderRadius: platform.button.md.borderRadius,
+      backgroundColor: colors.error,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    dialogDangerText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+  }),
+);

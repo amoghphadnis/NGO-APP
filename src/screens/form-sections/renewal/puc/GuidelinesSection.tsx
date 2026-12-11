@@ -8,6 +8,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function RenewalPucGuidelinesSection({ navigation }: any) {
   const { markStepComplete, updateValidationState, completedSteps, validationState } =
@@ -131,7 +132,8 @@ export default function RenewalPucGuidelinesSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   titleCard: {
     backgroundColor: colors.primary,
     borderRadius: 12,
@@ -236,4 +238,4 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     lineHeight: 19,
   },
-});
+}));

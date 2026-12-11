@@ -1,84 +1,124 @@
 /**
  * PUC Approval List Screen
  *
- * Displays the PUC student approval grid from GET /api/students/getall.
- * Allows authorized roles (Program Manager, Admin, Admin(CEO)) to:
- * - View student details and approval status
- * - Approve a student (POST /api/students/approve?id=...&remark=...)
- * - Reject a student with a remark (POST /api/students/reject?id=...&remark=...)
- *
- * Branch Executives are filtered by their mapped districts (role + userId passed as query params).
+ * Displays the PUC student approval grid using /api/student-approval-grid/*.
+ * Supports:
+ * - Live search, status filters, sorting, and pagination
+ * - Expandable 4-part student cards (Header, Summary, Details Accordion, Actions)
+ * - View Documents modal (Image, Video, PDF, House Visit Link previews)
+ * - Approve / Reject with Remark, Delete confirmation, and Edit detail fetch
  */
 
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    FlatList,
-    Modal,
-    RefreshControl,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Modal,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { pucApprovalApi } from '@/api/pucApprovalApi';
+import EditPucStudentModal from '@/components/approval/EditPucStudentModal';
+import PucApprovalCard from '@/components/approval/PucApprovalCard';
+import StudentDocumentsModal, {
+  buildPucImportedDocuments,
+  buildStudentDocuments,
+} from '@/components/approval/StudentDocumentsModal';
 import AppFooter from '@/components/common/AppFooter';
 import EmptyState from '@/components/common/EmptyState';
 import AppTopBar from '@/components/layout/AppTopBar';
+import DashboardDrawer, { useDashboardDrawer } from '@/components/layout/DashboardDrawer';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
+import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
-import { PucApprovalStudent } from '@/types/pucApproval';
+import { PucApprovalStudent, PucImportedStudent } from '@/types/pucApproval';
+import { safeGoBack } from '@/utils/navigateToDashboard';
 import { canApproveReject } from '@/utils/roleUtils';
 
-const STATUS_COLORS: Record<string, string> = {
-  Pending: colors.warning,
-  Approved: colors.success,
-  Rejected: colors.error,
-};
+type PucTab = 'normal' | 'imported';
+type StatusFilter = 'All' | 'Pending' | 'Approved' | 'Rejected';
+type SortKey = 'sl' | 'name' | 'pct' | 'income';
+
+const STATUS_FILTERS: readonly StatusFilter[] = ['All', 'Pending', 'Approved', 'Rejected'];
+const SORT_OPTIONS: readonly { key: SortKey; label: string }[] = [
+  { key: 'sl', label: 'Sort: Default' },
+  { key: 'name', label: 'Sort: Name' },
+  { key: 'pct', label: 'Sort: % High' },
+  { key: 'income', label: 'Sort: Income Low' },
+];
+const LAZY_BATCH_SIZE = 5;
+
+function getNormalizedStatus(status: string | null | undefined): 'Pending' | 'Approved' | 'Rejected' {
+  const lower = (status || '').trim().toLowerCase();
+  if (lower === 'approved') return 'Approved';
+  if (lower === 'rejected') return 'Rejected';
+  return 'Pending';
+}
 
 export default function PucApprovalListScreen() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
+  const isBranchExecutive = user?.Role === 'Branch Executives';
+  const userCanApprove = canApproveReject(user?.Role);
+  const drawer = useDashboardDrawer({ fetchNotifications: userCanApprove });
+  const backFallback = isBranchExecutive ? '/dashboard' : '/pdashboard';
+
+  const [activeTab, setActiveTab] = useState<PucTab>('normal');
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
+  const [sortKey, setSortKey] = useState<SortKey>('sl');
+  const [visibleCount, setVisibleCount] = useState<number>(LAZY_BATCH_SIZE);
   const [refreshing, setRefreshing] = useState(false);
+
+  const [docsStudent, setDocsStudent] = useState<PucApprovalStudent | PucImportedStudent | null>(null);
   const [actionModal, setActionModal] = useState<{
-    student: PucApprovalStudent;
+    mode: PucTab;
+    student: PucApprovalStudent | PucImportedStudent;
     action: 'approve' | 'reject';
   } | null>(null);
   const [remark, setRemark] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<PucApprovalStudent | null>(null);
+  const [editStudentId, setEditStudentId] = useState<number | null>(null);
 
-  const isBranchExecutive = user?.Role === 'Branch Executives';
-  const userCanApprove = canApproveReject(user?.Role);
+  const listQueryParams = isBranchExecutive
+    ? { role: user?.Role, userId: user?.UserID }
+    : undefined;
 
-  const { data: students, isLoading, isError, error, refetch } = useQuery({
-    queryKey: pucApprovalApi.queryKeys.list(
-      isBranchExecutive
-        ? { role: user?.Role, userId: user?.UserID }
-        : undefined
-    ),
-    queryFn: () =>
-      pucApprovalApi.getList(
-        isBranchExecutive
-          ? { role: user?.Role, userId: user?.UserID }
-          : undefined
-      ),
+  const normalQuery = useQuery({
+    queryKey: pucApprovalApi.queryKeys.list(listQueryParams),
+    queryFn: () => pucApprovalApi.getList(listQueryParams),
+    enabled: userCanApprove,
+  });
+
+  const importedQuery = useQuery({
+    queryKey: pucApprovalApi.queryKeys.importGrid(),
+    queryFn: () => pucApprovalApi.getImportGrid(),
+    enabled: userCanApprove && activeTab === 'imported',
   });
 
   const approveMutation = useMutation({
-    mutationFn: ({ id, remark }: { id: number; remark?: string }) =>
-      pucApprovalApi.approve(id, remark),
-    onSuccess: () => {
+    mutationFn: ({ mode, id, remark: r }: { mode: PucTab; id: number; remark?: string }) =>
+      mode === 'normal'
+        ? pucApprovalApi.approve(id, r)
+        : pucApprovalApi.approveImported(id, r),
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['pucApproval'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
       setActionModal(null);
       setRemark('');
-      Alert.alert('Success', 'Student Approved Successfully');
+      Alert.alert('Success', res?.Message || 'Student Approved Successfully');
     },
     onError: (err: any) => {
       Alert.alert('Error', err?.message || 'Failed to approve student');
@@ -86,191 +126,401 @@ export default function PucApprovalListScreen() {
   });
 
   const rejectMutation = useMutation({
-    mutationFn: ({ id, remark }: { id: number; remark?: string }) =>
-      pucApprovalApi.reject(id, remark),
-    onSuccess: () => {
+    mutationFn: ({ mode, id, remark: r }: { mode: PucTab; id: number; remark?: string }) =>
+      mode === 'normal'
+        ? pucApprovalApi.reject(id, r)
+        : pucApprovalApi.rejectImported(id, r),
+    onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['pucApproval'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
       setActionModal(null);
       setRemark('');
-      Alert.alert('Success', 'Student Rejected Successfully');
+      Alert.alert('Success', res?.Message || 'Student Rejected Successfully');
     },
     onError: (err: any) => {
       Alert.alert('Error', err?.message || 'Failed to reject student');
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => pucApprovalApi.delete(id),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['pucApproval'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+      setDeleteTarget(null);
+      Alert.alert('Success', res?.Message || 'Student Deleted Successfully');
+    },
+    onError: (err: any) => {
+      Alert.alert('Error', err?.message || 'Failed to delete student');
+    },
+  });
+
+  const rawStudents = useMemo(
+    () => (activeTab === 'normal' ? normalQuery.data ?? [] : importedQuery.data ?? []),
+    [activeTab, normalQuery.data, importedQuery.data]
+  );
+  const activeQuery = activeTab === 'normal' ? normalQuery : importedQuery;
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<StatusFilter, number> = {
+      All: rawStudents.length,
+      Pending: 0,
+      Approved: 0,
+      Rejected: 0,
+    };
+    for (const s of rawStudents) {
+      counts[getNormalizedStatus(s.ApprovalStatus)] += 1;
+    }
+    return counts;
+  }, [rawStudents]);
+
+  const filteredAndSorted = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const filtered = rawStudents.filter((s) => {
+      if (statusFilter !== 'All' && getNormalizedStatus(s.ApprovalStatus) !== statusFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        (s.StudentName || '').toLowerCase().includes(q) ||
+        (s.District || '').toLowerCase().includes(q) ||
+        (s.CollegeName || '').toLowerCase().includes(q) ||
+        (s.CourseName || '').toLowerCase().includes(q) ||
+        (s.ContactNumber || '').toLowerCase().includes(q) ||
+        (s.Email || '').toLowerCase().includes(q) ||
+        (s.Remark || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (sortKey === 'sl') return filtered;
+
+    return [...filtered].sort((a, b) => {
+      if (sortKey === 'name') {
+        return (a.StudentName || '').localeCompare(b.StudentName || '');
+      }
+      if (sortKey === 'pct') {
+        return (b.SecuredPercentage ?? -1) - (a.SecuredPercentage ?? -1);
+      }
+      const incA = a.FamilyIncome ?? Number.MAX_SAFE_INTEGER;
+      const incB = b.FamilyIncome ?? Number.MAX_SAFE_INTEGER;
+      return incA - incB;
+    });
+  }, [rawStudents, search, statusFilter, sortKey]);
+
+  const visibleStudents = filteredAndSorted.slice(0, visibleCount);
+  const hasMore = visibleCount < filteredAndSorted.length;
+
+  const handleLoadMore = () => {
+    if (!hasMore) return;
+    setVisibleCount((prev) => Math.min(prev + LAZY_BATCH_SIZE, filteredAndSorted.length));
+  };
+
   const handleRefresh = async () => {
     setRefreshing(true);
-    await refetch();
+    setVisibleCount(LAZY_BATCH_SIZE);
+    await activeQuery.refetch();
     setRefreshing(false);
   };
 
-  const openApprove = (student: PucApprovalStudent) => {
+  const handleSwitchTab = (tab: PucTab) => {
+    setActiveTab(tab);
+    setVisibleCount(LAZY_BATCH_SIZE);
+  };
+
+  const openApprove = (student: PucApprovalStudent | PucImportedStudent) => {
     setRemark(student.Remark || '');
-    setActionModal({ student, action: 'approve' });
+    setActionModal({ mode: activeTab, student, action: 'approve' });
   };
 
-  const openReject = (student: PucApprovalStudent) => {
+  const openReject = (student: PucApprovalStudent | PucImportedStudent) => {
     setRemark('');
-    setActionModal({ student, action: 'reject' });
+    setActionModal({ mode: activeTab, student, action: 'reject' });
   };
 
-  const handleConfirm = () => {
+  const handleConfirmAction = () => {
     if (!actionModal) return;
-    const { student, action } = actionModal;
+    const { mode, student, action } = actionModal;
+    const id =
+      mode === 'imported'
+        ? (student as PucImportedStudent).ImportID || student.StudentID
+        : student.StudentID;
     if (action === 'approve') {
-      approveMutation.mutate({ id: student.StudentID, remark: remark || undefined });
+      approveMutation.mutate({
+        mode,
+        id,
+        remark: remark.trim() || undefined,
+      });
     } else {
-      rejectMutation.mutate({ id: student.StudentID, remark: remark || undefined });
+      rejectMutation.mutate({
+        mode,
+        id,
+        remark: remark.trim() || undefined,
+      });
     }
   };
 
-  const isMutating = approveMutation.isPending || rejectMutation.isPending;
-
-  const renderItem = ({ item }: { item: PucApprovalStudent }) => {
-    const statusKey = Object.keys(STATUS_COLORS).find(
-      (k) => k.toLowerCase() === (item.ApprovalStatus || '').toLowerCase()
-    );
-    // Backend may return an empty status for students that are actually awaiting
-    // approval (dashboard counts them as pending) — treat blank as Pending.
-    const normalizedStatus = (item.ApprovalStatus || '').trim().toLowerCase();
-    const isPending = normalizedStatus === '' || normalizedStatus === 'pending';
-    const statusColor = isPending
-      ? STATUS_COLORS.Pending
-      : statusKey
-        ? STATUS_COLORS[statusKey]
-        : colors.textSecondary;
-    const displayStatus = item.ApprovalStatus?.trim() || 'Pending';
-
-    return (
-      <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <View style={styles.cardHeaderLeft}>
-            <Text style={styles.studentName} numberOfLines={1}>
-              {item.StudentName || 'Unknown'}
-            </Text>
-            <Text style={styles.subText} numberOfLines={1}>
-              {item.Email || 'No email'}
-            </Text>
-          </View>
-          <View style={[styles.statusBadge, { backgroundColor: statusColor }]}>
-            <Text style={styles.statusText}>{displayStatus}</Text>
-          </View>
-        </View>
-
-        <View style={styles.cardBody}>
-          <InfoRow label="District" value={item.District} />
-          <InfoRow label="College" value={item.CollegeName} />
-          <InfoRow label="Course" value={item.CourseName} />
-          <InfoRow label="Percentage" value={item.SecuredPercentage?.toString()} />
-          <InfoRow label="Family Income" value={item.FamilyIncome?.toString()} />
-          <InfoRow label="Contact" value={item.ContactNumber} />
-          {item.Remark ? <InfoRow label="Remark" value={item.Remark} /> : null}
-        </View>
-
-        {isPending && userCanApprove && (
-          <View style={styles.cardActions}>
-            <TouchableOpacity
-              style={[styles.actionBtn, styles.approveBtn]}
-              onPress={() => openApprove(item)}
-              disabled={isMutating}
-            >
-              <Ionicons name="checkmark-circle" size={18} color={colors.card} />
-              <Text style={styles.actionBtnText}>Approve</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.actionBtn, styles.rejectBtn]}
-              onPress={() => openReject(item)}
-              disabled={isMutating}
-            >
-              <Ionicons name="close-circle" size={18} color={colors.card} />
-              <Text style={styles.actionBtnText}>Reject</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
-    );
+  const handleEditPress = (student: PucApprovalStudent) => {
+    setEditStudentId(student.StudentID);
   };
+
+  const cycleSort = () => {
+    const idx = SORT_OPTIONS.findIndex((o) => o.key === sortKey);
+    const next = SORT_OPTIONS[(idx + 1) % SORT_OPTIONS.length];
+    setSortKey(next.key);
+    setVisibleCount(LAZY_BATCH_SIZE);
+  };
+
+  const isMutating =
+    approveMutation.isPending ||
+    rejectMutation.isPending ||
+    deleteMutation.isPending;
 
   if (!userCanApprove) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <View style={styles.errorContainer}>
+        <AppTopBar
+          variant="menu"
+          showBack
+          onMenuPress={drawer.openDrawer}
+          onBackPress={() => safeGoBack(backFallback)}
+          badgeCount={drawer.totalPending}
+        />
+        <View style={styles.centerState}>
           <Ionicons name="lock-closed-outline" size={48} color={colors.textSecondary} />
           <Text style={styles.errorText}>
             You do not have permission to access the approval list.
           </Text>
         </View>
         <AppFooter />
-      </SafeAreaView>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Loading approval list...</Text>
-        </View>
-        <AppFooter />
-      </SafeAreaView>
-    );
-  }
-
-  if (isError) {
-    return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <View style={styles.errorContainer}>
-          <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
-          <Text style={styles.errorText}>
-            {error?.message || 'Failed to load approval list'}
-          </Text>
-          <TouchableOpacity style={styles.retryBtn} onPress={handleRefresh}>
-            <Text style={styles.retryBtnText}>Retry</Text>
-          </TouchableOpacity>
-        </View>
-        <AppFooter />
+        <DashboardDrawer
+          open={drawer.open}
+          slideAnim={drawer.slideAnim}
+          backdropAnim={drawer.backdropAnim}
+          onClose={drawer.closeDrawer}
+          onNavigate={drawer.handleNavigate}
+          onLogout={drawer.handleLogout}
+          user={user}
+          dashboard={drawer.dashboard}
+        />
       </SafeAreaView>
     );
   }
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <AppTopBar />
-
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
-          <View style={styles.headerTextContainer}>
-            <Text style={styles.headerTitle}>PUC Approval</Text>
-            <Text style={styles.headerSubtitle}>
-              {students?.length || 0} student{students?.length === 1 ? '' : 's'}
-            </Text>
-          </View>
-        </View>
-      </View>
-
-      <FlatList
-        data={students || []}
-        keyExtractor={(item) => item.StudentID.toString()}
-        renderItem={renderItem}
-        contentContainerStyle={styles.listContent}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
-        }
-        ListEmptyComponent={
-          <EmptyState
-            icon="document-text-outline"
-            title="No students pending approval"
-          />
-        }
+      <AppTopBar
+        variant="menu"
+        showBack
+        onMenuPress={drawer.openDrawer}
+        onBackPress={() => safeGoBack(backFallback)}
+        badgeCount={drawer.totalPending}
       />
 
-      {/* Approve / Reject Modal */}
+      {/* Top Controls Header */}
+      <View style={styles.controlsHeader}>
+        <View style={styles.titleRow}>
+          <View style={styles.titleCol}>
+            <Text style={styles.headerTitle}>PUC Approval</Text>
+            <Text style={styles.headerSubtitle}>
+              {filteredAndSorted.length === rawStudents.length
+                ? `${rawStudents.length} student${rawStudents.length === 1 ? '' : 's'}`
+                : `${filteredAndSorted.length} of ${rawStudents.length} students`}
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.sortChip}
+            onPress={cycleSort}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.sortChipText}>
+              {SORT_OPTIONS.find((o) => o.key === sortKey)?.label}
+            </Text>
+            <Ionicons name="chevron-down" size={14} color={colors.textPrimary} />
+          </TouchableOpacity>
+        </View>
+
+        {/* Normal / Imported Segmented Tabs */}
+        <View style={styles.segmentedTabs}>
+          <TouchableOpacity
+            style={[styles.segmentBtn, activeTab === 'normal' && styles.segmentBtnActive]}
+            onPress={() => handleSwitchTab('normal')}
+            activeOpacity={0.75}
+          >
+            <Text
+              style={[
+                styles.segmentBtnText,
+                activeTab === 'normal' && styles.segmentBtnTextActive,
+              ]}
+            >
+              Normal Students
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.segmentBtn, activeTab === 'imported' && styles.segmentBtnActive]}
+            onPress={() => handleSwitchTab('imported')}
+            activeOpacity={0.75}
+          >
+            <Text
+              style={[
+                styles.segmentBtnText,
+                activeTab === 'imported' && styles.segmentBtnTextActive,
+              ]}
+            >
+              Imported Students
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Search Input */}
+        <View style={styles.searchBox}>
+          <Ionicons name="search-outline" size={16} color={colors.textSubtitle} />
+          <TextInput
+            style={styles.searchInput}
+            value={search}
+            onChangeText={(text) => {
+              setSearch(text);
+              setVisibleCount(LAZY_BATCH_SIZE);
+            }}
+            placeholder="Search name, district, college, phone..."
+            placeholderTextColor={colors.textSubtitle}
+          />
+          {search.length > 0 && (
+            <TouchableOpacity
+              onPress={() => {
+                setSearch('');
+                setVisibleCount(LAZY_BATCH_SIZE);
+              }}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons name="close-circle" size={16} color={colors.textSubtitle} />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* Status Filter Chips */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.statusChipsRow}
+        >
+          {STATUS_FILTERS.map((st) => {
+            const active = statusFilter === st;
+            return (
+              <TouchableOpacity
+                key={st}
+                style={[styles.statusChip, active && styles.statusChipActive]}
+                onPress={() => {
+                  setStatusFilter(st);
+                  setVisibleCount(LAZY_BATCH_SIZE);
+                }}
+                activeOpacity={0.75}
+              >
+                <Text style={[styles.statusChipText, active && styles.statusChipTextActive]}>
+                  {st} ({statusCounts[st]})
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
+
+      {/* Main List Body */}
+      {activeQuery.isLoading ? (
+        <View style={styles.centerState}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingText}>Loading students...</Text>
+        </View>
+      ) : activeQuery.isError ? (
+        <View style={styles.centerState}>
+          <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
+          <Text style={styles.errorText}>
+            {(activeQuery.error as any)?.message || 'Failed to load approval list'}
+          </Text>
+          <TouchableOpacity style={styles.retryBtn} onPress={handleRefresh}>
+            <Text style={styles.retryBtnText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <FlatList
+          data={visibleStudents}
+          keyExtractor={(item, idx) =>
+            activeTab === 'imported'
+              ? `puc-imported-${(item as PucImportedStudent).ImportID}-${idx}`
+              : `puc-normal-${item.StudentID}-${idx}`
+          }
+          renderItem={({ item }) => (
+            <PucApprovalCard
+              student={item}
+              mode={activeTab}
+              canApprove={userCanApprove}
+              isMutating={isMutating}
+              showEditDelete={activeTab === 'normal'}
+              onViewDocuments={setDocsStudent}
+              onApprove={openApprove}
+              onReject={openReject}
+              onEdit={activeTab === 'normal' ? handleEditPress : undefined}
+              onDelete={activeTab === 'normal' ? setDeleteTarget : undefined}
+            />
+          )}
+          contentContainerStyle={styles.listContent}
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.4}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={[colors.primary]}
+            />
+          }
+          ListFooterComponent={
+            hasMore ? (
+              <TouchableOpacity
+                style={styles.loadMoreBtn}
+                onPress={handleLoadMore}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.loadMoreText}>
+                  Load more ({filteredAndSorted.length - visibleCount} remaining)
+                </Text>
+              </TouchableOpacity>
+            ) : undefined
+          }
+          ListEmptyComponent={
+            <EmptyState
+              icon="document-text-outline"
+              title={
+                search || statusFilter !== 'All'
+                  ? 'No students match your filter'
+                  : activeTab === 'imported'
+                    ? 'No imported PUC students found'
+                    : 'No students found'
+              }
+            />
+          }
+        />
+      )}
+
+      {/* Documents List & Viewer Modal */}
+      <StudentDocumentsModal
+        visible={!!docsStudent}
+        studentName={docsStudent?.StudentName}
+        documents={
+          docsStudent
+            ? activeTab === 'imported'
+              ? buildPucImportedDocuments(docsStudent as PucImportedStudent)
+              : buildStudentDocuments(docsStudent)
+            : undefined
+        }
+        onClose={() => setDocsStudent(null)}
+      />
+
+      {/* Approve / Reject Remark Modal */}
       <Modal
         visible={!!actionModal}
         transparent
         animationType="fade"
+        statusBarTranslucent
         onRequestClose={() => setActionModal(null)}
       >
         <View style={styles.modalOverlay}>
@@ -278,9 +528,7 @@ export default function PucApprovalListScreen() {
             <Text style={styles.modalTitle}>
               {actionModal?.action === 'approve' ? 'Approve Student' : 'Reject Student'}
             </Text>
-            <Text style={styles.modalStudentName}>
-              {actionModal?.student.StudentName}
-            </Text>
+            <Text style={styles.modalStudentName}>{actionModal?.student.StudentName}</Text>
             <Text style={styles.modalLabel}>Remark</Text>
             <TextInput
               style={styles.modalInput}
@@ -310,7 +558,7 @@ export default function PucApprovalListScreen() {
                     ? styles.modalApproveBtn
                     : styles.modalRejectBtn,
                 ]}
-                onPress={handleConfirm}
+                onPress={handleConfirmAction}
                 disabled={isMutating}
               >
                 {isMutating ? (
@@ -326,161 +574,222 @@ export default function PucApprovalListScreen() {
         </View>
       </Modal>
 
-      <AppFooter />
+      {/* Delete Confirmation Modal */}
+      <Modal
+        visible={!!deleteTarget}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setDeleteTarget(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Delete Student</Text>
+            <Text style={styles.modalStudentName}>
+              Are you sure you want to delete {deleteTarget?.StudentName}? This action cannot be undone.
+            </Text>
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={[styles.modalBtn, styles.modalCancelBtn]}
+                onPress={() => setDeleteTarget(null)}
+                disabled={deleteMutation.isPending}
+              >
+                <Text style={styles.modalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalBtn, styles.modalRejectBtn]}
+                onPress={() => deleteTarget && deleteMutation.mutate(deleteTarget.StudentID)}
+                disabled={deleteMutation.isPending}
+              >
+                {deleteMutation.isPending ? (
+                  <ActivityIndicator size="small" color={colors.card} />
+                ) : (
+                  <Text style={styles.modalActionText}>Delete</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Full Edit PUC Student Modal */}
+      <EditPucStudentModal
+        visible={editStudentId !== null}
+        studentId={editStudentId}
+        onClose={() => setEditStudentId(null)}
+        onSaved={(message) => {
+          queryClient.invalidateQueries({ queryKey: ['pucApproval'] });
+          queryClient.invalidateQueries({ queryKey: ['pucVpEdit'] });
+          setEditStudentId(null);
+          Alert.alert('Success', message);
+        }}
+      />
+
+      <AppFooter compact />
+
+      <DashboardDrawer
+        open={drawer.open}
+        slideAnim={drawer.slideAnim}
+        backdropAnim={drawer.backdropAnim}
+        onClose={drawer.closeDrawer}
+        onNavigate={drawer.handleNavigate}
+        onLogout={drawer.handleLogout}
+        user={user}
+        dashboard={drawer.dashboard}
+      />
     </SafeAreaView>
   );
 }
 
-function InfoRow({ label, value }: { label: string; value?: string | null }) {
-  if (!value) return null;
-  return (
-    <View style={styles.infoRow}>
-      <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoValue} numberOfLines={2}>{value}</Text>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
   },
-  header: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+  controlsHeader: {
+    backgroundColor: colors.card,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm + spacing.xs,
+    paddingBottom: spacing.sm + 2,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
+    gap: spacing.sm,
   },
-  headerRow: {
+  titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
   },
-  backButton: {
-    marginRight: spacing.sm,
-    padding: spacing.xs,
-    minHeight: 44,
-    minWidth: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headerTextContainer: {
+  titleCol: {
     flex: 1,
+    minWidth: 0,
   },
   headerTitle: {
     fontSize: platform.normalize.fontSize.h2,
+    lineHeight: platform.normalize.lineHeight.h2,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   headerSubtitle: {
-    fontSize: platform.normalize.fontSize.caption,
+    fontSize: platform.normalize.fontSize.small,
     color: colors.textSecondary,
-    marginTop: 2,
+    marginTop: 1,
+  },
+  sortChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 34,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  sortChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  segmentedTabs: {
+    flexDirection: 'row',
+    backgroundColor: colors.background,
+    borderRadius: 10,
+    padding: 3,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 4,
+  },
+  segmentBtn: {
+    flex: 1,
+    paddingVertical: 7,
+    borderRadius: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  segmentBtnActive: {
+    backgroundColor: colors.primary,
+  },
+  segmentBtnText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+  segmentBtnTextActive: {
+    color: colors.card,
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + 2,
+    height: 38,
+    paddingHorizontal: spacing.sm + 2,
+    borderRadius: 8,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 13,
+    color: colors.textPrimary,
+    paddingVertical: 0,
+  },
+  statusChipsRow: {
+    gap: spacing.xs + 2,
+    paddingVertical: 2,
+  },
+  statusChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  statusChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  statusChipText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+  statusChipTextActive: {
+    color: colors.card,
   },
   listContent: {
     padding: spacing.md,
+    paddingBottom: spacing.xl,
   },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    padding: spacing.md,
-    marginBottom: spacing.md,
-    ...(platform.elevation.card as any),
+  loadMoreBtn: {
+    alignSelf: 'center',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 999,
+    backgroundColor: '#EEF2FF',
+    borderWidth: 1,
+    borderColor: 'rgba(79, 93, 255, 0.3)',
+    marginTop: spacing.xs,
   },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: spacing.sm,
-  },
-  cardHeaderLeft: {
-    flex: 1,
-    marginRight: spacing.sm,
-  },
-  studentName: {
-    fontSize: platform.normalize.fontSize.body,
+  loadMoreText: {
+    fontSize: 12,
     fontWeight: '600',
-    color: colors.textPrimary,
+    color: colors.primary,
   },
-  subText: {
-    fontSize: platform.normalize.fontSize.caption,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  statusBadge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  statusText: {
-    color: colors.card,
-    fontSize: platform.normalize.fontSize.caption,
-    fontWeight: '600',
-  },
-  cardBody: {
-    gap: 4,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 2,
-  },
-  infoLabel: {
-    fontSize: platform.normalize.fontSize.caption,
-    color: colors.textSecondary,
-    flex: 0.4,
-  },
-  infoValue: {
-    fontSize: platform.normalize.fontSize.caption,
-    color: colors.textPrimary,
-    flex: 0.6,
-    textAlign: 'right',
-  },
-  cardActions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  actionBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: platform.button.sm.height,
-    paddingHorizontal: platform.button.sm.paddingHorizontal,
-    paddingVertical: 0,
-    borderRadius: platform.button.sm.borderRadius,
-    gap: 6,
-  },
-  approveBtn: {
-    backgroundColor: colors.success,
-  },
-  rejectBtn: {
-    backgroundColor: colors.error,
-  },
-  actionBtnText: {
-    color: colors.card,
-    fontSize: platform.normalize.fontSize.caption,
-    fontWeight: '600',
-  },
-  loadingContainer: {
+  centerState: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingHorizontal: spacing.xl,
   },
   loadingText: {
     marginTop: spacing.sm,
     fontSize: platform.normalize.fontSize.body,
     color: colors.textSecondary,
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.xl,
   },
   errorText: {
     marginTop: spacing.md,
@@ -492,7 +801,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     height: platform.button.sm.height,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
-    paddingVertical: 0,
     backgroundColor: colors.primary,
     borderRadius: platform.button.sm.borderRadius,
     alignItems: 'center',
@@ -501,19 +809,7 @@ const styles = StyleSheet.create({
   retryBtnText: {
     color: colors.card,
     fontSize: platform.button.sm.fontSize,
-    lineHeight: platform.button.sm.lineHeight,
     fontWeight: platform.button.sm.fontWeight,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: spacing.xxxl,
-  },
-  emptyText: {
-    marginTop: spacing.md,
-    fontSize: platform.normalize.fontSize.body,
-    color: colors.textSecondary,
   },
   modalOverlay: {
     flex: 1,
@@ -563,7 +859,6 @@ const styles = StyleSheet.create({
     flex: 1,
     height: platform.button.md.height,
     paddingHorizontal: platform.button.md.paddingHorizontal,
-    paddingVertical: 0,
     borderRadius: platform.button.md.borderRadius,
     alignItems: 'center',
     justifyContent: 'center',
@@ -587,4 +882,4 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.body,
     fontWeight: '600',
   },
-});
+}));

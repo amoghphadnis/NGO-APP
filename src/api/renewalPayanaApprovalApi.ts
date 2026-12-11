@@ -5,34 +5,26 @@
  * Base Route: /api/payana-renewal
  *
  * Endpoints:
- *   GET  /api/payana-renewal/list           → renewal list
- *   PUT  /api/payana-renewal/approve/{id}   → approve with remark
- *   PUT  /api/payana-renewal/reject/{id}    → reject with remark
+ *   GET    /api/payana-renewal/list                  -> renewal list
+ *   PUT    /api/payana-renewal/approve/{id}          -> approve with remark
+ *   PUT    /api/payana-renewal/reject/{id}           -> reject with remark
+ *   DELETE /api/payana-renewal/delete/{id}           -> soft delete (Status = 0)
+ *   GET    /api/payana-renewal/import-grid           -> imported GoogleSheet_PayanaRenewal rows
+ *   PUT    /api/payana-renewal/import/{id}/approve   -> approve imported student
+ *   PUT    /api/payana-renewal/import/{id}/reject    -> reject imported student
  *
  * All endpoints require JWT authentication.
  */
 
 import api from './client';
-import { ApprovalStudent } from '@/types/approval';
+import { assertMutationSuccess, unwrapArray } from './renewalApiHelpers';
+import { ApprovalMutationResponse, ApprovalStudent } from '@/types/approval';
+import {
+  RawRenewalPayanaImportedStudent,
+  RawRenewalPayanaStudent,
+} from '@/types/renewalApproval';
 
 const BASE_URL = '/payana-renewal';
-
-interface RawRenewalPayanaStudent {
-  PayanaRenewalId: number;
-  EmailId: string | null;
-  StudentName: string | null;
-  District: number | null;
-  DistrictName: string | null;
-  Taluk: string | null;
-  PayanaId: string | null;
-  PrimaryNumber: string | null;
-  CollegeName: string | null;
-  CollegeTypeName: string | null;
-  CourseS: string | null;
-  CourseStream: string | null;
-  ApproveStatus: string;
-  Remark: string | null;
-}
 
 function mapToApprovalStudent(raw: RawRenewalPayanaStudent): ApprovalStudent {
   return {
@@ -40,12 +32,12 @@ function mapToApprovalStudent(raw: RawRenewalPayanaStudent): ApprovalStudent {
     studentName: raw.StudentName || 'Unknown',
     email: raw.EmailId,
     contactNumber: raw.PrimaryNumber || null,
-    district: raw.DistrictName,
+    district: raw.OtherDistrict || raw.DistrictName,
     approvalStatus: raw.ApproveStatus || 'Pending',
     remark: raw.Remark,
     infoRows: [
       { label: 'Payana ID', value: raw.PayanaId },
-      { label: 'District', value: raw.DistrictName },
+      { label: 'District', value: raw.OtherDistrict || raw.DistrictName },
       { label: 'College', value: raw.CollegeName },
       { label: 'College Type', value: raw.CollegeTypeName },
       { label: 'Course', value: raw.CourseS },
@@ -54,33 +46,64 @@ function mapToApprovalStudent(raw: RawRenewalPayanaStudent): ApprovalStudent {
   };
 }
 
-async function getList(): Promise<ApprovalStudent[]> {
+async function getFullList(): Promise<RawRenewalPayanaStudent[]> {
   const response = await api.get(`${BASE_URL}/list`);
-  const data = response.data;
-  const rows: RawRenewalPayanaStudent[] = data.data || data || [];
+  return unwrapArray<RawRenewalPayanaStudent>(response.data);
+}
+
+async function getList(): Promise<ApprovalStudent[]> {
+  const rows = await getFullList();
   return rows.map(mapToApprovalStudent);
 }
 
-async function approve(id: number, remark?: string): Promise<{ success: boolean; message: string }> {
+async function approve(id: number, remark?: string): Promise<ApprovalMutationResponse> {
   const response = await api.put(`${BASE_URL}/approve/${id}`, { Remark: remark || '' });
-  return {
-    success: response.data.success ?? response.data.Success ?? true,
-    message: response.data.message ?? response.data.Message ?? 'Approved',
-  };
+  return assertMutationSuccess(response.data, 'Payana renewal approved successfully.');
 }
 
-async function reject(id: number, remark?: string): Promise<{ success: boolean; message: string }> {
+async function reject(id: number, remark?: string): Promise<ApprovalMutationResponse> {
   const response = await api.put(`${BASE_URL}/reject/${id}`, { Remark: remark || '' });
-  return {
-    success: response.data.success ?? response.data.Success ?? true,
-    message: response.data.message ?? response.data.Message ?? 'Rejected',
-  };
+  return assertMutationSuccess(response.data, 'Payana renewal rejected successfully.');
+}
+
+async function deleteStudent(id: number): Promise<ApprovalMutationResponse> {
+  const response = await api.delete(`${BASE_URL}/delete/${id}`);
+  return assertMutationSuccess(response.data, 'Payana renewal deleted successfully.');
+}
+
+async function getImportedList(): Promise<RawRenewalPayanaImportedStudent[]> {
+  const response = await api.get(`${BASE_URL}/import-grid`);
+  return unwrapArray<RawRenewalPayanaImportedStudent>(response.data);
+}
+
+async function approveImported(id: number, remark?: string): Promise<ApprovalMutationResponse> {
+  const response = await api.put(`${BASE_URL}/import/${id}/approve`, {
+    Remark: remark || '',
+  });
+  return assertMutationSuccess(response.data, 'Imported student approved successfully.');
+}
+
+async function rejectImported(id: number, remark?: string): Promise<ApprovalMutationResponse> {
+  const response = await api.put(`${BASE_URL}/import/${id}/reject`, {
+    Remark: remark || '',
+  });
+  return assertMutationSuccess(response.data, 'Imported student rejected successfully.');
 }
 
 export const renewalPayanaApprovalApi = {
   getList,
+  getFullList,
   approve,
   reject,
+  delete: deleteStudent,
+  getImportedList,
+  approveImported,
+  rejectImported,
   queryKey: ['renewalPayanaApproval', 'list'] as const,
+  queryKeys: {
+    list: ['renewalPayanaApproval', 'list'] as const,
+    fullList: ['renewalPayanaApproval', 'fullList'] as const,
+    importedList: ['renewalPayanaApproval', 'importedList'] as const,
+  },
   invalidatePrefix: 'renewalPayanaApproval',
 };

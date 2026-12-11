@@ -35,6 +35,7 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { canAssignRoles, formatRoleLabel } from '@/utils/roleUtils';
+import { withInterFontStyles } from '@/theme/interFont';
 
 function showAlert(title: string, message: string) {
   if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.alert === 'function') {
@@ -365,7 +366,8 @@ export default function AssignRoleScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -572,4 +574,4 @@ const styles = StyleSheet.create({
     lineHeight: platform.button.sm.lineHeight,
     fontWeight: platform.button.sm.fontWeight,
   },
-});
+}));

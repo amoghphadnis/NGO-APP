@@ -41,6 +41,7 @@ import { sanitizeDecimalInput } from '@/utils/decimalInput';
 import { pickDocument } from '@/utils/filePicker';
 import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { RenewalPayanaFormValues, renewalPayanaSchema } from '@/validation/renewalPayanaSchemas';
+import { withInterFontStyles } from '@/theme/interFont';
 
 type FileKey =
   | 'marksheetFile'
@@ -964,7 +965,8 @@ export default function RenewalPayanaForm({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   safeArea: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: spacing.md },
@@ -1148,4 +1150,4 @@ const styles = StyleSheet.create({
     color: colors.card,
     fontWeight: '600',
   },
-});
+}));

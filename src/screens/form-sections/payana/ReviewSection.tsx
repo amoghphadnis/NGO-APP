@@ -12,6 +12,7 @@ import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { confirmNoDuplicate, getContactNumber } from '@/utils/duplicateCheck';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const labelFor = (options: NormalizedDropdownOption[] | undefined, value: number | undefined | null): string => {
   if (value === undefined || value === null || value === 0) return 'N/A';
@@ -224,7 +225,8 @@ export default function PayanaReviewSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   cardHeaderTitle: {
     fontSize: 16,
     fontWeight: '700',
@@ -281,4 +283,4 @@ const styles = StyleSheet.create({
   required: {
     color: colors.error,
   },
-});
+}));

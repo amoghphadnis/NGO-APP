@@ -13,6 +13,7 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { professionalFormat11GuidelinesSchema } from '@/forms/professionalFormat11/validation';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface GuidelinesFormData {
   guidelinesAccepted: boolean;
@@ -148,7 +149,8 @@ export default function ProfessionalFormat11GuidelinesSection({ navigation }: an
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   topNoticeBanner: {
     flexDirection: 'row',
     backgroundColor: '#f0f9ff',
@@ -271,4 +273,4 @@ const styles = StyleSheet.create({
     color: colors.error,
     marginTop: spacing.xs,
   },
-});
+}));

@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import BrandLogo from '@/components/common/BrandLogo';
 import { colors } from '@/theme/colors';
+import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 
@@ -43,7 +44,8 @@ export default function EmptyState({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     alignItems: 'center',
@@ -74,4 +76,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     maxWidth: 300,
   },
-});
+}));

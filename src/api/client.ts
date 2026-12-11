@@ -97,6 +97,7 @@ const BEARER_REQUIRED_PATHS = [
   '/semi-professional-volunteer-assignment',
   '/semi-professional-courses',
   '/edit-format1-1-puc-student',
+  '/edit-vp-student',
   '/edit-new-professional-student',
   '/edit-payana-students',
   '/editpuc-house-visits',
@@ -121,11 +122,15 @@ const BEARER_REQUIRED_PATHS = [
   '/renewalpuc/list',
   '/renewalpuc/approve/',
   '/renewalpuc/reject/',
+  '/renewalpuc/delete/',
+  '/renewalpuc/import',
+  '/renewal-puc/',
   '/payana-renewal/list',
   '/payana-renewal/approve/',
   '/payana-renewal/reject/',
   '/payana-renewal/delete/',
   '/payana-renewal/import',
+  '/edit-renewal-payana',
   '/professional-renewal1',
   '/edit-professional-renewal',
   // User management (admin) — login/register/forgot stay public
@@ -146,6 +151,7 @@ const BEARER_REQUIRED_PATHS = [
   // Legacy callers that still prefix /api explicitly
   '/api/assign-volunteer-house-visit',
   '/api/edit-',
+  '/api/edit-vp-student',
   '/api/semi-professional-courses',
   '/api/user-approval',
   '/api/employeeslist',
@@ -159,6 +165,9 @@ const BEARER_REQUIRED_PATHS = [
  */
 const PUBLIC_PATH_OVERRIDES = [
   '/edit-format1-1-puc-student/dropdowns',
+  '/renewal-puc/districts',
+  '/professional-renewal1/dropdowns',
+  '/professional-renewal1/create',
 ];
 
 /**

@@ -14,6 +14,7 @@ import { spacing } from '@/theme/spacing';
 import { pickDocument } from '@/utils/filePicker';
 import { getTotalUploadSizeBytes } from '@/utils/uploadSize';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const VIDEO_TYPES = ['video/mp4', 'video/avi', 'video/x-msvideo', 'video/mov', 'video/quicktime', 'video/x-m4v', 'video/3gpp', 'video/webm'];
 
@@ -181,7 +182,8 @@ export default function DocumentSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   topNoticeBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -247,4 +249,4 @@ const styles = StyleSheet.create({
   pendingText: {
     color: colors.warning,
   },
-});
+}));

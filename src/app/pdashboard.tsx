@@ -4,6 +4,7 @@ import DashboardStatCard from '@/components/common/DashboardStatCard';
 import LogoutButton, { confirmLogout } from '@/components/common/LogoutButton';
 import AppTopBar from '@/components/layout/AppTopBar';
 import { DASHBOARD_MENU_ITEMS } from '@/config/appContent';
+import { useDashboardBackToLanding } from '@/hooks/useDashboardBackToLanding';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
@@ -26,6 +27,7 @@ import {
     View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const DRAWER_WIDTH = 280;
 
@@ -148,9 +150,14 @@ function DrawerSidebar({
           <View style={styles.drawerAvatar}>
             <Text style={styles.drawerAvatarText}>{initials}</Text>
           </View>
-          <Text style={styles.drawerName}>{user?.UserName ?? '—'}</Text>
-          <Text style={styles.drawerRole}>{formatRoleLabel(user?.Role)}</Text>
-          <Text style={styles.drawerDistrict}>Global View</Text>
+          <View style={styles.drawerIdentity}>
+            <Text style={styles.drawerName} numberOfLines={1}>
+              {user?.UserName ?? '—'}
+            </Text>
+            <Text style={styles.drawerMeta} numberOfLines={2}>
+              {formatRoleLabel(user?.Role)} · Global View
+            </Text>
+          </View>
         </View>
 
         <ScrollView style={styles.drawerNav} showsVerticalScrollIndicator={false}>
@@ -219,6 +226,10 @@ function DrawerSidebar({
                     { label: 'Semi Professional', route: '/volunteer-assignment/semi-professional', icon: 'book-outline' as const },
                   ].map((item) => renderNavItem(item))}
                   <View style={styles.drawerDivider} />
+
+                  <Text style={styles.drawerSectionLabel}>ASSIGN BRANCH EXECUTIVES</Text>
+                  {renderNavItem({ icon: 'map-outline', label: 'District Mapping', route: '/admin/district-mapping' })}
+                  <View style={styles.drawerDivider} />
                 </>
               )}
 
@@ -281,6 +292,7 @@ export default function PDashboardScreen() {
 
   const [slideAnim] = useState(() => new Animated.Value(-DRAWER_WIDTH));
   const [backdropAnim] = useState(() => new Animated.Value(0));
+  const handleBackToLanding = useDashboardBackToLanding();
 
   const openDrawer = useCallback(() => {
     setDrawerOpen(true);
@@ -429,7 +441,12 @@ export default function PDashboardScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <AppTopBar variant="menu" showBack onMenuPress={openDrawer} />
+      <AppTopBar
+        variant="menu"
+        showBack
+        onMenuPress={openDrawer}
+        onBackPress={handleBackToLanding}
+      />
 
       <View style={styles.mainContent}>
         <FlatList
@@ -468,7 +485,8 @@ export default function PDashboardScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -525,7 +543,7 @@ const styles = StyleSheet.create({
   },
   welcomeCard: {
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: 8,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.md,
@@ -654,43 +672,40 @@ const styles = StyleSheet.create({
   },
   drawerHeader: {
     backgroundColor: colors.primary,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
     paddingHorizontal: spacing.md,
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm + 4,
   },
   drawerAvatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: 'rgba(255,255,255,0.25)',
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: 'rgba(255,255,255,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.sm,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.5)',
+    flexShrink: 0,
   },
-  drawerAvatarText: { fontSize: 26, fontWeight: '700', color: '#FFFFFF' },
+  drawerAvatarText: { fontSize: 17, fontWeight: '700', color: '#FFFFFF' },
+  drawerIdentity: {
+    flex: 1,
+    minWidth: 0,
+  },
   drawerName: {
-    fontSize: platform.normalize.fontSize.h3,
-    lineHeight: platform.normalize.lineHeight.h3,
+    fontSize: platform.normalize.fontSize.h3 ?? 16,
+    lineHeight: platform.normalize.lineHeight.h3 ?? 22,
     color: '#FFFFFF',
     fontWeight: '700',
-    textAlign: 'center',
   },
-  drawerRole: {
-    fontSize: platform.normalize.fontSize.body,
-    lineHeight: platform.normalize.lineHeight.body,
-    color: 'rgba(255,255,255,0.8)',
+  drawerMeta: {
+    fontSize: platform.normalize.fontSize.caption ?? 13,
+    lineHeight: platform.normalize.lineHeight.caption ?? 18,
+    color: 'rgba(255,255,255,0.82)',
     marginTop: 2,
-    textAlign: 'center',
-  },
-  drawerDistrict: {
-    fontSize: platform.normalize.fontSize.caption,
-    lineHeight: platform.normalize.lineHeight.caption,
-    color: 'rgba(255,255,255,0.65)',
-    marginTop: 2,
-    textAlign: 'center',
   },
   drawerNav: { flex: 1, paddingTop: spacing.sm },
   drawerSectionLabel: {
@@ -751,4 +766,4 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontWeight: '500',
   },
-});
+}));

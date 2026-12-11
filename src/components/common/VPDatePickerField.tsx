@@ -14,6 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface VPDatePickerFieldProps {
   label?: string;
@@ -511,7 +512,8 @@ export default function VPDatePickerField({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     marginBottom: platform.spacing.fieldSpacing,
   },
@@ -845,4 +847,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: 14,
   },
-});
+}));

@@ -32,6 +32,7 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { canViewDonors } from '@/utils/roleUtils';
 import { safeGoBack } from '@/utils/navigateToDashboard';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function DonorManagementScreen() {
   const queryClient = useQueryClient();
@@ -319,7 +320,8 @@ function DonorModal({ donor, visible, onClose, onSaved }: DonorModalProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -505,4 +507,4 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.body,
     fontWeight: '600',
   },
-});
+}));

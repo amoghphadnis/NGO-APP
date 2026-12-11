@@ -6,6 +6,7 @@ import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface GuidelinesScreenProps {
   navigation: {
@@ -42,7 +43,8 @@ export default function GuidelinesScreen({ navigation }: GuidelinesScreenProps) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -71,4 +73,4 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
     alignItems: 'flex-end',
   },
-});
+}));

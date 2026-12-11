@@ -1,17 +1,5 @@
-import { semiProfessionalApprovalApi } from '@/api/semiProfessionalApprovalApi';
-import GenericApprovalListScreen from '@/screens/approval/GenericApprovalListScreen';
+import SemiProfessionalApprovalScreen from '@/screens/approval/SemiProfessionalApprovalScreen';
 
-export default function ApprovalSemiProfessionalScreen() {
-  return (
-    <GenericApprovalListScreen
-      title="Semi Professional Approval"
-      api={{
-        getList: semiProfessionalApprovalApi.getList,
-        approve: semiProfessionalApprovalApi.approve,
-        reject: semiProfessionalApprovalApi.reject,
-        queryKey: semiProfessionalApprovalApi.queryKeys.list,
-        invalidatePrefix: 'semiProfessionalApproval',
-      }}
-    />
-  );
+export default function ApprovalSemiProfessionalRoute() {
+  return <SemiProfessionalApprovalScreen />;
 }

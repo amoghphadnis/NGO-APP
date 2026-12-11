@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { platform } from '@/theme/platform';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export type ConfirmActionVariant = 'warning' | 'danger';
 
@@ -95,7 +96,8 @@ export default function ConfirmActionButton({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -115,4 +117,4 @@ const styles = StyleSheet.create({
     lineHeight: platform.button.sm.lineHeight,
     fontWeight: platform.button.sm.fontWeight,
   },
-});
+}));

@@ -1,14 +1,10 @@
 import RequireAuthentication from '@/components/auth/RequireAuthentication';
-import GenericApprovalListScreen from '@/screens/approval/GenericApprovalListScreen';
-import { renewalPucApprovalApi } from '@/api/renewalPucApprovalApi';
+import RenewalPucApprovalScreen from '@/screens/approval/RenewalPucApprovalScreen';
 
-export default function RenewalPucApprovalScreen() {
+export default function RenewalPucApprovalRoute() {
   return (
     <RequireAuthentication>
-      <GenericApprovalListScreen
-        title="Pending PUC Renewals"
-        api={renewalPucApprovalApi}
-      />
+      <RenewalPucApprovalScreen />
     </RequireAuthentication>
   );
 }

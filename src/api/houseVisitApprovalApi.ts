@@ -46,6 +46,7 @@ import {
   HouseVisitApprovalMutationResponse,
   HouseVisitApprovalProgram,
   HouseVisitStatusRequest,
+  RawHouseVisitApprovalRow,
   RawPayanaHouseVisitApproval,
   RawProfessionalHouseVisitApproval,
   RawPucHouseVisitApproval,
@@ -123,6 +124,7 @@ function mapPuc(raw: RawPucHouseVisitApproval): HouseVisitApprovalItem {
       { label: 'Living Condition', value: raw.LivingCondition },
       { label: 'Avg Income', value: raw.AverageIncome != null ? raw.AverageIncome.toString() : null },
     ],
+    raw,
   };
 }
 
@@ -146,6 +148,7 @@ function mapProfessional(raw: RawProfessionalHouseVisitApproval): HouseVisitAppr
       { label: 'Living Condition', value: raw.LivingCondition },
       { label: 'Avg Income', value: raw.AverageIncome != null ? raw.AverageIncome.toString() : null },
     ],
+    raw,
   };
 }
 
@@ -169,6 +172,7 @@ function mapPayana(raw: RawPayanaHouseVisitApproval): HouseVisitApprovalItem {
       { label: 'Living Condition', value: raw.LivingCondition },
       { label: 'Avg Income', value: raw.AverageIncome != null ? raw.AverageIncome.toString() : null },
     ],
+    raw,
   };
 }
 
@@ -193,7 +197,38 @@ function mapSemiProfessional(raw: RawSemiProfessionalHouseVisitApproval): HouseV
       { label: 'Living Condition', value: raw.LivingCondition },
       { label: 'Avg Income', value: raw.AverageIncome != null ? raw.AverageIncome.toString() : null },
     ],
+    raw,
   };
+}
+
+function assertMutationSuccess(
+  payload: unknown,
+  fallbackMessage: string
+): HouseVisitApprovalMutationResponse {
+  const data = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
+  const success = Boolean(data.success ?? data.Success ?? true);
+  const message = String(data.message ?? data.Message ?? fallbackMessage);
+  if (!success) {
+    throw new Error(message || fallbackMessage);
+  }
+  return {
+    ...data,
+    success,
+    message,
+  };
+}
+
+function unwrapSingleRow(payload: unknown): RawHouseVisitApprovalRow | null {
+  if (!payload || typeof payload !== 'object') return null;
+  const obj = payload as Record<string, unknown>;
+  const candidate = obj.data ?? obj.Data ?? obj;
+  if (Array.isArray(candidate)) {
+    return (candidate[0] as RawHouseVisitApprovalRow) ?? null;
+  }
+  if (candidate && typeof candidate === 'object' && 'HouseVisitID' in (candidate as object)) {
+    return candidate as RawHouseVisitApprovalRow;
+  }
+  return null;
 }
 
 // ── API factory ──────────────────────────────────────────────────────────
@@ -201,6 +236,7 @@ function mapSemiProfessional(raw: RawSemiProfessionalHouseVisitApproval): HouseV
 export interface HouseVisitApprovalApi {
   program: HouseVisitApprovalProgram;
   getList(): Promise<HouseVisitApprovalItem[]>;
+  getDetail?(id: number): Promise<HouseVisitApprovalItem | null>;
   approve(id: number, remark?: string): Promise<HouseVisitApprovalMutationResponse>;
   reject(id: number, remark?: string): Promise<HouseVisitApprovalMutationResponse>;
   delete(id: number): Promise<HouseVisitApprovalMutationResponse>;
@@ -216,35 +252,49 @@ export function createHouseVisitApprovalApi(
 ): HouseVisitApprovalApi {
   const routes = PROGRAM_ROUTES[program];
 
+  const mapByProgram = (row: RawHouseVisitApprovalRow): HouseVisitApprovalItem => {
+    switch (program) {
+      case 'puc':
+        return mapPuc(row as RawPucHouseVisitApproval);
+      case 'professional':
+        return mapProfessional(row as RawProfessionalHouseVisitApproval);
+      case 'payana':
+        return mapPayana(row as RawPayanaHouseVisitApproval);
+      case 'semiProfessional':
+        return mapSemiProfessional(row as RawSemiProfessionalHouseVisitApproval);
+    }
+  };
+
   return {
     program,
 
     async getList() {
       const res = await api.get(`${routes.basePath}/list`);
-      const body = res.data as HouseVisitApprovalListResponse<unknown>;
+      const body = res.data as HouseVisitApprovalListResponse<RawHouseVisitApprovalRow>;
       const rows = body.data || [];
-      switch (program) {
-        case 'puc':
-          return (rows as RawPucHouseVisitApproval[]).map(mapPuc);
-        case 'professional':
-          return (rows as RawProfessionalHouseVisitApproval[]).map(mapProfessional);
-        case 'payana':
-          return (rows as RawPayanaHouseVisitApproval[]).map(mapPayana);
-        case 'semiProfessional':
-          return (rows as RawSemiProfessionalHouseVisitApproval[]).map(mapSemiProfessional);
-      }
+      return rows.map(mapByProgram);
     },
+
+    ...(program === 'puc'
+      ? {
+          async getDetail(id: number) {
+            const res = await api.get(`${routes.basePath}/${id}`);
+            const row = unwrapSingleRow(res.data);
+            return row ? mapByProgram(row) : null;
+          },
+        }
+      : {}),
 
     async approve(id, remark) {
       const payload: HouseVisitStatusRequest = { Remark: remark || '' };
       const res = await api.post(`${routes.basePath}${routes.approvePath(id)}`, payload);
-      return res.data as HouseVisitApprovalMutationResponse;
+      return assertMutationSuccess(res.data, 'House Visit approved successfully.');
     },
 
     async reject(id, remark) {
       const payload: HouseVisitStatusRequest = { Remark: remark || '' };
       const res = await api.post(`${routes.basePath}${routes.rejectPath(id)}`, payload);
-      return res.data as HouseVisitApprovalMutationResponse;
+      return assertMutationSuccess(res.data, 'House Visit rejected successfully.');
     },
 
     async delete(id) {
@@ -255,7 +305,7 @@ export function createHouseVisitApprovalApi(
         routes.deleteMethod === 'DELETE'
           ? await api.delete(path)
           : await api.post(path);
-      return res.data as HouseVisitApprovalMutationResponse;
+      return assertMutationSuccess(res.data, 'House Visit deleted successfully.');
     },
 
     queryKeys: {

@@ -38,6 +38,12 @@ export type VolunteerApprovalStatusValue =
   | 'Rejected'
   | string;
 
+export type RawHouseVisitApprovalRow =
+  | RawPucHouseVisitApproval
+  | RawProfessionalHouseVisitApproval
+  | RawPayanaHouseVisitApproval
+  | RawSemiProfessionalHouseVisitApproval;
+
 /**
  * Normalized house visit item used by the approval screen.
  *
@@ -62,6 +68,8 @@ export interface HouseVisitApprovalItem {
   rejectionRemark: string | null;
   /** Program-specific info rows for the card body. */
   infoRows: { label: string; value: string | null }[];
+  /** Full raw DTO row from list/detail endpoints for expanded card details & media. */
+  raw?: RawHouseVisitApprovalRow;
 }
 
 /** Generic list response wrapper used by all four programs. */

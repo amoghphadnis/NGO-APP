@@ -18,6 +18,7 @@ import {
   payanaUnifiedAcademicSchema,
   PayanaUnifiedAcademicFormValues,
 } from '@/validation/payanaSchemas';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function PayanaAcademicSection({ navigation }: any) {
   const {
@@ -288,7 +289,8 @@ export default function PayanaAcademicSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   sectionNote: {
     backgroundColor: '#f8fafc',
     padding: spacing.sm,
@@ -302,4 +304,4 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontStyle: 'italic',
   },
-});
+}));

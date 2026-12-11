@@ -1,31 +1,30 @@
 /**
  * House Visit Approval List Screen
  *
- * Displays the house visit manager-approval grid for a given program.
- * Distinct from GenericApprovalListScreen because house visits carry TWO
- * independent status fields that must both be shown:
- *
- *   - ApproveStatus           (manager decision: Pending | Approved | Rejected)
- *   - VolunteerApprovalStatus (volunteer recommendation: Pending | Selected | Rejected)
- *
- * Only ApproveStatus is modified by the approve/reject actions on this screen.
- * VolunteerApprovalStatus is display-only here.
+ * Displays the house visit manager-approval grid for a given program matching
+ * the approval card UX (PUC / Professional / Semi Professional):
+ * - Back + Menu header with slide-out navigation drawer
+ * - Live search, status filter chips, sorting, and progressive lazy loading (5 per batch)
+ * - Expandable 4-part cards carrying BOTH Manager ApproveStatus and VolunteerApprovalStatus
+ * - Uploaded House Photo & House Visit Link viewer modal
+ * - Approve / Reject with Remark (including reversible decisions), soft Delete confirmation,
+ *   and Edit navigation to /housevisit/edit
  *
  * Roles:
- *   Program Manager / Admin / Admin(CEO) → approve / reject
- *   Branch Executives                    → view-only (server filters by district)
- *   Volunteer                            → blocked
+ *   Program Manager / Admin / Admin(CEO) / Branch Executives → district-filtered access
+ *   Volunteer                                                → blocked
  */
 
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRouter } from 'expo-router';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
   FlatList,
   Modal,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -35,80 +34,193 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { HouseVisitApprovalApi } from '@/api/houseVisitApprovalApi';
+import HouseVisitApprovalCard from '@/components/approval/HouseVisitApprovalCard';
+import StudentDocumentsModal, {
+  buildHouseVisitDocuments,
+} from '@/components/approval/StudentDocumentsModal';
 import AppFooter from '@/components/common/AppFooter';
 import EmptyState from '@/components/common/EmptyState';
 import AppTopBar from '@/components/layout/AppTopBar';
+import DashboardDrawer, { useDashboardDrawer } from '@/components/layout/DashboardDrawer';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
+import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { HouseVisitApprovalItem } from '@/types/houseVisitApproval';
+import { safeGoBack } from '@/utils/navigateToDashboard';
 import { canApproveReject } from '@/utils/roleUtils';
-
-const MANAGER_STATUS_COLORS: Record<string, string> = {
-  Pending: colors.warning,
-  Approved: colors.success,
-  Rejected: colors.error,
-};
-
-const VOLUNTEER_STATUS_COLORS: Record<string, string> = {
-  Pending: colors.warning,
-  Selected: colors.success,
-  Rejected: colors.error,
-};
 
 export interface HouseVisitApprovalScreenProps {
   title: string;
   api: HouseVisitApprovalApi;
 }
 
-export default function HouseVisitApprovalListScreen({ title, api }: HouseVisitApprovalScreenProps) {
+type StatusFilter = 'All' | 'Pending' | 'Approved' | 'Rejected';
+type SortKey = 'default' | 'name' | 'date' | 'income';
+
+const STATUS_FILTERS: readonly StatusFilter[] = ['All', 'Pending', 'Approved', 'Rejected'];
+const SORT_OPTIONS: readonly { key: SortKey; label: string }[] = [
+  { key: 'default', label: 'Sort: Default' },
+  { key: 'name', label: 'Sort: Name' },
+  { key: 'date', label: 'Sort: Visit Date' },
+  { key: 'income', label: 'Sort: Income Low' },
+];
+const LAZY_BATCH_SIZE = 5;
+
+function getNormalizedStatus(status: string | null | undefined): 'Pending' | 'Approved' | 'Rejected' {
+  const lower = (status || '').trim().toLowerCase();
+  if (lower === 'approved') return 'Approved';
+  if (lower === 'rejected') return 'Rejected';
+  return 'Pending';
+}
+
+export default function HouseVisitApprovalListScreen({
+  title,
+  api,
+}: HouseVisitApprovalScreenProps) {
+  const router = useRouter();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
+  const hydrated = useAuthStore((s) => s.hydrated);
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  const userCanApprove = canApproveReject(user?.Role);
+  const backFallback = user?.Role === 'Branch Executives' ? '/dashboard' : '/pdashboard';
+  const drawer = useDashboardDrawer({ fetchNotifications: hydrated && isLoggedIn && userCanApprove });
+
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
+  const [sortKey, setSortKey] = useState<SortKey>('default');
+  const [visibleCount, setVisibleCount] = useState<number>(LAZY_BATCH_SIZE);
   const [refreshing, setRefreshing] = useState(false);
+
+  const [docsItem, setDocsItem] = useState<HouseVisitApprovalItem | null>(null);
   const [actionModal, setActionModal] = useState<{
     item: HouseVisitApprovalItem;
     action: 'approve' | 'reject';
   } | null>(null);
   const [remark, setRemark] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<HouseVisitApprovalItem | null>(null);
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  const userCanApprove = canApproveReject(user?.Role);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3500);
+    return () => clearTimeout(timer);
+  }, [toast]);
 
   const { data: items, isLoading, isError, error, refetch } = useQuery({
     queryKey: api.queryKeys.list,
     queryFn: () => api.getList(),
+    enabled: hydrated && isLoggedIn && userCanApprove,
   });
 
+  const invalidateAll = () => {
+    queryClient.invalidateQueries({ queryKey: [api.invalidatePrefix] });
+    queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+  };
+
   const approveMutation = useMutation({
-    mutationFn: ({ id, remark }: { id: number; remark?: string }) =>
-      api.approve(id, remark),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [api.invalidatePrefix] });
+    mutationFn: ({ id, remark: r }: { id: number; remark?: string }) => api.approve(id, r),
+    onSuccess: (res) => {
+      invalidateAll();
       setActionModal(null);
       setRemark('');
-      Alert.alert('Success', 'House Visit Approved Successfully');
+      setToast({ type: 'success', message: res?.message || 'House Visit Approved Successfully' });
     },
     onError: (err: any) => {
-      Alert.alert('Error', err?.message || 'Failed to approve house visit');
+      setToast({ type: 'error', message: err?.message || 'Failed to approve house visit' });
     },
   });
 
   const rejectMutation = useMutation({
-    mutationFn: ({ id, remark }: { id: number; remark?: string }) =>
-      api.reject(id, remark),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [api.invalidatePrefix] });
+    mutationFn: ({ id, remark: r }: { id: number; remark?: string }) => api.reject(id, r),
+    onSuccess: (res) => {
+      invalidateAll();
       setActionModal(null);
       setRemark('');
-      Alert.alert('Success', 'House Visit Rejected Successfully');
+      setToast({ type: 'success', message: res?.message || 'House Visit Rejected Successfully' });
     },
     onError: (err: any) => {
-      Alert.alert('Error', err?.message || 'Failed to reject house visit');
+      setToast({ type: 'error', message: err?.message || 'Failed to reject house visit' });
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) => api.delete(id),
+    onSuccess: (res) => {
+      invalidateAll();
+      setDeleteTarget(null);
+      setToast({ type: 'success', message: res?.message || 'House Visit Deleted Successfully' });
+    },
+    onError: (err: any) => {
+      setToast({ type: 'error', message: err?.message || 'Failed to delete house visit' });
+    },
+  });
+
+  const rawItems = useMemo(() => items ?? [], [items]);
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<StatusFilter, number> = {
+      All: rawItems.length,
+      Pending: 0,
+      Approved: 0,
+      Rejected: 0,
+    };
+    for (const item of rawItems) {
+      counts[getNormalizedStatus(item.approveStatus)] += 1;
+    }
+    return counts;
+  }, [rawItems]);
+
+  const filteredAndSorted = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const filtered = rawItems.filter((item) => {
+      if (statusFilter !== 'All' && getNormalizedStatus(item.approveStatus) !== statusFilter) {
+        return false;
+      }
+      if (!q) return true;
+      const raw = item.raw;
+      const place = raw && 'Place' in raw ? raw.Place || '' : '';
+      const taluka = raw && 'Taluka' in raw ? raw.Taluka || '' : '';
+      return (
+        (item.studentName || '').toLowerCase().includes(q) ||
+        (item.courseInstitution || '').toLowerCase().includes(q) ||
+        (item.district || '').toLowerCase().includes(q) ||
+        place.toLowerCase().includes(q) ||
+        taluka.toLowerCase().includes(q) ||
+        (item.fieldSupervisorName || '').toLowerCase().includes(q) ||
+        (raw?.Address || '').toLowerCase().includes(q) ||
+        (item.rejectionRemark || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (sortKey === 'default') return filtered;
+
+    return [...filtered].sort((a, b) => {
+      if (sortKey === 'name') {
+        return (a.studentName || '').localeCompare(b.studentName || '');
+      }
+      if (sortKey === 'date') {
+        return (b.visitDate || '').localeCompare(a.visitDate || '');
+      }
+      const incA = a.raw?.AverageIncome ?? Number.MAX_SAFE_INTEGER;
+      const incB = b.raw?.AverageIncome ?? Number.MAX_SAFE_INTEGER;
+      return incA - incB;
+    });
+  }, [rawItems, search, statusFilter, sortKey]);
+
+  const visibleItems = filteredAndSorted.slice(0, visibleCount);
+  const hasMore = visibleCount < filteredAndSorted.length;
+
+  const handleLoadMore = () => {
+    if (!hasMore) return;
+    setVisibleCount((prev) => Math.min(prev + LAZY_BATCH_SIZE, filteredAndSorted.length));
+  };
+
   const handleRefresh = async () => {
     setRefreshing(true);
+    setVisibleCount(LAZY_BATCH_SIZE);
     await refetch();
     setRefreshing(false);
   };
@@ -123,169 +235,258 @@ export default function HouseVisitApprovalListScreen({ title, api }: HouseVisitA
     setActionModal({ item, action: 'reject' });
   };
 
+  const handleEdit = (item: HouseVisitApprovalItem) => {
+    router.push(
+      `/housevisit/edit?houseVisitId=${item.id}&program=${api.program}&source=${api.program}&studentId=${item.studentId}&studentName=${encodeURIComponent(item.studentName || '')}` as any
+    );
+  };
+
   const handleConfirm = () => {
     if (!actionModal) return;
     const { item, action } = actionModal;
     if (action === 'approve') {
-      approveMutation.mutate({ id: item.id, remark: remark || undefined });
+      approveMutation.mutate({ id: item.id, remark: remark.trim() || undefined });
     } else {
-      rejectMutation.mutate({ id: item.id, remark: remark || undefined });
+      rejectMutation.mutate({ id: item.id, remark: remark.trim() || undefined });
     }
   };
 
-  const isMutating = approveMutation.isPending || rejectMutation.isPending;
-
-  const renderItem = ({ item }: { item: HouseVisitApprovalItem }) => {
-    const managerColor = MANAGER_STATUS_COLORS[item.approveStatus] || colors.textSecondary;
-    const volunteerColor = VOLUNTEER_STATUS_COLORS[item.volunteerApprovalStatus || ''] || colors.textSecondary;
-    // Treat a blank manager status as Pending (backend sends "" for awaiting records)
-    const isPending = !item.approveStatus || item.approveStatus === 'Pending';
-
-    return (
-      <View style={styles.card}>
-        <View style={styles.cardHeader}>
-          <View style={styles.cardHeaderLeft}>
-            <Text style={styles.studentName} numberOfLines={1}>
-              {item.studentName}
-            </Text>
-            <Text style={styles.subText} numberOfLines={1}>
-              {item.courseInstitution || 'No course info'}
-            </Text>
-          </View>
-          <View style={[styles.statusBadge, { backgroundColor: isPending ? MANAGER_STATUS_COLORS.Pending : managerColor }]}>
-            <Text style={styles.statusText}>{item.approveStatus || 'Pending'}</Text>
-          </View>
-        </View>
-
-        {/* Dual status row: manager decision + volunteer recommendation */}
-        <View style={styles.dualStatusRow}>
-          <View style={styles.dualStatusItem}>
-            <Text style={styles.dualStatusLabel}>Manager</Text>
-            <View style={[styles.miniBadge, { backgroundColor: isPending ? MANAGER_STATUS_COLORS.Pending : managerColor }]}>
-              <Text style={styles.miniBadgeText}>{item.approveStatus || 'Pending'}</Text>
-            </View>
-          </View>
-          <View style={styles.dualStatusItem}>
-            <Text style={styles.dualStatusLabel}>Volunteer</Text>
-            <View style={[styles.miniBadge, { backgroundColor: volunteerColor }]}>
-              <Text style={styles.miniBadgeText}>
-                {item.volunteerApprovalStatus || '—'}
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.cardBody}>
-          {item.infoRows.map((row, idx) => (
-            <InfoRow key={idx} label={row.label} value={row.value} />
-          ))}
-          {item.rejectionRemark ? (
-            <InfoRow label="Remark" value={item.rejectionRemark} />
-          ) : null}
-        </View>
-
-        {isPending && userCanApprove && (
-          <View style={styles.cardActions}>
-            <TouchableOpacity
-              style={[styles.actionBtn, styles.approveBtn]}
-              onPress={() => openApprove(item)}
-              disabled={isMutating}
-            >
-              <Ionicons name="checkmark-circle" size={18} color={colors.card} />
-              <Text style={styles.actionBtnText}>Approve</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.actionBtn, styles.rejectBtn]}
-              onPress={() => openReject(item)}
-              disabled={isMutating}
-            >
-              <Ionicons name="close-circle" size={18} color={colors.card} />
-              <Text style={styles.actionBtnText}>Reject</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
-    );
+  const cycleSort = () => {
+    const idx = SORT_OPTIONS.findIndex((o) => o.key === sortKey);
+    const next = SORT_OPTIONS[(idx + 1) % SORT_OPTIONS.length];
+    setSortKey(next.key);
+    setVisibleCount(LAZY_BATCH_SIZE);
   };
+
+  const isMutating =
+    approveMutation.isPending ||
+    rejectMutation.isPending ||
+    deleteMutation.isPending;
 
   if (!userCanApprove) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <View style={styles.errorContainer}>
+        <AppTopBar
+          variant="menu"
+          showBack
+          onMenuPress={drawer.openDrawer}
+          onBackPress={() => safeGoBack(backFallback)}
+          badgeCount={drawer.totalPending}
+        />
+        <View style={styles.centerState}>
           <Ionicons name="lock-closed-outline" size={48} color={colors.textSecondary} />
           <Text style={styles.errorText}>
             You do not have permission to access the house visit approval list.
           </Text>
         </View>
         <AppFooter />
-      </SafeAreaView>
-    );
-  }
-
-  if (isLoading) {
-    return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Loading house visit approvals...</Text>
-        </View>
-        <AppFooter />
-      </SafeAreaView>
-    );
-  }
-
-  if (isError) {
-    return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <View style={styles.errorContainer}>
-          <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
-          <Text style={styles.errorText}>
-            {error?.message || 'Failed to load house visit approvals'}
-          </Text>
-          <TouchableOpacity style={styles.retryBtn} onPress={handleRefresh}>
-            <Text style={styles.retryBtnText}>Retry</Text>
-          </TouchableOpacity>
-        </View>
-        <AppFooter />
+        <DashboardDrawer
+          open={drawer.open}
+          slideAnim={drawer.slideAnim}
+          backdropAnim={drawer.backdropAnim}
+          onClose={drawer.closeDrawer}
+          onNavigate={drawer.handleNavigate}
+          onLogout={drawer.handleLogout}
+          user={user}
+          dashboard={drawer.dashboard}
+        />
       </SafeAreaView>
     );
   }
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <AppTopBar />
-
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
-          <View style={styles.headerTextContainer}>
-            <Text style={styles.headerTitle}>{title}</Text>
-            <Text style={styles.headerSubtitle}>
-              {items?.length || 0} house visit{items?.length === 1 ? '' : 's'}
-            </Text>
-          </View>
-        </View>
-      </View>
-
-      <FlatList
-        data={items || []}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={renderItem}
-        contentContainerStyle={styles.listContent}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
-        }
-        ListEmptyComponent={
-          <EmptyState
-            icon="document-text-outline"
-            title="No house visits pending approval"
-          />
-        }
+      <AppTopBar
+        variant="menu"
+        showBack
+        onMenuPress={drawer.openDrawer}
+        onBackPress={() => safeGoBack(backFallback)}
+        badgeCount={drawer.totalPending}
       />
 
+      {/* Top Controls Header */}
+      <View style={styles.controlsHeader}>
+        <View style={styles.titleRow}>
+          <View style={styles.titleCol}>
+            <Text style={styles.headerTitle}>{title}</Text>
+            <Text style={styles.headerSubtitle}>
+              {filteredAndSorted.length === rawItems.length
+                ? `${rawItems.length} house visit${rawItems.length === 1 ? '' : 's'}`
+                : `${filteredAndSorted.length} of ${rawItems.length} house visits`}
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.sortChip}
+            onPress={cycleSort}
+            activeOpacity={0.75}
+          >
+            <Text style={styles.sortChipText}>
+              {SORT_OPTIONS.find((o) => o.key === sortKey)?.label}
+            </Text>
+            <Ionicons name="chevron-down" size={14} color={colors.textPrimary} />
+          </TouchableOpacity>
+        </View>
+
+        {/* Search Input */}
+        <View style={styles.searchBox}>
+          <Ionicons name="search-outline" size={16} color={colors.textSubtitle} />
+          <TextInput
+            style={styles.searchInput}
+            value={search}
+            onChangeText={(text) => {
+              setSearch(text);
+              setVisibleCount(LAZY_BATCH_SIZE);
+            }}
+            placeholder="Search student, course, district, supervisor..."
+            placeholderTextColor={colors.textSubtitle}
+          />
+          {search.length > 0 && (
+            <TouchableOpacity
+              onPress={() => {
+                setSearch('');
+                setVisibleCount(LAZY_BATCH_SIZE);
+              }}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Ionicons name="close-circle" size={16} color={colors.textSubtitle} />
+            </TouchableOpacity>
+          )}
+        </View>
+
+        {/* Status Filter Chips */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.statusChipsRow}
+        >
+          {STATUS_FILTERS.map((st) => {
+            const active = statusFilter === st;
+            return (
+              <TouchableOpacity
+                key={st}
+                style={[styles.statusChip, active && styles.statusChipActive]}
+                onPress={() => {
+                  setStatusFilter(st);
+                  setVisibleCount(LAZY_BATCH_SIZE);
+                }}
+                activeOpacity={0.75}
+              >
+                <Text style={[styles.statusChipText, active && styles.statusChipTextActive]}>
+                  {st} ({statusCounts[st]})
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      </View>
+
+      {/* Inline Toast Banner */}
+      {toast && (
+        <View
+          style={[
+            styles.toastBanner,
+            toast.type === 'error' ? styles.toastError : styles.toastSuccess,
+          ]}
+        >
+          <Ionicons
+            name={toast.type === 'error' ? 'alert-circle' : 'checkmark-circle'}
+            size={18}
+            color="#FFFFFF"
+          />
+          <Text style={styles.toastText}>{toast.message}</Text>
+          <TouchableOpacity
+            onPress={() => setToast(null)}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Ionicons name="close" size={16} color="#FFFFFF" />
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Main List Body */}
+      {isLoading ? (
+        <View style={styles.centerState}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingText}>Loading house visit approvals...</Text>
+        </View>
+      ) : isError ? (
+        <View style={styles.centerState}>
+          <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
+          <Text style={styles.errorText}>
+            {(error as any)?.message || 'Failed to load house visit approvals'}
+          </Text>
+          <TouchableOpacity style={styles.retryBtn} onPress={handleRefresh}>
+            <Text style={styles.retryBtnText}>Retry</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <FlatList
+          data={visibleItems}
+          keyExtractor={(item, idx) => `${item.id}-${idx}`}
+          renderItem={({ item }) => (
+            <HouseVisitApprovalCard
+              item={item}
+              program={api.program}
+              canApprove={userCanApprove}
+              isMutating={isMutating}
+              onViewDocuments={setDocsItem}
+              onApprove={openApprove}
+              onReject={openReject}
+              onEdit={handleEdit}
+              onDelete={setDeleteTarget}
+            />
+          )}
+          contentContainerStyle={styles.listContent}
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.4}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={handleRefresh}
+              colors={[colors.primary]}
+            />
+          }
+          ListFooterComponent={
+            hasMore ? (
+              <TouchableOpacity
+                style={styles.loadMoreBtn}
+                onPress={handleLoadMore}
+                activeOpacity={0.75}
+              >
+                <Text style={styles.loadMoreText}>
+                  Load more ({filteredAndSorted.length - visibleCount} remaining)
+                </Text>
+              </TouchableOpacity>
+            ) : undefined
+          }
+          ListEmptyComponent={
+            <EmptyState
+              icon="home-outline"
+              title={
+                search || statusFilter !== 'All'
+                  ? 'No house visits match your filter'
+                  : 'No house visits found'
+              }
+            />
+          }
+        />
+      )}
+
+      {/* House Photo & Visit Link Viewer Modal */}
+      <StudentDocumentsModal
+        visible={!!docsItem}
+        studentName={docsItem?.studentName}
+        documents={docsItem ? buildHouseVisitDocuments(docsItem, api.program) : undefined}
+        onClose={() => setDocsItem(null)}
+      />
+
+      {/* Approve / Reject Remark Modal */}
       <Modal
         visible={!!actionModal}
         transparent
         animationType="fade"
+        statusBarTranslucent
         onRequestClose={() => setActionModal(null)}
       >
         <View style={styles.modalOverlay}>
@@ -293,9 +494,7 @@ export default function HouseVisitApprovalListScreen({ title, api }: HouseVisitA
             <Text style={styles.modalTitle}>
               {actionModal?.action === 'approve' ? 'Approve House Visit' : 'Reject House Visit'}
             </Text>
-            <Text style={styles.modalStudentName}>
-              {actionModal?.item.studentName}
-            </Text>
+            <Text style={styles.modalStudentName}>{actionModal?.item.studentName}</Text>
             <Text style={styles.modalLabel}>Remark</Text>
             <TextInput
               style={styles.modalInput}
@@ -341,189 +540,182 @@ export default function HouseVisitApprovalListScreen({ title, api }: HouseVisitA
         </View>
       </Modal>
 
-      <AppFooter />
+      {/* Delete Confirmation Modal */}
+      <Modal
+        visible={!!deleteTarget}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setDeleteTarget(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Delete House Visit</Text>
+            <Text style={styles.modalStudentName}>
+              Are you sure you want to delete house visit for {deleteTarget?.studentName}? This action cannot be undone.
+            </Text>
+            <View style={styles.modalActions}>
+              <TouchableOpacity
+                style={[styles.modalBtn, styles.modalCancelBtn]}
+                onPress={() => setDeleteTarget(null)}
+                disabled={deleteMutation.isPending}
+              >
+                <Text style={styles.modalCancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalBtn, styles.modalRejectBtn]}
+                onPress={() => deleteTarget && deleteMutation.mutate(deleteTarget.id)}
+                disabled={deleteMutation.isPending}
+              >
+                {deleteMutation.isPending ? (
+                  <ActivityIndicator size="small" color={colors.card} />
+                ) : (
+                  <Text style={styles.modalActionText}>Delete</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <AppFooter compact />
+
+      <DashboardDrawer
+        open={drawer.open}
+        slideAnim={drawer.slideAnim}
+        backdropAnim={drawer.backdropAnim}
+        onClose={drawer.closeDrawer}
+        onNavigate={drawer.handleNavigate}
+        onLogout={drawer.handleLogout}
+        user={user}
+        dashboard={drawer.dashboard}
+      />
     </SafeAreaView>
   );
 }
 
-function InfoRow({ label, value }: { label: string; value?: string | null }) {
-  if (!value) return null;
-  return (
-    <View style={styles.infoRow}>
-      <Text style={styles.infoLabel}>{label}</Text>
-      <Text style={styles.infoValue} numberOfLines={2}>{value}</Text>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
   },
-  header: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+  controlsHeader: {
+    backgroundColor: colors.card,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm + spacing.xs,
+    paddingBottom: spacing.sm + 2,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
+    gap: spacing.sm,
   },
-  headerRow: {
+  titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
   },
-  backButton: {
-    marginRight: spacing.sm,
-    padding: spacing.xs,
-    minHeight: 44,
-    minWidth: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headerTextContainer: {
+  titleCol: {
     flex: 1,
+    minWidth: 0,
   },
   headerTitle: {
     fontSize: platform.normalize.fontSize.h2,
+    lineHeight: platform.normalize.lineHeight.h2,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   headerSubtitle: {
-    fontSize: platform.normalize.fontSize.caption,
+    fontSize: platform.normalize.fontSize.small,
     color: colors.textSecondary,
-    marginTop: 2,
+    marginTop: 1,
+  },
+  sortChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 34,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  sortChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + 2,
+    height: 38,
+    paddingHorizontal: spacing.sm + 2,
+    borderRadius: 8,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  searchInput: {
+    flex: 1,
+    fontSize: 13,
+    color: colors.textPrimary,
+    paddingVertical: 0,
+  },
+  statusChipsRow: {
+    gap: spacing.xs + 2,
+    paddingVertical: 2,
+  },
+  statusChip: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  statusChipActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  statusChipText: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: colors.textSecondary,
+  },
+  statusChipTextActive: {
+    color: colors.card,
   },
   listContent: {
     padding: spacing.md,
+    paddingBottom: spacing.xl,
   },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    padding: spacing.md,
-    marginBottom: spacing.md,
-    ...(platform.elevation.card as any),
+  loadMoreBtn: {
+    alignSelf: 'center',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 999,
+    backgroundColor: '#EEF2FF',
+    borderWidth: 1,
+    borderColor: 'rgba(79, 93, 255, 0.3)',
+    marginTop: spacing.xs,
   },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: spacing.sm,
-  },
-  cardHeaderLeft: {
-    flex: 1,
-    marginRight: spacing.sm,
-  },
-  studentName: {
-    fontSize: platform.normalize.fontSize.body,
+  loadMoreText: {
+    fontSize: 12,
     fontWeight: '600',
-    color: colors.textPrimary,
+    color: colors.primary,
   },
-  subText: {
-    fontSize: platform.normalize.fontSize.caption,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  statusBadge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  statusText: {
-    color: colors.card,
-    fontSize: platform.normalize.fontSize.caption,
-    fontWeight: '600',
-  },
-  dualStatusRow: {
-    flexDirection: 'row',
-    gap: spacing.md,
-    marginBottom: spacing.sm,
-    paddingBottom: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  dualStatusItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-  },
-  dualStatusLabel: {
-    fontSize: platform.normalize.fontSize.caption,
-    color: colors.textSecondary,
-    fontWeight: '500',
-  },
-  miniBadge: {
-    paddingHorizontal: spacing.xs + 2,
-    paddingVertical: 2,
-    borderRadius: 8,
-  },
-  miniBadgeText: {
-    color: colors.card,
-    fontSize: platform.normalize.fontSize.caption,
-    fontWeight: '600',
-  },
-  cardBody: {
-    gap: 4,
-  },
-  infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 2,
-  },
-  infoLabel: {
-    fontSize: platform.normalize.fontSize.caption,
-    color: colors.textSecondary,
-    flex: 0.4,
-  },
-  infoValue: {
-    fontSize: platform.normalize.fontSize.caption,
-    color: colors.textPrimary,
-    flex: 0.6,
-    textAlign: 'right',
-  },
-  cardActions: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  actionBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: platform.button.sm.height,
-    paddingHorizontal: platform.button.sm.paddingHorizontal,
-    paddingVertical: 0,
-    borderRadius: platform.button.sm.borderRadius,
-    gap: 6,
-  },
-  approveBtn: {
-    backgroundColor: colors.success,
-  },
-  rejectBtn: {
-    backgroundColor: colors.error,
-  },
-  actionBtnText: {
-    color: colors.card,
-    fontSize: platform.normalize.fontSize.caption,
-    fontWeight: '600',
-  },
-  loadingContainer: {
+  centerState: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    paddingHorizontal: spacing.xl,
   },
   loadingText: {
     marginTop: spacing.sm,
     fontSize: platform.normalize.fontSize.body,
     color: colors.textSecondary,
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.xl,
   },
   errorText: {
     marginTop: spacing.md,
@@ -535,7 +727,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     height: platform.button.sm.height,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
-    paddingVertical: 0,
     backgroundColor: colors.primary,
     borderRadius: platform.button.sm.borderRadius,
     alignItems: 'center',
@@ -544,19 +735,7 @@ const styles = StyleSheet.create({
   retryBtnText: {
     color: colors.card,
     fontSize: platform.button.sm.fontSize,
-    lineHeight: platform.button.sm.lineHeight,
     fontWeight: platform.button.sm.fontWeight,
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: spacing.xxxl,
-  },
-  emptyText: {
-    marginTop: spacing.md,
-    fontSize: platform.normalize.fontSize.body,
-    color: colors.textSecondary,
   },
   modalOverlay: {
     flex: 1,
@@ -606,7 +785,6 @@ const styles = StyleSheet.create({
     flex: 1,
     height: platform.button.md.height,
     paddingHorizontal: platform.button.md.paddingHorizontal,
-    paddingVertical: 0,
     borderRadius: platform.button.md.borderRadius,
     alignItems: 'center',
     justifyContent: 'center',
@@ -630,4 +808,26 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.body,
     fontWeight: '600',
   },
-});
+  toastBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: 10,
+  },
+  toastSuccess: {
+    backgroundColor: colors.brandNavy,
+  },
+  toastError: {
+    backgroundColor: colors.error,
+  },
+  toastText: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#FFFFFF',
+  },
+}));

@@ -5,6 +5,7 @@ import { MAX_TOTAL_UPLOAD_BYTES } from '@/constants/formOptions';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { formatBytes } from '@/utils/uploadSize';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface UploadSizeNoticeProps {
   totalBytes: number;
@@ -38,7 +39,8 @@ export default function UploadSizeNotice({ totalBytes }: UploadSizeNoticeProps) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -68,4 +70,4 @@ const styles = StyleSheet.create({
   textError: {
     color: colors.error,
   },
-});
+}));

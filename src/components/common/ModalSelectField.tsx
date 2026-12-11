@@ -13,6 +13,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import VPInputField from "./VPInputField";
 
 import { colors } from "@/theme/colors";
+import { withInterFontStyles } from "@/theme/interFont";
 import { spacing } from "@/theme/spacing";
 import { platform } from "@/theme/platform"; 
 
@@ -139,7 +140,8 @@ export default function ModalSelectField<T extends string | number>({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   dropdownIcon: {
     marginLeft: 4,
   },
@@ -192,4 +194,4 @@ const styles = StyleSheet.create({
       lineHeight: platform.normalize.lineHeight.body,
       color: colors.textPrimary,
     },
-});
+}));

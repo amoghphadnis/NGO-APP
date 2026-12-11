@@ -6,6 +6,7 @@ import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { withInterFontStyles } from '@/theme/interFont';
 
 /**
  * Displays the full application title (e.g. "Vidya Poshak Financial
@@ -30,7 +31,8 @@ export default function ApplicationTitleBanner() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   banner: {
     backgroundColor: colors.card,
     borderRadius: 12,
@@ -46,4 +48,4 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     textAlign: 'center',
   },
-});
+}));

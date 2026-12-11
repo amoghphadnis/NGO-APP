@@ -17,7 +17,7 @@ export async function createRenewalProfessionalStudent(
   payload: FormData
 ): Promise<NormalizedApiResponse<any>> {
   try {
-    const response = await api.post('/professionalrenewal/create', payload);
+    const response = await api.post('/professional-renewal1/create', payload);
     return normalizeApiResponse(response.data);
   } catch (error: any) {
     console.error('[createRenewalProfessionalStudent] Error:', error);
@@ -27,13 +27,13 @@ export async function createRenewalProfessionalStudent(
 
 /**
  * Gets Professional Renewal dropdown data
- * GET /professionalrenewal/create
+ * GET /professional-renewal1/dropdowns
  */
 export async function getRenewalProfessionalDropdowns(): Promise<
   NormalizedApiResponse<NormalizedDropdowns>
 > {
   try {
-    const response = await api.get('/professionalrenewal/dropdowns');
+    const response = await api.get('/professional-renewal1/dropdowns');
     
     // Handle both wrapped (data.Data) and unwrapped (data) responses
     const dropdownData = response.data.Data || response.data;
@@ -99,7 +99,7 @@ export async function submitRenewalProfessional(
   appendFileToFormData(formData, 'ThankingDonarLetterPath', values.thankingDonorLetterFile);
 
   try {
-    const response = await api.post('/professionalrenewal/create', formData);
+    const response = await api.post('/professional-renewal1/create', formData);
     
     const data = response.data;
 

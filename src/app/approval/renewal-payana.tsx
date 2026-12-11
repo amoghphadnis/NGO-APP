@@ -1,14 +1,10 @@
 import RequireAuthentication from '@/components/auth/RequireAuthentication';
-import GenericApprovalListScreen from '@/screens/approval/GenericApprovalListScreen';
-import { renewalPayanaApprovalApi } from '@/api/renewalPayanaApprovalApi';
+import RenewalPayanaApprovalScreen from '@/screens/approval/RenewalPayanaApprovalScreen';
 
-export default function RenewalPayanaApprovalScreen() {
+export default function RenewalPayanaApprovalRoute() {
   return (
     <RequireAuthentication>
-      <GenericApprovalListScreen
-        title="Pending Payana Renewals"
-        api={renewalPayanaApprovalApi}
-      />
+      <RenewalPayanaApprovalScreen />
     </RequireAuthentication>
   );
 }

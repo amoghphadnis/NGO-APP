@@ -1,64 +1,121 @@
 /**
  * Branch Executive District Mapping Screen
  *
- * Web menu: "Assign Districts to Branch Executives"
- * Select a Branch Executive → check districts → save replaces the mapping.
- * Available to Program Manager and Branch Executives (web parity).
+ * Web parity: "Assign Districts to Branch Executives" / "Branch Executive District Assignment"
+ * Flow:
+ * 1. Select Branch Executive via bottom-sheet picker (auto-selects current/first executive)
+ * 2. Multi-select Districts with clear visual highlight, summary chips, and Select All / Clear
+ * 3. Tap sticky "Assign Districts" CTA to save mapping
  */
 
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
-    ActivityIndicator,
-    Alert,
-    Platform,
-    RefreshControl,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  FlatList,
+  Modal,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { branchExecutiveMappingApi } from '@/api/branchExecutiveMappingApi';
+import { branchExecutiveMappingApi, MappingDropdownItem } from '@/api/branchExecutiveMappingApi';
 import AppFooter from '@/components/common/AppFooter';
-import ModalSelectField from '@/components/common/ModalSelectField';
+import EmptyState from '@/components/common/EmptyState';
+import AppTopBar from '@/components/layout/AppTopBar';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
+import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
-import { canAssignVolunteers } from '@/utils/roleUtils';
 import { safeGoBack } from '@/utils/navigateToDashboard';
+import { canAssignVolunteers } from '@/utils/roleUtils';
 
-function showAlert(title: string, message: string) {
-  if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.alert === 'function') {
-    window.alert(`${title}\n\n${message}`);
-    return;
-  }
-  Alert.alert(title, message);
+interface ToastState {
+  type: 'success' | 'error';
+  message: string;
+}
+
+function getInitials(name: string): string {
+  return (
+    name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w[0]?.toUpperCase() ?? '')
+      .join('') || '?'
+  );
 }
 
 export default function DistrictMappingScreen() {
   const queryClient = useQueryClient();
-  const router = useRouter();
   const user = useAuthStore((s) => s.user);
 
-  const [selectedUserId, setSelectedUserId] = useState<number | null>(null);
+  const [userSelectedUserId, setUserSelectedUserId] = useState<number | null>(null);
+  const [execSheetVisible, setExecSheetVisible] = useState(false);
   const [selectedDistricts, setSelectedDistricts] = useState<number[]>([]);
   const [dirty, setDirty] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [toast, setToast] = useState<ToastState | null>(null);
 
   const userCanAccess = canAssignVolunteers(user?.Role);
-  const fallbackDashboard = user?.Role?.toLowerCase().includes('branch') ? '/dashboard' : '/pdashboard';
+  const fallbackDashboard = user?.Role?.toLowerCase().includes('branch')
+    ? '/dashboard'
+    : '/pdashboard';
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3500);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  // ── Queries ──────────────────────────────────────────────────────────────
 
   const formQuery = useQuery({
     queryKey: branchExecutiveMappingApi.queryKeys.form,
     queryFn: () => branchExecutiveMappingApi.getForm(),
     enabled: userCanAccess,
   });
+
+  const executives = useMemo(
+    () => formQuery.data?.Executives ?? [],
+    [formQuery.data?.Executives],
+  );
+  const districts = useMemo(
+    () => formQuery.data?.Districts ?? [],
+    [formQuery.data?.Districts],
+  );
+
+  const userName = user?.UserName;
+
+  const defaultUserId = useMemo(() => {
+    if (executives.length === 0) return null;
+    if (userName) {
+      const match = executives.find(
+        (e) => e.Text?.trim().toLowerCase() === userName.trim().toLowerCase(),
+      );
+      if (match) {
+        const parsed = parseInt(match.Value, 10);
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+    }
+    const first = parseInt(executives[0].Value, 10);
+    return Number.isNaN(first) ? null : first;
+  }, [executives, userName]);
+
+  const selectedUserId = userSelectedUserId ?? defaultUserId;
+
+  const selectedExecutive = useMemo(
+    () =>
+      executives.find((e) => parseInt(e.Value, 10) === selectedUserId) ?? null,
+    [executives, selectedUserId],
+  );
 
   const assignedQuery = useQuery({
     queryKey: branchExecutiveMappingApi.queryKeys.assigned(selectedUserId ?? 0),
@@ -68,46 +125,86 @@ export default function DistrictMappingScreen() {
 
   // Effective selection: user's edits once they start toggling (dirty),
   // otherwise the server-fetched assigned districts.
-  const effectiveDistricts = dirty
-    ? selectedDistricts
-    : assignedQuery.data ?? [];
+  const effectiveDistricts = useMemo(
+    () => (dirty ? selectedDistricts : assignedQuery.data ?? []),
+    [dirty, selectedDistricts, assignedQuery.data],
+  );
+
+  const effectiveSet = useMemo(() => new Set(effectiveDistricts), [effectiveDistricts]);
+
+  const selectedDistrictItems = useMemo(
+    () => districts.filter((d) => effectiveSet.has(parseInt(d.Value, 10))),
+    [districts, effectiveSet],
+  );
+
+  const hasUnsavedChanges = useMemo(() => {
+    if (!dirty || assignedQuery.data === undefined) return false;
+    const server = assignedQuery.data;
+    if (effectiveDistricts.length !== server.length) return true;
+    const serverSet = new Set(server);
+    return effectiveDistricts.some((id) => !serverSet.has(id));
+  }, [dirty, effectiveDistricts, assignedQuery.data]);
+
+  // ── Mutation ─────────────────────────────────────────────────────────────
 
   const assignMutation = useMutation({
     mutationFn: (vars: { userId: number; districtIds: number[] }) =>
       branchExecutiveMappingApi.assign(vars.userId, vars.districtIds),
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ['branchExecutiveMapping'] });
-      showAlert('Success', res?.message || 'Districts assigned successfully.');
       setDirty(false);
+      setToast({
+        type: 'success',
+        message: res?.message || 'Districts assigned successfully.',
+      });
     },
-    onError: (err: any) =>
-      showAlert('Error', err?.message || 'Failed to assign districts'),
+    onError: (err: any) => {
+      setToast({
+        type: 'error',
+        message: err?.message || 'Failed to assign districts.',
+      });
+    },
   });
 
-  const executives = formQuery.data?.Executives || [];
-  const districts = formQuery.data?.Districts || [];
+  // ── Handlers ─────────────────────────────────────────────────────────────
 
   const toggleDistrict = (id: number) => {
-    const next = effectiveDistricts.includes(id)
+    const next = effectiveSet.has(id)
       ? effectiveDistricts.filter((d) => d !== id)
       : [...effectiveDistricts, id];
     setSelectedDistricts(next);
     setDirty(true);
   };
 
-  const handleSelectExecutive = (id: number) => {
-    setSelectedUserId(id);
+  const handleSelectAll = () => {
+    const allIds = districts
+      .map((d) => parseInt(d.Value, 10))
+      .filter((id) => !Number.isNaN(id));
+    setSelectedDistricts(allIds);
+    setDirty(true);
+  };
+
+  const handleClearAll = () => {
+    setSelectedDistricts([]);
+    setDirty(true);
+  };
+
+  const handleSelectExecutive = (item: MappingDropdownItem) => {
+    const id = parseInt(item.Value, 10);
+    if (Number.isNaN(id)) return;
+    setUserSelectedUserId(id);
     setSelectedDistricts([]);
     setDirty(false);
+    setExecSheetVisible(false);
   };
 
   const handleSave = () => {
-    if (!selectedUserId) {
-      showAlert('Missing details', 'Select a Branch Executive first.');
+    if (selectedUserId === null) {
+      setToast({ type: 'error', message: 'Select a Branch Executive first.' });
       return;
     }
     if (effectiveDistricts.length === 0) {
-      showAlert('Missing details', 'Select at least one district.');
+      setToast({ type: 'error', message: 'Select at least one district.' });
       return;
     }
     assignMutation.mutate({
@@ -125,16 +222,24 @@ export default function DistrictMappingScreen() {
     setRefreshing(false);
   };
 
+  const canSubmit =
+    selectedUserId !== null &&
+    effectiveDistricts.length > 0 &&
+    !assignedQuery.isLoading &&
+    !assignMutation.isPending;
+
+  // ── Guard & Loading States ───────────────────────────────────────────────
+
   if (!userCanAccess) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <View style={styles.centerContainer}>
-          <Ionicons name="lock-closed-outline" size={48} color={colors.textSecondary} />
-          <Text style={styles.errorText}>
-            You do not have access to district mapping.
-          </Text>
-        </View>
-        <AppFooter />
+        <AppTopBar onBackPress={() => safeGoBack(fallbackDashboard)} />
+        <EmptyState
+          icon="lock-closed-outline"
+          title="Access Restricted"
+          subtitle="You do not have access to district mapping."
+        />
+        <AppFooter compact />
       </SafeAreaView>
     );
   }
@@ -142,11 +247,12 @@ export default function DistrictMappingScreen() {
   if (formQuery.isLoading) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <AppTopBar onBackPress={() => safeGoBack(fallbackDashboard)} />
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Loading...</Text>
+          <Text style={styles.loadingText}>Loading executives and districts...</Text>
         </View>
-        <AppFooter />
+        <AppFooter compact />
       </SafeAreaView>
     );
   }
@@ -154,284 +260,789 @@ export default function DistrictMappingScreen() {
   if (formQuery.isError) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-        <View style={styles.centerContainer}>
-          <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
-          <Text style={styles.errorText}>
-            {formQuery.error?.message || 'Failed to load mapping data'}
-          </Text>
-          <TouchableOpacity style={styles.retryBtn} onPress={handleRefresh}>
+        <AppTopBar onBackPress={() => safeGoBack(fallbackDashboard)} />
+        <EmptyState
+          icon="alert-circle-outline"
+          title="Failed to load mapping data"
+          subtitle={formQuery.error?.message || 'Please check your connection and try again.'}
+        >
+          <TouchableOpacity style={styles.retryBtn} onPress={handleRefresh} activeOpacity={0.8}>
             <Text style={styles.retryBtnText}>Retry</Text>
           </TouchableOpacity>
-        </View>
-        <AppFooter />
+        </EmptyState>
+        <AppFooter compact />
       </SafeAreaView>
     );
   }
 
+  // ── Main Render ──────────────────────────────────────────────────────────
+
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => safeGoBack(fallbackDashboard)}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
-          </TouchableOpacity>
-          <View style={styles.headerTextContainer}>
-            <Text style={styles.headerTitle}>Assign Districts</Text>
-            <Text style={styles.headerSubtitle}>
-              Map districts to a Branch Executive
-            </Text>
-          </View>
+      <AppTopBar onBackPress={() => safeGoBack(fallbackDashboard)} />
+
+      {/* Page Title Header */}
+      <View style={styles.titleStrip}>
+        <View style={styles.titleIconWell}>
+          <Ionicons name="map-outline" size={20} color={colors.primary} />
+        </View>
+        <View style={styles.titleTextWrap}>
+          <Text style={styles.headerTitle} numberOfLines={1}>
+            Branch Executive District Assignment
+          </Text>
+          <Text style={styles.headerSubtitle}>
+            Select a Branch Executive and assign their districts
+          </Text>
         </View>
       </View>
 
+      {/* Inline Toast Banner */}
+      {toast && (
+        <View
+          style={[
+            styles.toastBanner,
+            toast.type === 'error' ? styles.toastError : styles.toastSuccess,
+          ]}
+        >
+          <Ionicons
+            name={toast.type === 'error' ? 'alert-circle' : 'checkmark-circle'}
+            size={18}
+            color="#FFFFFF"
+          />
+          <Text style={styles.toastText}>{toast.message}</Text>
+          <TouchableOpacity
+            onPress={() => setToast(null)}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Ionicons name="close" size={16} color="#FFFFFF" />
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* Scrollable Body */}
       <ScrollView
+        style={styles.scroll}
         contentContainerStyle={styles.content}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
-        }
-      >
-        <View style={styles.card}>
-          <ModalSelectField<number>
-            label="Branch Executive"
-            value={selectedUserId ?? undefined}
-            options={executives.map((e) => ({
-              label: e.Text,
-              value: parseInt(e.Value, 10),
-            }))}
-            onChange={handleSelectExecutive}
-            modalTitle="Select Branch Executive"
-            required
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            colors={[colors.primary]}
+            tintColor={colors.primary}
           />
+        }
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Step 1: Select Branch Executive */}
+        <View style={styles.sectionCard}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={styles.sectionLabel}>
+              Select Branch Executive <Text style={styles.requiredMark}>*</Text>
+            </Text>
+          </View>
 
-          {selectedUserId !== null && (
-            <>
-              {assignedQuery.isLoading ? (
-                <ActivityIndicator
-                  size="small"
-                  color={colors.primary}
-                  style={{ marginVertical: spacing.md }}
-                />
-              ) : assignedQuery.isError ? (
-                <View style={styles.assignedErrorBox}>
-                  <Text style={styles.assignedErrorText}>
-                    {assignedQuery.error?.message || 'Failed to load assigned districts'}
-                  </Text>
-                  <TouchableOpacity
-                    style={styles.assignedRetryBtn}
-                    onPress={() => assignedQuery.refetch()}
-                  >
-                    <Text style={styles.assignedRetryText}>Retry</Text>
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <>
-                  <Text style={styles.sectionLabel}>Districts</Text>
-                  <View style={styles.districtList}>
-                    {districts.map((d) => {
-                      const id = parseInt(d.Value, 10);
-                      const checked = effectiveDistricts.includes(id);
-                      return (
-                        <TouchableOpacity
-                          key={d.Value}
-                          style={styles.districtRow}
-                          onPress={() => toggleDistrict(id)}
-                          activeOpacity={0.7}
-                          accessibilityRole="checkbox"
-                          accessibilityState={{ checked }}
-                        >
-                          <Ionicons
-                            name={checked ? 'checkbox' : 'square-outline'}
-                            size={22}
-                            color={checked ? colors.primary : colors.textSecondary}
-                          />
-                          <Text style={styles.districtText}>{d.Text}</Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </View>
-
-                  <TouchableOpacity
-                    style={[
-                      styles.saveBtn,
-                      (assignMutation.isPending || effectiveDistricts.length === 0) &&
-                        styles.saveBtnDisabled,
-                    ]}
-                    onPress={handleSave}
-                    disabled={assignMutation.isPending}
-                    activeOpacity={0.8}
-                  >
-                    {assignMutation.isPending ? (
-                      <ActivityIndicator size="small" color={colors.card} />
-                    ) : (
-                      <Text style={styles.saveBtnText}>
-                        Save Mapping ({effectiveDistricts.length})
-                      </Text>
-                    )}
-                  </TouchableOpacity>
-                </>
+          <TouchableOpacity
+            style={styles.execSelectorBtn}
+            onPress={() => setExecSheetVisible(true)}
+            activeOpacity={0.8}
+            accessibilityRole="button"
+            accessibilityLabel="Select Branch Executive"
+          >
+            {selectedExecutive ? (
+              <View style={styles.execAvatar}>
+                <Text style={styles.execAvatarText}>
+                  {getInitials(selectedExecutive.Text)}
+                </Text>
+              </View>
+            ) : (
+              <View style={[styles.execAvatar, styles.execAvatarEmpty]}>
+                <Ionicons name="person-outline" size={18} color={colors.textSecondary} />
+              </View>
+            )}
+            <View style={styles.execSelectorTextWrap}>
+              <Text
+                style={
+                  selectedExecutive ? styles.execSelectorValue : styles.execSelectorPlaceholder
+                }
+                numberOfLines={1}
+              >
+                {selectedExecutive?.Text || 'Choose Branch Executive'}
+              </Text>
+              {selectedExecutive && (
+                <Text style={styles.execSelectorHint}>Tap to switch executive</Text>
               )}
-            </>
-          )}
+            </View>
+            <Ionicons name="chevron-down" size={18} color={colors.textSecondary} />
+          </TouchableOpacity>
         </View>
+
+        {/* Step 2: Select Districts */}
+        {selectedUserId !== null && (
+          <View style={styles.sectionCard}>
+            <View style={styles.sectionHeaderRow}>
+              <View style={styles.sectionTitleGroup}>
+                <Text style={styles.sectionLabel}>Select Districts</Text>
+                <View style={styles.countPill}>
+                  <Text style={styles.countPillText}>
+                    {effectiveDistricts.length} selected
+                  </Text>
+                </View>
+              </View>
+
+              {!assignedQuery.isLoading && !assignedQuery.isError && districts.length > 0 && (
+                <View style={styles.bulkActions}>
+                  {effectiveDistricts.length < districts.length && (
+                    <TouchableOpacity
+                      onPress={handleSelectAll}
+                      hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+                    >
+                      <Text style={styles.bulkActionText}>Select all</Text>
+                    </TouchableOpacity>
+                  )}
+                  {effectiveDistricts.length > 0 && (
+                    <TouchableOpacity
+                      onPress={handleClearAll}
+                      hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+                    >
+                      <Text style={styles.bulkClearText}>Clear</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              )}
+            </View>
+
+            {/* Selected chips summary */}
+            {!assignedQuery.isLoading &&
+              !assignedQuery.isError &&
+              selectedDistrictItems.length > 0 && (
+                <View style={styles.chipsWrap}>
+                  {selectedDistrictItems.map((d) => {
+                    const id = parseInt(d.Value, 10);
+                    return (
+                      <TouchableOpacity
+                        key={d.Value}
+                        style={styles.selectedChip}
+                        onPress={() => toggleDistrict(id)}
+                        activeOpacity={0.75}
+                      >
+                        <Text style={styles.selectedChipText}>{d.Text}</Text>
+                        <Ionicons name="close-circle" size={15} color={colors.brandNavy} />
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              )}
+
+            {assignedQuery.isLoading ? (
+              <View style={styles.assignedLoading}>
+                <ActivityIndicator size="small" color={colors.primary} />
+                <Text style={styles.assignedLoadingText}>Loading assigned districts...</Text>
+              </View>
+            ) : assignedQuery.isError ? (
+              <View style={styles.assignedErrorBox}>
+                <Ionicons name="alert-circle-outline" size={24} color={colors.error} />
+                <Text style={styles.assignedErrorText}>
+                  {assignedQuery.error?.message || 'Failed to load assigned districts'}
+                </Text>
+                <TouchableOpacity
+                  style={styles.assignedRetryBtn}
+                  onPress={() => assignedQuery.refetch()}
+                >
+                  <Text style={styles.assignedRetryText}>Retry</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              <View style={styles.districtListBox}>
+                {districts.map((d, index) => {
+                  const id = parseInt(d.Value, 10);
+                  const checked = effectiveSet.has(id);
+                  const isLast = index === districts.length - 1;
+                  return (
+                    <TouchableOpacity
+                      key={d.Value}
+                      style={[
+                        styles.districtRow,
+                        checked && styles.districtRowSelected,
+                        !isLast && styles.districtRowBorder,
+                      ]}
+                      onPress={() => toggleDistrict(id)}
+                      activeOpacity={0.75}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked }}
+                    >
+                      <Ionicons
+                        name={checked ? 'checkbox' : 'square-outline'}
+                        size={22}
+                        color={checked ? colors.primary : colors.textSecondary}
+                      />
+                      <Text
+                        style={[
+                          styles.districtText,
+                          checked && styles.districtTextSelected,
+                        ]}
+                      >
+                        {d.Text}
+                      </Text>
+                      {checked && (
+                        <View style={styles.selectedBadge}>
+                          <Text style={styles.selectedBadgeText}>Assigned</Text>
+                        </View>
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            )}
+          </View>
+        )}
       </ScrollView>
 
-      <AppFooter />
+      {/* Sticky Footer CTA */}
+      <View style={styles.stickyFooter}>
+        <View style={styles.footerMetaRow}>
+          <Text style={styles.footerSummaryText} numberOfLines={1}>
+            {selectedExecutive
+              ? `${selectedExecutive.Text} · ${effectiveDistricts.length} district${effectiveDistricts.length === 1 ? '' : 's'}`
+              : 'Select an executive to continue'}
+          </Text>
+          {hasUnsavedChanges && (
+            <View style={styles.unsavedPill}>
+              <Text style={styles.unsavedPillText}>Unsaved changes</Text>
+            </View>
+          )}
+        </View>
+
+        <TouchableOpacity
+          style={[styles.assignBtn, !canSubmit && styles.assignBtnDisabled]}
+          onPress={handleSave}
+          disabled={!canSubmit}
+          activeOpacity={0.85}
+          accessibilityRole="button"
+        >
+          {assignMutation.isPending ? (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          ) : (
+            <>
+              <Ionicons name="checkmark-circle-outline" size={19} color="#FFFFFF" />
+              <Text style={styles.assignBtnText}>
+                {effectiveDistricts.length > 0
+                  ? `Assign Districts (${effectiveDistricts.length})`
+                  : 'Assign Districts'}
+              </Text>
+            </>
+          )}
+        </TouchableOpacity>
+      </View>
+
+      <AppFooter compact />
+
+      {/* Branch Executive Picker Bottom Sheet */}
+      <Modal
+        visible={execSheetVisible}
+        animationType="slide"
+        transparent
+        statusBarTranslucent
+        onRequestClose={() => setExecSheetVisible(false)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setExecSheetVisible(false)}
+        >
+          <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
+            <View style={styles.sheetHeader}>
+              <View>
+                <Text style={styles.sheetTitle}>Select Branch Executive</Text>
+                <Text style={styles.sheetSubtitle}>
+                  {executives.length} executive{executives.length === 1 ? '' : 's'} available
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setExecSheetVisible(false)}
+                style={styles.sheetCloseBtn}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Ionicons name="close" size={20} color={colors.textSecondary} />
+              </TouchableOpacity>
+            </View>
+
+            <FlatList
+              data={executives}
+              keyExtractor={(item) => item.Value}
+              contentContainerStyle={styles.execListContent}
+              renderItem={({ item }) => {
+                const active = selectedUserId === parseInt(item.Value, 10);
+                return (
+                  <TouchableOpacity
+                    style={[styles.execOption, active && styles.execOptionActive]}
+                    onPress={() => handleSelectExecutive(item)}
+                    activeOpacity={0.75}
+                  >
+                    <View
+                      style={[
+                        styles.execOptionAvatar,
+                        active && styles.execOptionAvatarActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.execOptionAvatarText,
+                          active && styles.execOptionAvatarTextActive,
+                        ]}
+                      >
+                        {getInitials(item.Text)}
+                      </Text>
+                    </View>
+                    <Text
+                      style={[
+                        styles.execOptionText,
+                        active && styles.execOptionTextActive,
+                      ]}
+                    >
+                      {item.Text}
+                    </Text>
+                    <Ionicons
+                      name={active ? 'checkmark-circle' : 'radio-button-off'}
+                      size={22}
+                      color={active ? colors.primary : colors.disabled}
+                    />
+                  </TouchableOpacity>
+                );
+              }}
+            />
+          </Pressable>
+        </Pressable>
+      </Modal>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  backButton: {
-    marginRight: spacing.sm,
-    padding: spacing.xs,
-    minHeight: 44,
-    minWidth: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  headerTextContainer: {
-    flex: 1,
-  },
-  headerTitle: {
-    fontSize: platform.normalize.fontSize.h2,
-    fontWeight: '700',
-    color: colors.textPrimary,
-  },
-  headerSubtitle: {
-    fontSize: platform.normalize.fontSize.caption,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
-  content: {
-    padding: spacing.md,
-  },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: 12,
-    padding: spacing.lg,
-    ...(platform.elevation.card as any),
-  },
-  sectionLabel: {
-    fontSize: platform.normalize.fontSize.body,
-    fontWeight: '600',
-    color: colors.textPrimary,
-    marginTop: spacing.sm,
-    marginBottom: spacing.sm,
-  },
-  districtList: {
-    gap: spacing.xs,
-  },
-  districtRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    gap: spacing.sm,
-    minHeight: 44,
-  },
-  districtText: {
-    fontSize: platform.normalize.fontSize.body,
-    color: colors.textPrimary,
-    flex: 1,
-  },
-  saveBtn: {
-    marginTop: spacing.lg,
-    backgroundColor: colors.primary,
-    borderRadius: platform.button.md.borderRadius,
-    height: platform.button.md.height,
-    paddingHorizontal: platform.button.md.paddingHorizontal,
-    paddingVertical: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  saveBtnDisabled: {
-    opacity: 0.6,
-    ...platform.button.disabledFlat,
-  },
-  saveBtnText: {
-    color: colors.card,
-    fontSize: platform.button.md.fontSize,
-    lineHeight: platform.button.md.lineHeight,
-    fontWeight: platform.button.md.fontWeight,
-  },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: spacing.xl,
-  },
-  loadingText: {
-    marginTop: spacing.sm,
-    fontSize: platform.normalize.fontSize.body,
-    color: colors.textSecondary,
-  },
-  errorText: {
-    marginTop: spacing.md,
-    fontSize: platform.normalize.fontSize.body,
-    color: colors.error,
-    textAlign: 'center',
-  },
-  retryBtn: {
-    marginTop: spacing.lg,
-    height: platform.button.sm.height,
-    paddingHorizontal: platform.button.sm.paddingHorizontal,
-    paddingVertical: 0,
-    backgroundColor: colors.primary,
-    borderRadius: platform.button.sm.borderRadius,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  retryBtnText: {
-    color: colors.card,
-    fontSize: platform.button.sm.fontSize,
-    lineHeight: platform.button.sm.lineHeight,
-    fontWeight: platform.button.sm.fontWeight,
-  },
-  assignedErrorBox: {
-    marginTop: spacing.sm,
-    padding: spacing.md,
-    borderRadius: 8,
-    backgroundColor: '#FEF2F2',
-    alignItems: 'center',
-  },
-  assignedErrorText: {
-    fontSize: platform.normalize.fontSize.caption,
-    color: colors.error,
-    textAlign: 'center',
-  },
-  assignedRetryBtn: {
-    marginTop: spacing.sm,
-    height: platform.button.sm.height,
-    paddingHorizontal: platform.button.sm.paddingHorizontal,
-    paddingVertical: 0,
-    backgroundColor: colors.primary,
-    borderRadius: platform.button.sm.borderRadius,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  assignedRetryText: {
-    color: colors.card,
-    fontSize: platform.button.sm.fontSize,
-    lineHeight: platform.button.sm.lineHeight,
-    fontWeight: platform.button.sm.fontWeight,
-  },
-});
+const styles = StyleSheet.create(
+  withInterFontStyles({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    titleStrip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      backgroundColor: colors.card,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm + 4,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    titleIconWell: {
+      width: 38,
+      height: 38,
+      borderRadius: 10,
+      backgroundColor: colors.brandTint,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    titleTextWrap: {
+      flex: 1,
+    },
+    headerTitle: {
+      fontSize: platform.normalize.fontSize.h3 ?? 17,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    headerSubtitle: {
+      fontSize: 12,
+      color: colors.textSecondary,
+      marginTop: 1,
+    },
+    toastBanner: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      marginHorizontal: spacing.md,
+      marginTop: spacing.sm,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      borderRadius: 10,
+    },
+    toastSuccess: {
+      backgroundColor: colors.brandNavy,
+    },
+    toastError: {
+      backgroundColor: colors.error,
+    },
+    toastText: {
+      flex: 1,
+      fontSize: 13,
+      fontWeight: '600',
+      color: '#FFFFFF',
+    },
+    scroll: {
+      flex: 1,
+    },
+    content: {
+      padding: spacing.md,
+      gap: spacing.md,
+      paddingBottom: spacing.xl,
+    },
+    sectionCard: {
+      backgroundColor: colors.card,
+      borderRadius: 12,
+      padding: spacing.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      gap: spacing.sm + 4,
+      ...(platform.elevation.card as any),
+    },
+    sectionHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    sectionTitleGroup: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      flex: 1,
+    },
+    sectionLabel: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    requiredMark: {
+      color: colors.error,
+    },
+    countPill: {
+      backgroundColor: colors.brandTint,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 10,
+    },
+    countPillText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.brandNavy,
+    },
+    bulkActions: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.md,
+    },
+    bulkActionText: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.primary,
+    },
+    bulkClearText: {
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.error,
+    },
+    execSelectorBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: spacing.sm,
+      backgroundColor: colors.background,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      minHeight: 56,
+    },
+    execAvatar: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      backgroundColor: colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    execAvatarEmpty: {
+      backgroundColor: colors.border,
+    },
+    execAvatarText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    execSelectorTextWrap: {
+      flex: 1,
+    },
+    execSelectorValue: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    execSelectorPlaceholder: {
+      fontSize: 15,
+      color: colors.textSecondary,
+    },
+    execSelectorHint: {
+      fontSize: 12,
+      color: colors.textSecondary,
+      marginTop: 1,
+    },
+    chipsWrap: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: spacing.xs + 2,
+    },
+    selectedChip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+      backgroundColor: colors.brandTint,
+      borderRadius: 16,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+    },
+    selectedChipText: {
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.brandNavy,
+    },
+    districtListBox: {
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      overflow: 'hidden',
+    },
+    districtRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 12,
+      paddingVertical: 12,
+      minHeight: 48,
+      gap: spacing.sm,
+      backgroundColor: colors.card,
+    },
+    districtRowSelected: {
+      backgroundColor: colors.primary + '12',
+    },
+    districtRowBorder: {
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+    },
+    districtText: {
+      flex: 1,
+      fontSize: 15,
+      fontWeight: '500',
+      color: colors.textPrimary,
+    },
+    districtTextSelected: {
+      fontWeight: '700',
+      color: colors.brandNavy,
+    },
+    selectedBadge: {
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.primary + '40',
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 8,
+    },
+    selectedBadgeText: {
+      fontSize: 11,
+      fontWeight: '600',
+      color: colors.primary,
+    },
+    assignedLoading: {
+      paddingVertical: spacing.lg,
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    assignedLoadingText: {
+      fontSize: 13,
+      color: colors.textSecondary,
+    },
+    assignedErrorBox: {
+      padding: spacing.md,
+      borderRadius: 10,
+      backgroundColor: '#FEF2F2',
+      alignItems: 'center',
+      gap: spacing.sm,
+    },
+    assignedErrorText: {
+      fontSize: 13,
+      color: colors.error,
+      textAlign: 'center',
+    },
+    assignedRetryBtn: {
+      height: platform.button.sm.height,
+      paddingHorizontal: platform.button.sm.paddingHorizontal,
+      backgroundColor: colors.primary,
+      borderRadius: platform.button.sm.borderRadius,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    assignedRetryText: {
+      color: '#FFFFFF',
+      fontSize: 13,
+      fontWeight: '600',
+    },
+    stickyFooter: {
+      backgroundColor: colors.card,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      paddingHorizontal: spacing.md,
+      paddingTop: spacing.sm + 2,
+      paddingBottom: spacing.sm + 4,
+      gap: spacing.sm,
+    },
+    footerMetaRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: spacing.sm,
+    },
+    footerSummaryText: {
+      flex: 1,
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+    unsavedPill: {
+      backgroundColor: colors.warning + '22',
+      paddingHorizontal: 8,
+      paddingVertical: 2,
+      borderRadius: 8,
+    },
+    unsavedPillText: {
+      fontSize: 11,
+      fontWeight: '700',
+      color: '#B45309',
+    },
+    assignBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: spacing.xs,
+      backgroundColor: colors.primary,
+      height: platform.button.lg.height,
+      borderRadius: platform.button.lg.borderRadius,
+    },
+    assignBtnDisabled: {
+      backgroundColor: colors.disabled,
+    },
+    assignBtnText: {
+      fontSize: 15,
+      fontWeight: '700',
+      color: '#FFFFFF',
+    },
+    centerContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: spacing.xl,
+      gap: spacing.sm,
+    },
+    loadingText: {
+      fontSize: 15,
+      color: colors.textSecondary,
+    },
+    retryBtn: {
+      marginTop: spacing.xs,
+      height: platform.button.md.height,
+      paddingHorizontal: spacing.lg,
+      backgroundColor: colors.primary,
+      borderRadius: platform.button.md.borderRadius,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    retryBtnText: {
+      color: '#FFFFFF',
+      fontSize: 14,
+      fontWeight: '700',
+    },
+    // ── Executive Picker Bottom Sheet ──────────────────────────────────────
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: 'rgba(0,0,0,0.5)',
+      justifyContent: 'flex-end',
+    },
+    sheet: {
+      backgroundColor: colors.card,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      maxHeight: '72%',
+      overflow: 'hidden',
+    },
+    sheetHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.md,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    sheetTitle: {
+      fontSize: platform.normalize.fontSize.h3 ?? 18,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    sheetSubtitle: {
+      fontSize: 12,
+      color: colors.textSecondary,
+      marginTop: 2,
+    },
+    sheetCloseBtn: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.background,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    execListContent: {
+      padding: spacing.md,
+      gap: spacing.sm,
+    },
+    execOption: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 12,
+      paddingVertical: 12,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.card,
+      minHeight: 56,
+      gap: spacing.sm,
+    },
+    execOptionActive: {
+      borderColor: colors.primary,
+      backgroundColor: colors.primary + '0D',
+    },
+    execOptionAvatar: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      backgroundColor: colors.brandTint,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    execOptionAvatarActive: {
+      backgroundColor: colors.primary,
+    },
+    execOptionAvatarText: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.brandNavy,
+    },
+    execOptionAvatarTextActive: {
+      color: '#FFFFFF',
+    },
+    execOptionText: {
+      flex: 1,
+      fontSize: 15,
+      fontWeight: '600',
+      color: colors.textPrimary,
+    },
+    execOptionTextActive: {
+      color: colors.primary,
+      fontWeight: '700',
+    },
+  }),
+);

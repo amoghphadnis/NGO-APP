@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import AppUpdateGate from '@/components/AppUpdateGate';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useInterFonts } from '@/theme/interFont';
 
 // Create a client
 const queryClient = new QueryClient({
@@ -18,6 +19,7 @@ const queryClient = new QueryClient({
 });
 
 export default function RootLayout() {
+  useInterFonts();
   const hydrate = useAuthStore((state) => state.hydrate);
 
   useEffect(() => {

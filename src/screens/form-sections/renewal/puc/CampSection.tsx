@@ -16,6 +16,7 @@ import {
   RenewalPucCampFormValues,
   renewalPucCampSchema,
 } from '@/validation/renewalPucSchemas';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const YES_NO_OPTIONS = ['Yes', 'No'] as const;
 
@@ -231,7 +232,8 @@ export default function RenewalPucCampSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   radioGroupContainer: {
     marginVertical: spacing.sm,
   },
@@ -265,4 +267,4 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 4,
   },
-});
+}));

@@ -34,6 +34,7 @@ import { spacing } from '@/theme/spacing';
 import { SemiProfessionalCourseDto } from '@/types/semiProfessionalCourses';
 import { canManageSettings } from '@/utils/roleUtils';
 import { safeGoBack } from '@/utils/navigateToDashboard';
+import { withInterFontStyles } from '@/theme/interFont';
 
 function showAlert(title: string, message: string) {
   if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.alert === 'function') {
@@ -302,7 +303,8 @@ function CourseModal({ course, visible, onClose, onSaved }: CourseModalProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -484,4 +486,4 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.body,
     fontWeight: '600',
   },
-});
+}));

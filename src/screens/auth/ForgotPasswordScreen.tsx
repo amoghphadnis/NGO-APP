@@ -18,6 +18,7 @@ import VPInputField from '@/components/common/VPInputField';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
@@ -134,7 +135,7 @@ export default function ForgotPasswordScreen() {
 
             {/* Links */}
             <View style={styles.linksContainer}>
-              <TouchableOpacity onPress={() => router.replace('/login')}>
+              <TouchableOpacity onPress={() => router.dismissTo('/login' as any)}>
                 <Text style={styles.backToLoginLink}>Back to Login</Text>
               </TouchableOpacity>
 
@@ -150,7 +151,8 @@ export default function ForgotPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: '#F0F2F5',
@@ -271,4 +273,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textDecorationLine: 'underline',
   },
-});
+}));

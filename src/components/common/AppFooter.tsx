@@ -4,6 +4,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { APP_TITLES } from '@/config/appContent';
 import { colors } from '@/theme/colors';
+import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 
@@ -40,7 +41,8 @@ export default function AppFooter({ compact = false }: AppFooterProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     paddingTop: spacing.lg,
     paddingBottom: spacing.md,
@@ -68,5 +70,6 @@ const styles = StyleSheet.create({
   },
   separator: {
     color: colors.textSecondary,
+    fontSize: platform.normalize.fontSize.caption,
   },
-});
+}));

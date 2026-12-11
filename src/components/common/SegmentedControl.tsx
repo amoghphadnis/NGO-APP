@@ -2,6 +2,7 @@ import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface SegmentedControlProps {
   options: string[];
@@ -31,7 +32,8 @@ export function SegmentedControl({ options, selectedValue, onValueChange }: Segm
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flexDirection: 'row',
     borderRadius: 12,
@@ -63,4 +65,4 @@ const styles = StyleSheet.create({
   segmentTextInactive: {
     color: colors.textPrimary,
   },
-});
+}));

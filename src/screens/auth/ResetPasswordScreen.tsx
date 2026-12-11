@@ -18,6 +18,7 @@ import VPInputField from '@/components/common/VPInputField';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function ResetPasswordScreen() {
   const router = useRouter();
@@ -73,7 +74,7 @@ export default function ResetPasswordScreen() {
       if (response.Success) {
         setSuccessMessage(response.Message || 'Password updated successfully! You can now login.');
         setTimeout(() => {
-          router.replace('/login');
+          router.dismissTo('/login' as any);
         }, 1500);
       } else {
         setErrorMessage(response.Message || 'Failed to update password. Please try again.');
@@ -194,7 +195,7 @@ export default function ResetPasswordScreen() {
 
             <TouchableOpacity
               style={styles.backLinkContainer}
-              onPress={() => router.replace('/login')}
+              onPress={() => router.dismissTo('/login' as any)}
             >
               <Ionicons name="arrow-back" size={16} color={colors.primary} />
               <Text style={styles.backLink}>Back to Login</Text>
@@ -207,7 +208,8 @@ export default function ResetPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: '#F0F2F5',
@@ -340,4 +342,4 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     textDecorationLine: 'underline',
   },
-});
+}));

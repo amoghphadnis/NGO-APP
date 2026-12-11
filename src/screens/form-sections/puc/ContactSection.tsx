@@ -14,6 +14,7 @@ import { isPUCForm } from '@/types/forms';
 import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { PucFormat11ContactFormValues, pucFormat11ContactSchema } from '@/validation/pucFormat11Schemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function ContactSection({ navigation }: any) {
   const { updateSectionData, markStepComplete, updateValidationState, formData } = useFormEngineStore();
@@ -135,7 +136,8 @@ export default function ContactSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   infoBanner: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -151,4 +153,4 @@ const styles = StyleSheet.create({
     lineHeight: platform.normalize.lineHeight.body,
     color: colors.textSecondary,
   },
-});
+}));

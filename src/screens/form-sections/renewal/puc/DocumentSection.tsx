@@ -13,6 +13,7 @@ import { spacing } from '@/theme/spacing';
 import { DocumentFile, UploadedDocument } from '@/types/documents';
 import { pickDocument } from '@/utils/filePicker';
 import { getTotalUploadSizeBytes } from '@/utils/uploadSize';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function RenewalPucDocumentSection({ navigation }: any) {
   const { formData, updateSectionData, markStepComplete, updateValidationState } =
@@ -269,7 +270,8 @@ export default function RenewalPucDocumentSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   yellowInfoNote: {
     backgroundColor: '#fef3c7',
     padding: spacing.sm,
@@ -307,4 +309,4 @@ const styles = StyleSheet.create({
     backgroundColor: '#e2e8f0',
     marginVertical: 8,
   },
-});
+}));

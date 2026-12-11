@@ -7,6 +7,7 @@ import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
 import { Spacing } from '@/constants/theme';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export function WebBadge() {
   const scheme = useColorScheme();
@@ -28,7 +29,8 @@ export function WebBadge() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     padding: Spacing.five,
     alignItems: 'center',
@@ -41,4 +43,4 @@ const styles = StyleSheet.create({
     width: 123,
     aspectRatio: 123 / 24,
   },
-});
+}));

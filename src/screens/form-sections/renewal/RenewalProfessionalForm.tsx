@@ -41,6 +41,7 @@ import {
     RenewalProfessionalFormValues,
     renewalProfessionalSchema,
 } from '@/validation/renewalProfessionalSchemas';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const GENDER_OPTIONS: Option<string>[] = [
   { value: 'Female', label: 'Female' },
@@ -958,7 +959,8 @@ export default function RenewalProfessionalForm({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   safeArea: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: spacing.md },
@@ -1175,4 +1177,4 @@ const styles = StyleSheet.create({
     color: colors.card,
     fontWeight: '600',
   },
-});
+}));

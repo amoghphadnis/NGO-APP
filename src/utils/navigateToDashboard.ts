@@ -1,18 +1,46 @@
-import { useAuthStore } from '@/store/useAuthStore';
 import { router } from 'expo-router';
 
-const PMANAGER_ROLES = ['Program Manager', 'Admin', 'Admin(CEO)'];
+import { useAuthStore } from '@/store/useAuthStore';
+import { isDistrictScopedRole } from '@/utils/roleUtils';
+
+/**
+ * Resolves the target dashboard route for a given user role.
+ */
+export function getDashboardRoute(role?: string): '/dashboard' | '/pdashboard' {
+  if (role && isDistrictScopedRole(role)) {
+    return '/dashboard';
+  }
+  return role ? '/pdashboard' : '/dashboard';
+}
 
 /**
  * Navigate an authenticated user to the appropriate dashboard based on role.
  *
- * - Volunteer → /dashboard
- * - Program Manager / Admin / Admin(CEO) → /pdashboard
+ * - Volunteer / Branch Executives → /dashboard
+ * - Program Manager / Admin / Admin(CEO) / other staff → /pdashboard
  * - Fallback → /dashboard
  */
-export function navigateToDashboard(role?: string): void {
-  const route = (role && PMANAGER_ROLES.includes(role)) ? '/pdashboard' : '/dashboard';
-  router.replace(route as any);
+export function navigateToDashboard(
+  role?: string,
+  mode: 'push' | 'replace' = 'replace'
+): void {
+  const route = getDashboardRoute(role);
+  if (mode === 'push') {
+    router.push(route as any);
+  } else {
+    router.replace(route as any);
+  }
+}
+
+/**
+ * Navigates directly to the public landing page (`/`), clearing intermediate
+ * stack entries so pressing Back from a dashboard never returns to auth screens.
+ */
+export function navigateToLanding(): void {
+  if (typeof router.canDismiss === 'function' && router.canDismiss()) {
+    router.dismissAll();
+  }
+  router.replace('/' as any);
 }
 
 /**

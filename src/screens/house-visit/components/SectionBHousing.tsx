@@ -4,6 +4,7 @@ import { Control, Controller } from 'react-hook-form';
 import { HouseVisitFormValues } from '@/validation/houseVisitSchemas';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const CHECKBOX_OPTIONS: Record<string, string[]> = {
   houseType: ['Kutcha', 'Semi-Pucca', 'Pucca'],
@@ -133,7 +134,8 @@ export default function SectionBHousing({ control }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     gap: spacing.md,
   },
@@ -171,4 +173,4 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '500',
   },
-});
+}));

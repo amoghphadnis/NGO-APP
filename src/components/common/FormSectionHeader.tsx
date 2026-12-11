@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface FormSectionHeaderProps {
   icon?: keyof typeof Ionicons.glyphMap;
@@ -42,7 +43,8 @@ export default function FormSectionHeader({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     marginBottom: platform.spacing.fieldSpacing,
   },
@@ -66,4 +68,4 @@ const styles = StyleSheet.create({
     lineHeight: platform.normalize.lineHeight.caption,
     color: colors.textSecondary,
   },
-});
+}));

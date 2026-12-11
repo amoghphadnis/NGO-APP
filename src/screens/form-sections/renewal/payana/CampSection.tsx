@@ -16,6 +16,7 @@ import {
   RenewalPayanaCampFormValues,
   renewalPayanaCampSchema,
 } from '@/validation/renewalPayanaSchemas';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const YES_NO_OPTIONS = ['Yes', 'No'] as const;
 
@@ -226,7 +227,8 @@ export default function RenewalPayanaCampSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   radioGroupContainer: {
     marginBottom: spacing.md,
   },
@@ -258,4 +260,4 @@ const styles = StyleSheet.create({
     color: '#374151',
     marginLeft: 8,
   },
-});
+}));

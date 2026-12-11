@@ -12,6 +12,7 @@ import { exitFormToDashboard } from '@/utils/navigateToDashboard';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { withInterFontStyles } from '@/theme/interFont';
 
 // Meta screens that are not counted as data-entry "pages".
 const NON_PAGE_STEPS = new Set(['review', 'success']);
@@ -179,7 +180,8 @@ export default function FormScreenLayout({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -226,4 +228,4 @@ const styles = StyleSheet.create({
     paddingBottom: 140, // Critical: Ensure footer never overlaps content
     flexGrow: 1,
   },
-});
+}));

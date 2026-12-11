@@ -22,6 +22,7 @@ import {
   RenewalPucBankFormValues,
   renewalPucBankSchema,
 } from '@/validation/renewalPucSchemas';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function RenewalPucBankSection({ navigation }: any) {
   const { formData, updateSectionData, markStepComplete, updateValidationState } =
@@ -186,7 +187,8 @@ export default function RenewalPucBankSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   noticeBanner: {
     backgroundColor: '#f0f9ff',
     borderColor: '#7dd3fc',
@@ -203,4 +205,4 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     lineHeight: 18,
   },
-});
+}));

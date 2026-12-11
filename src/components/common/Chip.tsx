@@ -3,6 +3,7 @@ import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
+import { withInterFontStyles } from '@/theme/interFont';
 
 interface ChipProps {
   label: string;
@@ -32,7 +33,8 @@ export const Chip: React.FC<ChipProps> = ({ label, selected, onPress }) => {
   );
 };
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   chip: {
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
@@ -55,4 +57,4 @@ const styles = StyleSheet.create({
     color: colors.card,
     fontWeight: '600',
   },
-});
+}));

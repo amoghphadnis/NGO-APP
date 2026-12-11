@@ -20,6 +20,7 @@ import {
 } from '@/utils/bankInput';
 import { PucFormat11BankFormValues, pucFormat11BankSchema } from '@/validation/pucFormat11Schemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function BankSection({ navigation }: any) {
   const { updateSectionData, markStepComplete, updateValidationState, formData } = useFormEngineStore();
@@ -186,7 +187,8 @@ export default function BankSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   infoContainer: {
     padding: spacing.sm,
   },
@@ -203,4 +205,4 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     marginBottom: spacing.xs,
   },
-});
+}));

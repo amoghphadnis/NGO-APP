@@ -10,6 +10,7 @@ import { preparePayload, submitApplication } from '@/submission';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { withInterFontStyles } from '@/theme/interFont';
 
 export default function RenewalPucReviewSection({ navigation }: any) {
   const {
@@ -269,7 +270,8 @@ function DetailRow({ label, value }: { label: string; value?: string | null }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -370,4 +372,4 @@ const styles = StyleSheet.create({
     lineHeight: platform.button.md.lineHeight,
     fontWeight: platform.button.md.fontWeight,
   },
-});
+}));

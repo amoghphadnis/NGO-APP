@@ -17,6 +17,7 @@ import { confirmNoDuplicate, getContactNumber } from '@/utils/duplicateCheck';
 import { getTotalUploadSizeBytes, isTotalUploadSizeExceeded } from '@/utils/uploadSize';
 import { SemiProfessionalFormValues } from '@/validation/semiProfessionalSchemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const labelFor = (options: NormalizedDropdownOption[], value: number | undefined | null): string => {
   if (value === undefined || value === null || value === 0) return 'N/A';
@@ -381,7 +382,8 @@ export default function ReviewSection({ navigation }: any) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -528,4 +530,4 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.body,
     lineHeight: platform.normalize.lineHeight.body,
   },
-});
+}));

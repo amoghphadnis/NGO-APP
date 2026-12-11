@@ -38,6 +38,7 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { canManageUsers, formatRoleLabel } from '@/utils/roleUtils';
+import { withInterFontStyles } from '@/theme/interFont';
 
 type Tab = 'pending' | 'active';
 
@@ -431,7 +432,8 @@ function EditEmployeeModal({ user, onClose, onSaved }: EditEmployeeModalProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -707,4 +709,4 @@ const styles = StyleSheet.create({
     fontSize: platform.normalize.fontSize.body,
     fontWeight: '600',
   },
-});
+}));

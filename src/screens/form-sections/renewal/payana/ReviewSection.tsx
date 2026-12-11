@@ -10,6 +10,7 @@ import { preparePayload, submitApplication } from '@/submission';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { withInterFontStyles } from '@/theme/interFont';
 
 const DISTRICT_NAMES: Record<string, string> = {
   '1': 'Dharwad',
@@ -356,7 +357,8 @@ function ReviewDocRow({ label, doc }: { label: string; doc?: any }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = StyleSheet.create(
+  withInterFontStyles({
   cardHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -486,4 +488,4 @@ const styles = StyleSheet.create({
     fontWeight: platform.button.md.fontWeight,
     color: '#ffffff',
   },
-});
+}));
