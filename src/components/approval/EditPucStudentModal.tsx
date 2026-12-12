@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { pucVpEditApi } from '@/api/pucVpEditApi';
 import ModalSelectField from '@/components/common/ModalSelectField';
@@ -293,7 +294,15 @@ export default function EditPucStudentModal({
   const loadError = detailQuery.error || dropdownsQuery.error;
 
   return (
-    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
+    >
+      <SafeAreaProvider>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
           <View style={styles.header}>
@@ -561,7 +570,7 @@ export default function EditPucStudentModal({
                 })}
               </ScrollView>
 
-              <View style={styles.footer}>
+              <SafeAreaView edges={['bottom']} style={styles.footer}>
                 <TouchableOpacity
                   style={styles.cancelBtn}
                   onPress={onClose}
@@ -580,11 +589,12 @@ export default function EditPucStudentModal({
                     <Text style={styles.saveBtnText}>Save Changes</Text>
                   )}
                 </TouchableOpacity>
-              </View>
+              </SafeAreaView>
             </>
           )}
         </View>
       </View>
+      </SafeAreaProvider>
     </Modal>
   );
 }

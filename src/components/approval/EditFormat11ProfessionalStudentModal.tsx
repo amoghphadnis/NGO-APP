@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { professionalVpEditApi } from '@/api/professionalVpEditApi';
 import ModalSelectField from '@/components/common/ModalSelectField';
@@ -357,7 +358,15 @@ export default function EditFormat11ProfessionalStudentModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={handleClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={handleClose}
+    >
+      <SafeAreaProvider>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
           <View style={styles.header}>
@@ -648,7 +657,7 @@ export default function EditFormat11ProfessionalStudentModal({
                 })}
               </ScrollView>
 
-              <View style={styles.footer}>
+              <SafeAreaView edges={['bottom']} style={styles.footer}>
                 <TouchableOpacity
                   style={styles.cancelBtn}
                   onPress={handleClose}
@@ -667,11 +676,12 @@ export default function EditFormat11ProfessionalStudentModal({
                     <Text style={styles.saveBtnText}>Save Changes</Text>
                   )}
                 </TouchableOpacity>
-              </View>
+              </SafeAreaView>
             </>
           )}
         </View>
       </View>
+      </SafeAreaProvider>
     </Modal>
   );
 }

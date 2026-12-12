@@ -11,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { semiProfessionalEditApi } from '@/api/semiProfessionalEditApi';
 import ModalSelectField from '@/components/common/ModalSelectField';
@@ -288,8 +289,10 @@ export default function EditSemiProfessionalStudentModal({
       transparent
       animationType="slide"
       statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={onClose}
     >
+      <SafeAreaProvider>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
           <View style={styles.header}>
@@ -527,7 +530,7 @@ export default function EditSemiProfessionalStudentModal({
                 })}
               </ScrollView>
 
-              <View style={styles.footer}>
+              <SafeAreaView edges={['bottom']} style={styles.footer}>
                 <TouchableOpacity
                   style={styles.cancelBtn}
                   onPress={onClose}
@@ -546,11 +549,12 @@ export default function EditSemiProfessionalStudentModal({
                     <Text style={styles.saveBtnText}>Save Changes</Text>
                   )}
                 </TouchableOpacity>
-              </View>
+              </SafeAreaView>
             </>
           )}
         </View>
       </View>
+      </SafeAreaProvider>
     </Modal>
   );
 }

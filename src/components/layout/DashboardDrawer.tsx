@@ -12,7 +12,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dashboardApi } from '@/api/dashboardApi';
 import { confirmLogout } from '@/components/common/LogoutButton';
@@ -72,6 +72,7 @@ export default function DashboardDrawer({
   user,
   dashboard,
 }: DashboardDrawerProps) {
+  const insets = useSafeAreaInsets();
   const n = dashboard?.notifications;
   const isVolunteer = user?.Role === 'Volunteer';
   const isBranchExecutive = user?.Role === 'Branch Executives';
@@ -135,7 +136,7 @@ export default function DashboardDrawer({
       </TouchableWithoutFeedback>
 
       <Animated.View style={[styles.drawer, { transform: [{ translateX: slideAnim }] }]}>
-        <View style={styles.drawerHeader}>
+        <View style={[styles.drawerHeader, { paddingTop: spacing.md + insets.top }]}>
           <View style={styles.drawerAvatar}>
             <Text style={styles.drawerAvatarText}>{initials}</Text>
           </View>

@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { payanaEditApi } from '@/api/payanaEditApi';
 import ModalSelectField from '@/components/common/ModalSelectField';
@@ -352,7 +353,15 @@ export default function EditPayanaStudentModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={handleClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType="slide"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={handleClose}
+    >
+      <SafeAreaProvider>
       <View style={styles.backdrop}>
         <View style={styles.sheet}>
           <View style={styles.header}>
@@ -675,7 +684,7 @@ export default function EditPayanaStudentModal({
                 })}
               </ScrollView>
 
-              <View style={styles.footer}>
+              <SafeAreaView edges={['bottom']} style={styles.footer}>
                 <TouchableOpacity
                   style={styles.cancelBtn}
                   onPress={handleClose}
@@ -694,11 +703,12 @@ export default function EditPayanaStudentModal({
                     <Text style={styles.saveBtnText}>Save Changes</Text>
                   )}
                 </TouchableOpacity>
-              </View>
+              </SafeAreaView>
             </>
           )}
         </View>
       </View>
+      </SafeAreaProvider>
     </Modal>
   );
 }
