@@ -4,6 +4,7 @@ import { Dimensions, Image, StyleSheet, View } from 'react-native';
 import Animated, { Easing, FadeOut, Keyframe } from 'react-native-reanimated';
 
 import { colors } from '@/theme/colors';
+import { radius } from '@/theme/radius';
 
 const INITIAL_SCALE_FACTOR = Dimensions.get('screen').height / 90;
 const DURATION = 600;
@@ -122,7 +123,7 @@ const styles = StyleSheet.create({
     height: 71,
   },
   background: {
-    borderRadius: 40,
+    borderRadius: radius.md,
     experimental_backgroundImage: `linear-gradient(180deg, #3C9FFE, #0274DF)`,
     width: 128,
     height: 128,

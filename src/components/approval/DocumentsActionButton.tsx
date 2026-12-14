@@ -3,6 +3,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 
@@ -69,7 +70,7 @@ const styles = StyleSheet.create(
     top: -7,
     right: -7,
     backgroundColor: colors.primary,
-    borderRadius: 999,
+    borderRadius: radius.full,
     paddingHorizontal: 5,
     minWidth: 26,
     height: 18,

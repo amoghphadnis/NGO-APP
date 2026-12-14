@@ -5,6 +5,7 @@ import Button from '@/components/common/Button';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { typography } from '@/theme/typography';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -52,7 +53,7 @@ const styles = StyleSheet.create(
   },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.md,
     padding: spacing.xl,
     shadowColor: '#000',
     shadowOpacity: 0.05,

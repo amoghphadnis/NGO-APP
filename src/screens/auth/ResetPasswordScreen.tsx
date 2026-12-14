@@ -18,6 +18,7 @@ import VPInputField from '@/components/common/VPInputField';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
 export default function ResetPasswordScreen() {
@@ -224,7 +225,7 @@ const styles = StyleSheet.create(
   card: {
     width: '100%',
     maxWidth: 420,
-    borderRadius: 20,
+    borderRadius: radius.md,
     overflow: 'hidden',
     backgroundColor: colors.card,
     shadowColor: '#000',
@@ -256,7 +257,7 @@ const styles = StyleSheet.create(
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#EEF2FF',
-    borderRadius: 8,
+    borderRadius: radius.sm,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     marginBottom: spacing.md,
@@ -281,7 +282,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#F0FDF4',
     borderWidth: 1,
     borderColor: '#BBF7D0',
-    borderRadius: 10,
+    borderRadius: radius.md,
     padding: spacing.sm,
     marginBottom: spacing.md,
     gap: spacing.sm,
@@ -298,7 +299,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#FEF2F2',
     borderWidth: 1,
     borderColor: '#FECACA',
-    borderRadius: 10,
+    borderRadius: radius.md,
     padding: spacing.sm,
     marginBottom: spacing.md,
     gap: spacing.sm,

@@ -9,6 +9,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { DashboardError, DashboardErrorCode, PDashboardResponseDto } from '@/types/dashboard';
 import { canAssignRoles, canAssignVolunteers, canManageSettings, canManageUsers, canViewDonors, formatRoleLabel, isAdminRole } from '@/utils/roleUtils';
 import { Ionicons } from '@expo/vector-icons';
@@ -543,7 +544,7 @@ const styles = StyleSheet.create(
   },
   welcomeCard: {
     backgroundColor: colors.card,
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.md,
@@ -592,7 +593,7 @@ const styles = StyleSheet.create(
     width: '47%',
     height: 100,
     backgroundColor: colors.border,
-    borderRadius: 12,
+    borderRadius: radius.md,
     opacity: 0.5,
   },
   errorCard: {
@@ -601,7 +602,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#FEF2F2',
     borderWidth: 1,
     borderColor: '#FECACA',
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.lg,
     gap: spacing.sm,
@@ -616,7 +617,7 @@ const styles = StyleSheet.create(
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     backgroundColor: colors.error,
-    borderRadius: 8,
+    borderRadius: radius.md,
   },
   retryText: {
     color: '#FFFFFF',
@@ -682,7 +683,7 @@ const styles = StyleSheet.create(
   drawerAvatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radius.full,
     backgroundColor: 'rgba(255,255,255,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -728,7 +729,7 @@ const styles = StyleSheet.create(
   drawerItemLabel: { flex: 1, fontSize: 15, color: colors.textPrimary, fontWeight: '500' },
   drawerBadge: {
     backgroundColor: colors.primary,
-    borderRadius: 10,
+    borderRadius: radius.sm,
     minWidth: 22,
     height: 22,
     alignItems: 'center',
@@ -751,7 +752,7 @@ const styles = StyleSheet.create(
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
     gap: spacing.sm,

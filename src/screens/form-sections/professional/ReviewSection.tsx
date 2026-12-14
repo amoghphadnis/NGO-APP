@@ -13,6 +13,7 @@ import { preparePayload, submitApplication } from '@/submission';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { isNewStudentForm, isPayanaForm, isProfessionalForm, isPUCForm } from '@/types/forms';
 import { confirmNoDuplicate, getContactNumber } from '@/utils/duplicateCheck';
 import { getTotalUploadSizeBytes, isTotalUploadSizeExceeded } from '@/utils/uploadSize';
@@ -560,7 +561,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: colors.background,
   },
   editButtonText: {
@@ -636,7 +637,7 @@ const styles = StyleSheet.create(
   checkbox: {
     width: 24,
     height: 24,
-    borderRadius: 6,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: colors.border,
     marginRight: spacing.sm,
@@ -674,7 +675,7 @@ const styles = StyleSheet.create(
     alignItems: 'flex-start',
     padding: spacing.sm,
     backgroundColor: '#FEE2E2',
-    borderRadius: 12,
+    borderRadius: radius.md,
   },
   errorText: {
     flex: 1,

@@ -26,6 +26,7 @@ import VolunteerStudentRow, { isStudentRejected } from '@/components/volunteer/V
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import {
   District,
   StudentListQueryParams,
@@ -128,10 +129,25 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
     refetchOnWindowFocus: false,
   });
 
-  const allStudents: StudentListViewModel[] = useMemo(
-    () => (data?.students ?? []).map((s) => mapToViewModel(s, studentType)),
-    [data?.students, studentType]
-  );
+  const districts: District[] = data?.districts || [];
+
+  // Temporary frontend safeguard: filter by selected district name (case-insensitive)
+  // until the backend /api/*-students/list endpoints honor ?districtId= for Volunteer requests.
+  const selectedDistrictName = useMemo(() => {
+    if (selectedDistrictId === undefined) return '';
+    return (
+      districts
+        .find((d) => d.districtID === selectedDistrictId)
+        ?.districtName?.trim()
+        .toLowerCase() ?? ''
+    );
+  }, [districts, selectedDistrictId]);
+
+  const allStudents: StudentListViewModel[] = useMemo(() => {
+    const mapped = (data?.students ?? []).map((s) => mapToViewModel(s, studentType));
+    if (!selectedDistrictName) return mapped;
+    return mapped.filter((s) => s.district.trim().toLowerCase() === selectedDistrictName);
+  }, [data?.students, studentType, selectedDistrictName]);
 
   const revisitStudents = useMemo(
     () => allStudents.filter((s) => isStudentRejected(s.approveStatus)),
@@ -155,8 +171,6 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
       : activeTab === 'revisit'
         ? revisitStudents
         : visitedStudents;
-
-  const districts: District[] = data?.districts || [];
 
   const handleHouseVisit = useCallback(
     async (
@@ -288,7 +302,7 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
               style={styles.searchInput}
               value={searchText}
               onChangeText={setSearchText}
-              placeholder="Search by student name"
+              placeholder="Enter student name"
               placeholderTextColor={colors.textSecondary}
               returnKeyType="search"
               onSubmitEditing={handleSearch}
@@ -467,10 +481,12 @@ const styles = StyleSheet.create(
   },
   searchContainer: {
     flex: 1,
+    minWidth: 0,
+    overflow: 'hidden',
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: spacing.sm,
@@ -481,6 +497,7 @@ const styles = StyleSheet.create(
   },
   searchInput: {
     flex: 1,
+    minWidth: 0,
     fontSize: 14,
     color: colors.textPrimary,
     paddingVertical: 0,
@@ -497,7 +514,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: '#FFFFFF',
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: spacing.sm,
@@ -515,7 +532,7 @@ const styles = StyleSheet.create(
     left: 0,
     right: 0,
     backgroundColor: '#FFFFFF',
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     ...platform.elevation.card,
@@ -548,7 +565,7 @@ const styles = StyleSheet.create(
   tab: {
     flex: 1,
     paddingVertical: spacing.sm,
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,
@@ -597,7 +614,7 @@ const styles = StyleSheet.create(
   skeletonCard: {
     height: 140,
     backgroundColor: colors.border,
-    borderRadius: 12,
+    borderRadius: radius.md,
     opacity: 0.45,
   },
   emptyContainer: {

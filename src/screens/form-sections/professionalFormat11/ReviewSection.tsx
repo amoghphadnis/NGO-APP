@@ -11,6 +11,7 @@ import { preparePayload, submitApplication } from '@/submission';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { confirmNoDuplicate, getContactNumber } from '@/utils/duplicateCheck';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -279,7 +280,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#fee2e2',
     borderWidth: 1,
     borderColor: '#fca5a5',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
   },
@@ -297,7 +298,7 @@ const styles = StyleSheet.create(
   checkbox: {
     width: 22,
     height: 22,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: colors.border,
     alignItems: 'center',

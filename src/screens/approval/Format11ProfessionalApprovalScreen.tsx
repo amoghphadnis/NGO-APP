@@ -47,6 +47,7 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { canApproveReject } from '@/utils/roleUtils';
 
@@ -633,7 +634,7 @@ const styles = StyleSheet.create(
     gap: 6,
     height: 34,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: radius.sm,
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
@@ -649,7 +650,7 @@ const styles = StyleSheet.create(
     gap: spacing.xs + 2,
     height: 38,
     paddingHorizontal: spacing.sm + 2,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
@@ -667,7 +668,7 @@ const styles = StyleSheet.create(
   statusChip: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 999,
+    borderRadius: radius.sm,
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
@@ -692,7 +693,7 @@ const styles = StyleSheet.create(
     alignSelf: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: 999,
+    borderRadius: radius.md,
     backgroundColor: '#EEF2FF',
     borderWidth: 1,
     borderColor: 'rgba(79, 93, 255, 0.3)',
@@ -743,7 +744,7 @@ const styles = StyleSheet.create(
   },
   modalContent: {
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     padding: spacing.lg,
     width: '100%',
     maxWidth: 400,
@@ -767,7 +768,7 @@ const styles = StyleSheet.create(
   modalInput: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.sm,
     fontSize: platform.normalize.fontSize.body,
     color: colors.textPrimary,

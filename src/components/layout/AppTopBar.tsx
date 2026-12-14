@@ -6,6 +6,7 @@ import BrandLogo from '@/components/common/BrandLogo';
 import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 
@@ -84,7 +85,7 @@ export default function AppTopBar({
       )}
 
       <View style={styles.brandContainer}>
-        <BrandLogo size={26} onPrimary />
+        <BrandLogo size={34} onPrimary />
         <Text style={styles.brandName} numberOfLines={1}>
           Vidya Poshak
         </Text>
@@ -143,7 +144,7 @@ const styles = StyleSheet.create(
   backSquare: {
     width: 36,
     height: 36,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: '#EEF2FF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -201,7 +202,7 @@ const styles = StyleSheet.create(
     top: -5,
     right: -6,
     backgroundColor: colors.error,
-    borderRadius: 9,
+    borderRadius: radius.full,
     minWidth: 18,
     height: 18,
     alignItems: 'center',

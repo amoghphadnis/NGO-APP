@@ -21,6 +21,7 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { RawFormat11PucApprovalStudent } from '@/api/format11PucApprovalApi';
 import { RawProfessionalFormat11ApprovalStudent } from '@/api/professionalFormat11ApprovalApi';
 import {
@@ -1330,7 +1331,7 @@ const styles = StyleSheet.create(
     maxWidth: 460,
     maxHeight: '85%',
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     overflow: 'hidden',
     ...(platform.elevation.card as any),
   },
@@ -1378,7 +1379,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     gap: spacing.sm,
     padding: spacing.sm + spacing.xs,
-    borderRadius: 10,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,
@@ -1390,7 +1391,7 @@ const styles = StyleSheet.create(
   kindBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: radius.sm,
     minWidth: 50,
     alignItems: 'center',
   },
@@ -1441,7 +1442,7 @@ const styles = StyleSheet.create(
     width: '100%',
     maxWidth: 460,
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     overflow: 'hidden',
   },
   previewHeader: {

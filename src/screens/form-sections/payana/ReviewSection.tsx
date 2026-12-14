@@ -10,6 +10,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { preparePayload, submitApplication } from '@/submission';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { confirmNoDuplicate, getContactNumber } from '@/utils/duplicateCheck';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -264,7 +265,7 @@ const styles = StyleSheet.create(
   checkbox: {
     width: 20,
     height: 20,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: colors.border,
     marginRight: spacing.sm,

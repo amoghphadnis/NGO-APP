@@ -29,10 +29,12 @@ import { assignRoleApi } from '@/api/assignRoleApi';
 import AppFooter from '@/components/common/AppFooter';
 import ModalSelectField from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';
+import AppTopBar from '@/components/layout/AppTopBar';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { canAssignRoles, formatRoleLabel } from '@/utils/roleUtils';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -148,6 +150,7 @@ export default function AssignRoleScreen() {
   if (!userCanAssign) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
         <View style={styles.centerContainer}>
           <Ionicons name="lock-closed-outline" size={48} color={colors.textSecondary} />
           <Text style={styles.errorText}>
@@ -162,6 +165,7 @@ export default function AssignRoleScreen() {
   if (usersQuery.isLoading || rolesQuery.isLoading) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.loadingText}>Loading...</Text>
@@ -174,6 +178,7 @@ export default function AssignRoleScreen() {
   if (usersQuery.isError || rolesQuery.isError) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
         <View style={styles.centerContainer}>
           <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
           <Text style={styles.errorText}>
@@ -192,17 +197,12 @@ export default function AssignRoleScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
       <View style={styles.header}>
         <View style={styles.headerRow}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => safeGoBack('/pdashboard')}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
-          </TouchableOpacity>
+          <View style={styles.titleIconWell}>
+            <Ionicons name="shield-checkmark-outline" size={20} color={colors.primary} />
+          </View>
           <View style={styles.headerTextContainer}>
             <Text style={styles.headerTitle}>Assign Role</Text>
             <Text style={styles.headerSubtitle}>
@@ -373,7 +373,8 @@ const styles = StyleSheet.create(
     backgroundColor: colors.background,
   },
   header: {
-    paddingHorizontal: spacing.lg,
+    backgroundColor: colors.card,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -381,14 +382,15 @@ const styles = StyleSheet.create(
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
   },
-  backButton: {
-    marginRight: spacing.sm,
-    padding: spacing.xs,
-    minHeight: 44,
-    minWidth: 44,
-    justifyContent: 'center',
+  titleIconWell: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.sm,
+    backgroundColor: colors.primary + '14',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTextContainer: {
     flex: 1,
@@ -408,7 +410,7 @@ const styles = StyleSheet.create(
   },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.lg,
     ...(platform.elevation.card as any),
   },
@@ -418,7 +420,7 @@ const styles = StyleSheet.create(
   detailErrorBox: {
     marginBottom: spacing.md,
     padding: spacing.md,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: '#FEF2F2',
     alignItems: 'center',
   },
@@ -432,7 +434,7 @@ const styles = StyleSheet.create(
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
     backgroundColor: colors.primary,
-    borderRadius: 6,
+    borderRadius: radius.md,
   },
   detailRetryText: {
     color: colors.card,
@@ -442,7 +444,7 @@ const styles = StyleSheet.create(
   userSummary: {
     marginBottom: spacing.md,
     padding: spacing.sm,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: colors.background,
   },
   userEmail: {

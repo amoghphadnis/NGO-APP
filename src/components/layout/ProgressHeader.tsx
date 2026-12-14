@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { colors } from '@/theme/colors';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -43,7 +44,7 @@ const styles = StyleSheet.create(
   bar: {
     height: 6,
     backgroundColor: colors.border,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     overflow: 'hidden',
   },
   fill: {

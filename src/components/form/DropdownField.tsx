@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { Ionicons } from '@expo/vector-icons';
@@ -150,7 +151,7 @@ export const DropdownField: React.FC<DropdownFieldProps> = ({
               styles.modalContent,
               {
                 backgroundColor: colors.card,
-                borderRadius: 12,
+                borderRadius: radius.lg,
                 padding: spacing.lg,
               },
             ]}

@@ -9,6 +9,7 @@ import UploadSizeNotice from '@/components/form/UploadSizeNotice';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { DocumentFile, UploadedDocument } from '@/types/documents';
 import { pickDocument } from '@/utils/filePicker';
 import { getTotalUploadSizeBytes } from '@/utils/uploadSize';
@@ -302,7 +303,7 @@ const styles = StyleSheet.create(
   yellowInfoNote: {
     backgroundColor: '#fef3c7',
     padding: spacing.sm,
-    borderRadius: 8,
+    borderRadius: radius.md,
     marginBottom: spacing.md,
   },
   yellowInfoText: {
@@ -312,7 +313,7 @@ const styles = StyleSheet.create(
   },
   videoGuideBox: {
     backgroundColor: '#f1f5f9',
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: '#cbd5e1',
     padding: spacing.md,

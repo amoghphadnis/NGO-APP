@@ -8,6 +8,8 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated';
 
+import { radius } from '@/theme/radius';
+
 export const TABLE_WIDTH = 1180;
 
 const COLUMNS = [120, 100, 140, 90, 100, 80, 140, 90, 60, 120, 140];
@@ -52,7 +54,7 @@ const styles = StyleSheet.create({
   },
   placeholder: {
     height: 14,
-    borderRadius: 6,
+    borderRadius: radius.sm,
     backgroundColor: '#E5E7EB',
   },
 });

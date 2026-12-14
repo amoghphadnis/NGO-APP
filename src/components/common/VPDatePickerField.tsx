@@ -13,6 +13,7 @@ import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/d
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -601,8 +602,8 @@ const styles = StyleSheet.create(
   },
   iosModalContent: {
     backgroundColor: 'white',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     paddingBottom: 30,
   },
   iosModalHeader: {
@@ -628,7 +629,7 @@ const styles = StyleSheet.create(
   },
   calendarCard: {
     backgroundColor: colors.card,
-    borderRadius: 20,
+    borderRadius: radius.lg,
     width: '100%',
     maxWidth: 380,
     padding: spacing.lg,
@@ -669,7 +670,7 @@ const styles = StyleSheet.create(
   },
   navButton: {
     padding: spacing.xs,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: colors.background,
   },
   switchersContainer: {
@@ -681,7 +682,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     paddingVertical: 6,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: colors.background,
     gap: 4,
   },
@@ -720,7 +721,7 @@ const styles = StyleSheet.create(
     height: 36,
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 18,
+    borderRadius: radius.full,
     marginVertical: 2,
   },
   dayCellActive: {
@@ -751,7 +752,7 @@ const styles = StyleSheet.create(
   monthCell: {
     width: '30%',
     paddingVertical: 12,
-    borderRadius: 10,
+    borderRadius: radius.md,
     backgroundColor: colors.background,
     alignItems: 'center',
   },
@@ -779,7 +780,7 @@ const styles = StyleSheet.create(
   yearCell: {
     width: '30%',
     paddingVertical: 10,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: colors.background,
     alignItems: 'center',
   },

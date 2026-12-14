@@ -20,6 +20,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import {
     DashboardError,
     DashboardErrorCode,
@@ -347,7 +348,7 @@ const styles = StyleSheet.create(
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.sm,
     gap: spacing.sm,
@@ -356,7 +357,7 @@ const styles = StyleSheet.create(
   notificationIcon: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -377,7 +378,7 @@ const styles = StyleSheet.create(
   },
   notificationBadge: {
     backgroundColor: colors.primary,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     minWidth: 28,
     height: 24,
     alignItems: 'center',
@@ -425,7 +426,7 @@ const styles = StyleSheet.create(
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     backgroundColor: colors.primary,
-    borderRadius: 10,
+    borderRadius: radius.md,
   },
   retryButtonText: {
     color: '#FFFFFF',

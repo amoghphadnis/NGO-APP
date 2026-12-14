@@ -8,6 +8,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { SemiProfessionalFormValues } from '@/validation/semiProfessionalSchemas';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -219,7 +220,7 @@ const styles = StyleSheet.create(
   goldDivider: {
     width: 40,
     height: 3,
-    borderRadius: 2,
+    borderRadius: radius.xs,
     backgroundColor: colors.gold,
     marginTop: spacing.sm,
   },
@@ -271,7 +272,7 @@ const styles = StyleSheet.create(
   timelineIconContainer: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: radius.sm,
     backgroundColor: colors.success,
     justifyContent: 'center',
     alignItems: 'center',
@@ -328,7 +329,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.primary,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.lg,
-    borderRadius: 12,
+    borderRadius: radius.md,
     minHeight: platform.touchTarget.buttonHeight,
   },
   primaryButtonText: {
@@ -347,7 +348,7 @@ const styles = StyleSheet.create(
     borderColor: colors.primary,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.lg,
-    borderRadius: 12,
+    borderRadius: radius.md,
     minHeight: platform.touchTarget.buttonHeight,
   },
   secondaryButtonText: {

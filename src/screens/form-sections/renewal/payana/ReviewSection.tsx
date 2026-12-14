@@ -10,6 +10,7 @@ import { preparePayload, submitApplication } from '@/submission';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
 const DISTRICT_NAMES: Record<string, string> = {
@@ -418,7 +419,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     backgroundColor: '#ffffff',
     padding: spacing.md,
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: '#e5e7eb',
     marginTop: spacing.md,
@@ -427,7 +428,7 @@ const styles = StyleSheet.create(
   checkbox: {
     width: 22,
     height: 22,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: colors.primary,
     alignItems: 'center',

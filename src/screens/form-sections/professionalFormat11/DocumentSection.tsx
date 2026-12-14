@@ -8,6 +8,7 @@ import UploadSizeNotice from '@/components/form/UploadSizeNotice';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { pickDocument } from '@/utils/filePicker';
 import { getTotalUploadSizeBytes } from '@/utils/uploadSize';
 import { PROFESSIONAL_FORMAT11_UPLOAD_RULES } from '@/forms/professionalFormat11/uploads';
@@ -148,7 +149,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#fef3c7',
     borderWidth: 1,
     borderColor: '#fde68a',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
   },

@@ -15,6 +15,7 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import {
   HouseVisitApprovalItem,
   HouseVisitApprovalProgram,
@@ -436,7 +437,7 @@ const styles = StyleSheet.create(
   withInterFontStyles({
   card: {
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     marginBottom: spacing.md,
@@ -484,7 +485,7 @@ const styles = StyleSheet.create(
   statusPill: {
     paddingHorizontal: 8,
     paddingVertical: 3,
-    borderRadius: 999,
+    borderRadius: radius.sm,
     borderWidth: 1,
   },
   statusPillText: {
@@ -494,7 +495,7 @@ const styles = StyleSheet.create(
   editIconBtn: {
     width: 28,
     height: 28,
-    borderRadius: 6,
+    borderRadius: radius.sm,
     backgroundColor: '#FEF3C7',
     alignItems: 'center',
     justifyContent: 'center',
@@ -502,7 +503,7 @@ const styles = StyleSheet.create(
   deleteIconBtn: {
     width: 28,
     height: 28,
-    borderRadius: 6,
+    borderRadius: radius.sm,
     backgroundColor: '#F3F4F6',
     alignItems: 'center',
     justifyContent: 'center',
@@ -519,7 +520,7 @@ const styles = StyleSheet.create(
   kpiBox: {
     flex: 1,
     backgroundColor: colors.background,
-    borderRadius: 8,
+    borderRadius: radius.md,
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: spacing.sm,
   },
@@ -570,7 +571,7 @@ const styles = StyleSheet.create(
   miniPill: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 999,
+    borderRadius: radius.sm,
     borderWidth: 1,
   },
   miniPillText: {
@@ -582,7 +583,7 @@ const styles = StyleSheet.create(
     alignItems: 'flex-start',
     gap: 6,
     backgroundColor: '#EEF2FF',
-    borderRadius: 8,
+    borderRadius: radius.md,
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 6,
   },
@@ -642,7 +643,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: radius.md,
     paddingHorizontal: spacing.sm,
     paddingVertical: 6,
     marginTop: 4,

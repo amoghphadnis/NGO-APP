@@ -30,6 +30,7 @@ import { NormalizedDropdownOption } from '@/api/transformers/normalizeDropdowns'
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { DocumentFile, UploadedDocument } from '@/types/documents';
 import {
     BANK_ACCOUNT_MAX_LENGTH,
@@ -1001,7 +1002,7 @@ const styles = StyleSheet.create(
   scrollContent: { paddingHorizontal: spacing.md, paddingTop: spacing.md },
   noteBox: {
     backgroundColor: '#FEF9C3',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.sm,
     marginBottom: spacing.md,
   },
@@ -1019,7 +1020,7 @@ const styles = StyleSheet.create(
   },
   guidelineBox: {
     backgroundColor: '#EFF6FF',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.sm,
   },
   guidelineHeading: {
@@ -1082,7 +1083,7 @@ const styles = StyleSheet.create(
     flexDirection: 'row',
     alignItems: 'flex-start',
     backgroundColor: '#FEE2E2',
-    borderRadius: 10,
+    borderRadius: radius.md,
     padding: spacing.sm,
     gap: spacing.sm,
   },
@@ -1141,7 +1142,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.primary,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.xl,
-    borderRadius: 16,
+    borderRadius: radius.md,
     gap: spacing.sm,
   },
   homeButtonText: {

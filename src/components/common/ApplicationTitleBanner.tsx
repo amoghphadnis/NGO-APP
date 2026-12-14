@@ -5,6 +5,7 @@ import { getFormConfig } from '@/forms/shared/registry';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -35,7 +36,7 @@ const styles = StyleSheet.create(
   withInterFontStyles({
   banner: {
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.lg,
     borderLeftWidth: 4,

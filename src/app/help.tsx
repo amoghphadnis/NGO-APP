@@ -7,6 +7,7 @@ import AppFooter from '@/components/common/AppFooter';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -86,7 +87,7 @@ const styles = StyleSheet.create(
   illustration: {
     width: 120,
     height: 120,
-    borderRadius: 60,
+    borderRadius: radius.full,
     backgroundColor: colors.primary + '15',
     alignItems: 'center',
     justifyContent: 'center',
@@ -110,7 +111,7 @@ const styles = StyleSheet.create(
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     backgroundColor: colors.primary,
-    borderRadius: 12,
+    borderRadius: radius.md,
   },
   homeButtonText: {
     color: '#FFFFFF',

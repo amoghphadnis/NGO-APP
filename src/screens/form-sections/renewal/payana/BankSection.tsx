@@ -15,6 +15,7 @@ import {
   sanitizeIfscInput,
 } from '@/utils/bankInput';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import {
   RenewalPayanaBankFormValues,
   renewalPayanaBankSchema,
@@ -166,7 +167,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#eff6ff',
     borderWidth: 1,
     borderColor: '#bfdbfe',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
   },

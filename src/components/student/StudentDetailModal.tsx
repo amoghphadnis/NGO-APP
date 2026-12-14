@@ -14,6 +14,7 @@ import {
 import { isStudentRejected } from '@/components/volunteer/VolunteerStudentRow';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { StudentListViewModel, StudentType } from '@/types/studentList';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -272,7 +273,7 @@ const styles = StyleSheet.create(
     maxWidth: 440,
     maxHeight: '86%',
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.lg,
     overflow: 'hidden',
     ...Platform.select({
       ios: {
@@ -313,7 +314,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.brandTint,
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: radius.sm,
   },
   programBadgeText: {
     fontSize: 11,
@@ -323,7 +324,7 @@ const styles = StyleSheet.create(
   statusBadge: {
     paddingHorizontal: 8,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: radius.sm,
   },
   statusBadgeText: {
     fontSize: 11,
@@ -332,7 +333,7 @@ const styles = StyleSheet.create(
   closeButton: {
     width: 36,
     height: 36,
-    borderRadius: 8,
+    borderRadius: radius.md,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -395,7 +396,7 @@ const styles = StyleSheet.create(
   },
   footerCloseBtn: {
     backgroundColor: colors.primary,
-    borderRadius: 8,
+    borderRadius: radius.md,
     paddingVertical: spacing.sm,
     minHeight: 40,
     alignItems: 'center',

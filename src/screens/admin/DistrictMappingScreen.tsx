@@ -34,6 +34,7 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { canAssignVolunteers } from '@/utils/roleUtils';
 
@@ -635,7 +636,7 @@ const styles = StyleSheet.create(
     titleIconWell: {
       width: 38,
       height: 38,
-      borderRadius: 10,
+      borderRadius: radius.sm,
       backgroundColor: colors.brandTint,
       alignItems: 'center',
       justifyContent: 'center',
@@ -661,7 +662,7 @@ const styles = StyleSheet.create(
       marginTop: spacing.sm,
       paddingHorizontal: 12,
       paddingVertical: 10,
-      borderRadius: 10,
+      borderRadius: radius.md,
     },
     toastSuccess: {
       backgroundColor: colors.brandNavy,
@@ -685,7 +686,7 @@ const styles = StyleSheet.create(
     },
     sectionCard: {
       backgroundColor: colors.card,
-      borderRadius: 12,
+      borderRadius: radius.md,
       padding: spacing.md,
       borderWidth: 1,
       borderColor: colors.border,
@@ -716,7 +717,7 @@ const styles = StyleSheet.create(
       backgroundColor: colors.brandTint,
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: 10,
+      borderRadius: radius.sm,
     },
     countPillText: {
       fontSize: 11,
@@ -743,7 +744,7 @@ const styles = StyleSheet.create(
       alignItems: 'center',
       gap: spacing.sm,
       backgroundColor: colors.background,
-      borderRadius: 12,
+      borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.border,
       paddingHorizontal: 12,
@@ -753,7 +754,7 @@ const styles = StyleSheet.create(
     execAvatar: {
       width: 38,
       height: 38,
-      borderRadius: 19,
+      borderRadius: radius.full,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -793,7 +794,7 @@ const styles = StyleSheet.create(
       alignItems: 'center',
       gap: 4,
       backgroundColor: colors.brandTint,
-      borderRadius: 16,
+      borderRadius: radius.sm,
       paddingHorizontal: 10,
       paddingVertical: 5,
     },
@@ -803,7 +804,7 @@ const styles = StyleSheet.create(
       color: colors.brandNavy,
     },
     districtListBox: {
-      borderRadius: 10,
+      borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.border,
       overflow: 'hidden',
@@ -840,7 +841,7 @@ const styles = StyleSheet.create(
       borderColor: colors.primary + '40',
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: 8,
+      borderRadius: radius.sm,
     },
     selectedBadgeText: {
       fontSize: 11,
@@ -858,7 +859,7 @@ const styles = StyleSheet.create(
     },
     assignedErrorBox: {
       padding: spacing.md,
-      borderRadius: 10,
+      borderRadius: radius.md,
       backgroundColor: '#FEF2F2',
       alignItems: 'center',
       gap: spacing.sm,
@@ -906,7 +907,7 @@ const styles = StyleSheet.create(
       backgroundColor: colors.warning + '22',
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: 8,
+      borderRadius: radius.sm,
     },
     unsavedPillText: {
       fontSize: 11,
@@ -963,8 +964,8 @@ const styles = StyleSheet.create(
     },
     sheet: {
       backgroundColor: colors.card,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg,
       maxHeight: '72%',
       overflow: 'hidden',
     },
@@ -990,7 +991,7 @@ const styles = StyleSheet.create(
     sheetCloseBtn: {
       width: 36,
       height: 36,
-      borderRadius: 18,
+      borderRadius: radius.full,
       backgroundColor: colors.background,
       alignItems: 'center',
       justifyContent: 'center',
@@ -1004,7 +1005,7 @@ const styles = StyleSheet.create(
       alignItems: 'center',
       paddingHorizontal: 12,
       paddingVertical: 12,
-      borderRadius: 12,
+      borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.card,
@@ -1018,7 +1019,7 @@ const styles = StyleSheet.create(
     execOptionAvatar: {
       width: 38,
       height: 38,
-      borderRadius: 19,
+      borderRadius: radius.full,
       backgroundColor: colors.brandTint,
       alignItems: 'center',
       justifyContent: 'center',

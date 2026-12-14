@@ -18,6 +18,7 @@ import {
 } from '@/utils/bankInput';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import {
   RenewalPucBankFormValues,
   renewalPucBankSchema,
@@ -193,7 +194,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#f0f9ff',
     borderColor: '#7dd3fc',
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: radius.md,
     padding: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',

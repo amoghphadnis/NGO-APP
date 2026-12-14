@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { MARKET_URL, PLAY_STORE_URL } from '@/services/appUpdate';
 import { colors } from '@/theme/colors';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -98,7 +99,7 @@ const styles = StyleSheet.create(
     width: '100%',
     maxWidth: 340,
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     padding: spacing.lg,
     alignItems: 'center',
     shadowColor: '#000',
@@ -110,7 +111,7 @@ const styles = StyleSheet.create(
   iconWell: {
     width: 64,
     height: 64,
-    borderRadius: 32,
+    borderRadius: radius.full,
     backgroundColor: colors.brandTint,
     justifyContent: 'center',
     alignItems: 'center',
@@ -132,7 +133,7 @@ const styles = StyleSheet.create(
   },
   updateButton: {
     backgroundColor: colors.primary,
-    borderRadius: 12,
+    borderRadius: radius.md,
     paddingVertical: spacing.md - 2,
     alignItems: 'center',
     alignSelf: 'stretch',

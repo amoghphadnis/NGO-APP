@@ -8,6 +8,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
 export default function RenewalProfessionalGuidelinesSection({ navigation }: any) {
@@ -137,7 +138,7 @@ const styles = StyleSheet.create(
   withInterFontStyles({
   titleCard: {
     backgroundColor: colors.primary,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
     alignItems: 'center',
@@ -158,7 +159,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#fef3c7',
     borderColor: '#f59e0b',
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: radius.md,
     padding: spacing.md,
     flexDirection: 'row',
     marginBottom: spacing.md,
@@ -212,7 +213,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#e0f2fe',
     borderColor: '#38bdf8',
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: radius.md,
     padding: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',

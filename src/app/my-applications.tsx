@@ -20,6 +20,7 @@ import { DraftSummary, listDrafts } from '@/services/draftStorage';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { sanitizePhoneDigits } from '@/utils/phoneInput';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -272,7 +273,7 @@ const styles = StyleSheet.create(
   },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
@@ -294,7 +295,7 @@ const styles = StyleSheet.create(
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
   },

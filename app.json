@@ -2,7 +2,7 @@
   "expo": {
     "name": "Vidya Poshak",
     "slug": "VidyaPoshak",
-    "version": "1.1.8",
+    "version": "1.1.9",
     "orientation": "portrait",
     "icon": "./assets/Logo.png",
     "scheme": "VPApp",
@@ -17,7 +17,7 @@
     },
     "android": {
       "package": "com.vidyaposhak.app",
-      "versionCode": 12,
+      "versionCode": 13,
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.VIBRATE",
@@ -55,7 +55,17 @@
           }
         }
       ],
-      "expo-font",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
+            "./node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf",
+            "./node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
+            "./node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf"
+          ]
+        }
+      ],
       "expo-web-browser",
       [
         "expo-image-picker",

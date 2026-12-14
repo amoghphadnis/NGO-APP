@@ -8,6 +8,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
 export default function RenewalPayanaGuidelinesSection({ navigation }: any) {
@@ -128,7 +129,7 @@ const styles = StyleSheet.create(
   withInterFontStyles({
   titleCard: {
     backgroundColor: colors.primary,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.lg,
     marginBottom: spacing.md,
     alignItems: 'center',
@@ -149,7 +150,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#fef3c7',
     borderColor: '#fde68a',
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
     flexDirection: 'row',
@@ -207,7 +208,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     backgroundColor: '#ffffff',
     padding: spacing.md,
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: '#e5e7eb',
     marginTop: spacing.md,
@@ -216,7 +217,7 @@ const styles = StyleSheet.create(
   checkbox: {
     width: 22,
     height: 22,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: colors.primary,
     alignItems: 'center',

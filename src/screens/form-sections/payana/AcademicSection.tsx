@@ -13,6 +13,7 @@ import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { sanitizeDecimalInput } from '@/utils/decimalInput';
 import {
   payanaUnifiedAcademicSchema,
@@ -294,7 +295,7 @@ const styles = StyleSheet.create(
   sectionNote: {
     backgroundColor: '#f8fafc',
     padding: spacing.sm,
-    borderRadius: 6,
+    borderRadius: radius.md,
     marginBottom: spacing.md,
     borderLeftWidth: 3,
     borderLeftColor: colors.primary,

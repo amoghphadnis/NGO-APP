@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { MAX_TOTAL_UPLOAD_BYTES } from '@/constants/formOptions';
 import { colors } from '@/theme/colors';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { formatBytes } from '@/utils/uploadSize';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -44,7 +45,7 @@ const styles = StyleSheet.create(
   container: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    borderRadius: 10,
+    borderRadius: radius.md,
     borderWidth: 1,
     padding: spacing.sm,
     marginBottom: spacing.md,

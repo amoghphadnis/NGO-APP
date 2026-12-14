@@ -1,5 +1,7 @@
 import { Platform } from 'react-native';
 
+import { radius } from './radius';
+
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface ButtonSizeSpec {
@@ -17,7 +19,7 @@ export const BUTTON_SIZES: Record<ButtonSize, ButtonSizeSpec> = {
   sm: {
     height: 36,
     paddingHorizontal: 12,
-    borderRadius: 8,
+    borderRadius: radius.md,
     fontSize: 13,
     lineHeight: 18,
     fontWeight: '600',
@@ -27,7 +29,7 @@ export const BUTTON_SIZES: Record<ButtonSize, ButtonSizeSpec> = {
   md: {
     height: 44,
     paddingHorizontal: 16,
-    borderRadius: 10,
+    borderRadius: radius.md,
     fontSize: 15,
     lineHeight: 20,
     fontWeight: '600',
@@ -37,7 +39,7 @@ export const BUTTON_SIZES: Record<ButtonSize, ButtonSizeSpec> = {
   lg: {
     height: 52,
     paddingHorizontal: 24,
-    borderRadius: 12,
+    borderRadius: radius.md,
     fontSize: 16,
     lineHeight: 22,
     fontWeight: '700',
@@ -106,7 +108,7 @@ export const platform = {
   input: {
     height: 44,
     minHeight: 44,
-    borderRadius: 8,
+    borderRadius: radius.md,
     paddingVertical: 0,
     paddingHorizontal: 14,
     multilineMinHeight: 88,

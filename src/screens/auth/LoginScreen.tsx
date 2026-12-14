@@ -4,6 +4,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { navigateToDashboard } from '@/utils/navigateToDashboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -236,7 +237,7 @@ const styles = StyleSheet.create(
   logoCircle: {
     width: 72,
     height: 72,
-    borderRadius: 36,
+    borderRadius: radius.md,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -260,8 +261,8 @@ const styles = StyleSheet.create(
   formSheet: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
     paddingBottom: spacing.lg,
@@ -290,14 +291,14 @@ const styles = StyleSheet.create(
     backgroundColor: '#FEF2F2',
     borderWidth: 1,
     borderColor: '#FECACA',
-    borderRadius: 10,
+    borderRadius: radius.md,
     padding: spacing.sm + 2,
     marginBottom: spacing.md,
   },
   errorIconContainer: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: radius.sm,
     backgroundColor: colors.error,
     alignItems: 'center',
     justifyContent: 'center',

@@ -38,6 +38,7 @@ import { FormType } from '@/forms/shared/types';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { DocumentFile } from '@/types/documents';
 import { VOLUNTEER_APPROVAL_OPTIONS, VolunteerApprovalStatus } from '@/types/houseVisit';
 import { HouseVisitProgram } from '@/types/houseVisitEdit';
@@ -1668,7 +1669,7 @@ const styles = StyleSheet.create(
     justifyContent: 'space-between',
     backgroundColor: colors.primary + '10',
     padding: spacing.md,
-    borderRadius: 8,
+    borderRadius: radius.md,
     marginBottom: spacing.md,
     gap: spacing.sm,
   },
@@ -1683,7 +1684,7 @@ const styles = StyleSheet.create(
   infoText: { flex: 1, fontSize: 14, color: colors.textPrimary, fontWeight: '500' },
   progressWrap: {
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.md,
@@ -1696,7 +1697,7 @@ const styles = StyleSheet.create(
   },
   sectionCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    borderRadius: radius.md,
     marginBottom: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
@@ -1748,7 +1749,7 @@ const styles = StyleSheet.create(
     gap: 6,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: 20,
+    borderRadius: radius.full,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: '#FFFFFF',
@@ -1759,7 +1760,7 @@ const styles = StyleSheet.create(
   familyRow: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
   },
@@ -1799,7 +1800,7 @@ const styles = StyleSheet.create(
     marginTop: spacing.md,
     padding: spacing.md,
     backgroundColor: colors.background,
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
   },
@@ -1839,7 +1840,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     backgroundColor: '#FFFFFF',
     padding: spacing.sm,
-    borderRadius: 6,
+    borderRadius: radius.md,
     marginBottom: spacing.xs,
     borderWidth: 1,
     borderColor: colors.border,
@@ -1891,8 +1892,8 @@ const styles = StyleSheet.create(
   },
   pickerSheet: {
     backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     paddingBottom: 30,
   },
   pickerHeader: {
@@ -1914,7 +1915,7 @@ const styles = StyleSheet.create(
   housePhotoPreview: {
     width: 80,
     height: 80,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: colors.background,
   },
   housePhotoMeta: { flex: 1, justifyContent: 'center' },

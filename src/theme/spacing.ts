@@ -1,3 +1,5 @@
+import { radius } from './radius';
+
 export const spacing = {
   xs: 4,
   sm: 8,
@@ -16,7 +18,7 @@ export const spacing = {
     labelSpacing: 8,
     cardPadding: 20,
     footerPadding: 16,
-    borderRadius: 16,
+    borderRadius: radius.md,
     scrollViewBottomPadding: 140, // Critical: Ensure footer never overlaps content
   },
 };

@@ -27,10 +27,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { semiProfessionalCoursesApi } from '@/api/semiProfessionalCoursesApi';
 import AppFooter from '@/components/common/AppFooter';
 import VPInputField from '@/components/common/VPInputField';
+import AppTopBar from '@/components/layout/AppTopBar';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { SemiProfessionalCourseDto } from '@/types/semiProfessionalCourses';
 import { canManageSettings } from '@/utils/roleUtils';
 import { safeGoBack } from '@/utils/navigateToDashboard';
@@ -127,6 +129,7 @@ export default function SemiProfessionalCoursesScreen() {
   if (!userCanManage) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
         <View style={styles.centerContainer}>
           <Ionicons name="lock-closed-outline" size={48} color={colors.textSecondary} />
           <Text style={styles.errorText}>
@@ -141,6 +144,7 @@ export default function SemiProfessionalCoursesScreen() {
   if (listQuery.isLoading) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.loadingText}>Loading courses...</Text>
@@ -153,6 +157,7 @@ export default function SemiProfessionalCoursesScreen() {
   if (listQuery.isError) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
         <View style={styles.centerContainer}>
           <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
           <Text style={styles.errorText}>
@@ -169,17 +174,12 @@ export default function SemiProfessionalCoursesScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
       <View style={styles.header}>
         <View style={styles.headerRow}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => safeGoBack('/pdashboard')}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
-          </TouchableOpacity>
+          <View style={styles.titleIconWell}>
+            <Ionicons name="book-outline" size={20} color={colors.primary} />
+          </View>
           <View style={styles.headerTextContainer}>
             <Text style={styles.headerTitle}>Semi Professional Courses</Text>
             <Text style={styles.headerSubtitle}>
@@ -310,7 +310,8 @@ const styles = StyleSheet.create(
     backgroundColor: colors.background,
   },
   header: {
-    paddingHorizontal: spacing.lg,
+    backgroundColor: colors.card,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -318,14 +319,15 @@ const styles = StyleSheet.create(
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
   },
-  backButton: {
-    marginRight: spacing.sm,
-    padding: spacing.xs,
-    minHeight: 44,
-    minWidth: 44,
-    justifyContent: 'center',
+  titleIconWell: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.sm,
+    backgroundColor: colors.primary + '14',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTextContainer: {
     flex: 1,
@@ -352,7 +354,7 @@ const styles = StyleSheet.create(
   },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
     flexDirection: 'row',
@@ -382,7 +384,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.sm,
-    borderRadius: 8,
+    borderRadius: radius.md,
     gap: 4,
     minHeight: 44,
   },
@@ -419,7 +421,7 @@ const styles = StyleSheet.create(
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.sm,
     backgroundColor: colors.primary,
-    borderRadius: 8,
+    borderRadius: radius.md,
   },
   retryBtnText: {
     color: colors.card,
@@ -446,7 +448,7 @@ const styles = StyleSheet.create(
   },
   modalContent: {
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     padding: spacing.lg,
     width: '100%',
     maxWidth: 420,
@@ -465,7 +467,7 @@ const styles = StyleSheet.create(
   modalBtn: {
     flex: 1,
     paddingVertical: spacing.sm,
-    borderRadius: 8,
+    borderRadius: radius.md,
     alignItems: 'center',
     minHeight: 44,
     justifyContent: 'center',

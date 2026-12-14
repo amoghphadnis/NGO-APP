@@ -12,7 +12,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { dashboardApi } from '@/api/dashboardApi';
 import { confirmLogout } from '@/components/common/LogoutButton';
@@ -20,6 +20,7 @@ import { DASHBOARD_MENU_ITEMS, DASHBOARD_MENU_SECTIONS } from '@/config/appConte
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { DashboardResponseDto } from '@/types/dashboard';
 import { canApproveReject, canAssignVolunteers, formatRoleLabel } from '@/utils/roleUtils';
@@ -72,6 +73,7 @@ export default function DashboardDrawer({
   user,
   dashboard,
 }: DashboardDrawerProps) {
+  const insets = useSafeAreaInsets();
   const n = dashboard?.notifications;
   const isVolunteer = user?.Role === 'Volunteer';
   const isBranchExecutive = user?.Role === 'Branch Executives';
@@ -135,7 +137,7 @@ export default function DashboardDrawer({
       </TouchableWithoutFeedback>
 
       <Animated.View style={[styles.drawer, { transform: [{ translateX: slideAnim }] }]}>
-        <View style={styles.drawerHeader}>
+        <View style={[styles.drawerHeader, { paddingTop: insets.top + spacing.md }]}>
           <View style={styles.drawerAvatar}>
             <Text style={styles.drawerAvatarText}>{initials}</Text>
           </View>
@@ -380,7 +382,7 @@ const styles = StyleSheet.create(
   drawerAvatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radius.full,
     backgroundColor: 'rgba(255,255,255,0.22)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -438,7 +440,7 @@ const styles = StyleSheet.create(
   },
   drawerBadge: {
     backgroundColor: colors.primary,
-    borderRadius: 10,
+    borderRadius: radius.sm,
     minWidth: 22,
     height: 22,
     alignItems: 'center',

@@ -1,5 +1,6 @@
 import { DocumentFile, DocumentsMetaItem } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -185,7 +186,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    borderRadius: 6,
+    borderRadius: radius.sm,
   },
   requiredBadge: {
     backgroundColor: '#EF4444',
@@ -205,7 +206,7 @@ const styles = StyleSheet.create(
     borderWidth: 2,
     borderColor: '#E5E7EB',
     borderStyle: 'dashed',
-    borderRadius: 12,
+    borderRadius: radius.md,
     backgroundColor: colors.card,
   },
   uploadIcon: {
@@ -236,7 +237,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    borderRadius: 8,
+    borderRadius: radius.md,
   },
   chooseButtonText: {
     color: '#FFFFFF',
@@ -290,7 +291,7 @@ const styles = StyleSheet.create(
   uploadedArea: {
     paddingVertical: spacing.md,
     backgroundColor: '#F0FDF4',
-    borderRadius: 12,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: '#22C55E',
   },
@@ -314,7 +315,7 @@ const styles = StyleSheet.create(
   errorArea: {
     paddingVertical: spacing.md,
     backgroundColor: '#FEF2F2',
-    borderRadius: 12,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: '#EF4444',
     alignItems: 'center',
@@ -335,7 +336,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#EF4444',
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    borderRadius: 8,
+    borderRadius: radius.md,
   },
   retryButtonText: {
     color: '#FFFFFF',

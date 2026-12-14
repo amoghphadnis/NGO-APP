@@ -10,6 +10,7 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { DashboardError, DashboardErrorCode, DashboardResponseDto } from '@/types/dashboard';
 import { canAssignVolunteers, formatRoleLabel } from '@/utils/roleUtils';
 import { Ionicons } from '@expo/vector-icons';
@@ -333,7 +334,7 @@ const styles = StyleSheet.create(
   },
   welcomeCard: {
     backgroundColor: colors.card,
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing.md,
@@ -356,7 +357,7 @@ const styles = StyleSheet.create(
   welcomeAvatar: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: radius.full,
     backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',
@@ -401,7 +402,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.brandTint,
     paddingHorizontal: spacing.sm + spacing.xs,
     paddingVertical: spacing.xs + 2,
-    borderRadius: 999,
+    borderRadius: radius.sm,
     maxWidth: '100%',
   },
   rolePillText: {
@@ -420,7 +421,7 @@ const styles = StyleSheet.create(
     borderColor: colors.border,
     paddingHorizontal: spacing.sm + spacing.xs,
     paddingVertical: spacing.xs + 2,
-    borderRadius: 999,
+    borderRadius: radius.sm,
     maxWidth: '100%',
   },
   districtPillText: {
@@ -435,7 +436,7 @@ const styles = StyleSheet.create(
     top: 2,
     right: 2,
     backgroundColor: colors.error,
-    borderRadius: 10,
+    borderRadius: radius.sm,
     minWidth: 20,
     height: 20,
     alignItems: 'center',
@@ -464,7 +465,7 @@ const styles = StyleSheet.create(
     width: '47%',
     height: 100,
     backgroundColor: colors.border,
-    borderRadius: 12,
+    borderRadius: radius.md,
     opacity: 0.5,
   },
   errorCard: {
@@ -473,7 +474,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#FEF2F2',
     borderWidth: 1,
     borderColor: '#FECACA',
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.lg,
     gap: spacing.sm,
@@ -488,7 +489,7 @@ const styles = StyleSheet.create(
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     backgroundColor: colors.error,
-    borderRadius: 8,
+    borderRadius: radius.md,
   },
   retryText: {
     color: '#FFFFFF',
@@ -517,7 +518,7 @@ const styles = StyleSheet.create(
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
     gap: spacing.sm,

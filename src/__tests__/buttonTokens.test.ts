@@ -1,4 +1,5 @@
 import { BUTTON_SIZES, platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 
 describe('Standard mobile button size tokens', () => {
   test('defines strictly ordered sm, md, lg fixed heights matching mobile best practices', () => {
@@ -36,5 +37,21 @@ describe('Standard form input size tokens', () => {
     expect(platform.input.borderRadius).toBe(8);
     expect(platform.input.paddingVertical).toBe(0);
     expect(platform.input.multilineMinHeight).toBeGreaterThan(platform.input.height);
+  });
+});
+
+describe('Standard radius scale tokens', () => {
+  test('defines xs, sm, md, lg, full scale and aligns buttons & inputs to radius.md', () => {
+    expect(radius).toEqual({
+      xs: 4,
+      sm: 6,
+      md: 8,
+      lg: 10,
+      full: 999,
+    });
+    expect(BUTTON_SIZES.sm.borderRadius).toBe(radius.md);
+    expect(BUTTON_SIZES.md.borderRadius).toBe(radius.md);
+    expect(BUTTON_SIZES.lg.borderRadius).toBe(radius.md);
+    expect(platform.input.borderRadius).toBe(radius.md);
   });
 });

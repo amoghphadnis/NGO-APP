@@ -10,6 +10,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { payanaGuidelinesSchema, PayanaGuidelinesFormValues } from '@/validation/payanaSchemas';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -130,7 +131,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#f0f9ff',
     borderWidth: 1,
     borderColor: '#bae6fd',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
   },
@@ -170,7 +171,7 @@ const styles = StyleSheet.create(
   checkbox: {
     width: 20,
     height: 20,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: colors.border,
     marginRight: spacing.sm,

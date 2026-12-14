@@ -11,17 +11,18 @@ import { useMemo } from 'react';
 import {
   ActivityIndicator,
   FlatList,
-  Modal,
-  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
 
+import AppBottomSheetModal from '@/components/common/AppBottomSheetModal';
+
 import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { SelectListItemDto } from '@/types/payana';
 
@@ -201,23 +202,51 @@ export default function VolunteerPickerModal({
     );
   };
 
-  return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      statusBarTranslucent
-      onRequestClose={() => {
-        if (!submitting) onClose();
-      }}
+  const handleClose = () => {
+    if (!submitting) onClose();
+  };
+
+  const footer = (
+    <TouchableOpacity
+      style={[styles.confirmButton, !canConfirm && styles.confirmButtonDisabled]}
+      onPress={onConfirm}
+      disabled={!canConfirm}
+      activeOpacity={0.85}
+      accessibilityRole="button"
     >
-      <Pressable
-        style={styles.overlay}
-        onPress={() => {
-          if (!submitting) onClose();
-        }}
-      >
-        <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
+      {submitting ? (
+        <ActivityIndicator size="small" color="#FFFFFF" />
+      ) : (
+        <>
+          <Ionicons
+            name="checkmark-circle-outline"
+            size={19}
+            color="#FFFFFF"
+          />
+          <Text style={styles.confirmButtonText} numberOfLines={1}>
+            {selectedVolunteer && !isSelectedSameAsCurrent
+              ? mode === 'reassign'
+                ? `Confirm Reassign to ${selectedVolunteer.Text}`
+                : `Confirm Assign to ${selectedVolunteer.Text}`
+              : mode === 'reassign'
+                ? 'Select a new volunteer to continue'
+                : 'Select a volunteer to continue'}
+          </Text>
+        </>
+      )}
+    </TouchableOpacity>
+  );
+
+  return (
+    <AppBottomSheetModal
+      visible={visible}
+      onRequestClose={handleClose}
+      onBackdropPress={handleClose}
+      sheetStyle={{ height: 'auto', maxHeight: '78%' }}
+      avoidKeyboard={false}
+      footer={footer}
+      footerStyle={styles.footerOverride}
+    >
           {/* Header */}
           <View style={styles.header}>
             <View style={styles.headerTextWrap}>
@@ -294,55 +323,20 @@ export default function VolunteerPickerModal({
               showsVerticalScrollIndicator={false}
             />
           )}
-
-          {/* Sticky Confirm Footer INSIDE Modal */}
-          <View style={styles.footer}>
-            <TouchableOpacity
-              style={[styles.confirmButton, !canConfirm && styles.confirmButtonDisabled]}
-              onPress={onConfirm}
-              disabled={!canConfirm}
-              activeOpacity={0.85}
-              accessibilityRole="button"
-            >
-              {submitting ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <>
-                  <Ionicons
-                    name="checkmark-circle-outline"
-                    size={19}
-                    color="#FFFFFF"
-                  />
-                  <Text style={styles.confirmButtonText} numberOfLines={1}>
-                    {selectedVolunteer && !isSelectedSameAsCurrent
-                      ? mode === 'reassign'
-                        ? `Confirm Reassign to ${selectedVolunteer.Text}`
-                        : `Confirm Assign to ${selectedVolunteer.Text}`
-                      : mode === 'reassign'
-                        ? 'Select a new volunteer to continue'
-                        : 'Select a volunteer to continue'}
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
-          </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    </AppBottomSheetModal>
   );
 }
 
 const styles = StyleSheet.create(
   withInterFontStyles({
-    overlay: {
-      flex: 1,
-      backgroundColor: 'rgba(0,0,0,0.5)',
-      justifyContent: 'flex-end',
+    footerOverride: {
+      flexDirection: 'column',
+      gap: 0,
     },
     sheet: {
       backgroundColor: colors.card,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg,
       maxHeight: '78%',
       overflow: 'hidden',
     },
@@ -372,7 +366,7 @@ const styles = StyleSheet.create(
     closeButton: {
       width: 36,
       height: 36,
-      borderRadius: 18,
+      borderRadius: radius.full,
       backgroundColor: colors.background,
       alignItems: 'center',
       justifyContent: 'center',
@@ -392,14 +386,14 @@ const styles = StyleSheet.create(
       backgroundColor: colors.brandTint + '66',
       borderWidth: 1,
       borderColor: colors.brandTint,
-      borderRadius: 12,
+      borderRadius: radius.md,
       paddingHorizontal: 12,
       paddingVertical: 10,
     },
     currentAvatar: {
       width: 36,
       height: 36,
-      borderRadius: 18,
+      borderRadius: radius.full,
       backgroundColor: colors.brandNavy,
       alignItems: 'center',
       justifyContent: 'center',
@@ -433,7 +427,7 @@ const styles = StyleSheet.create(
       borderColor: colors.brandTint,
       paddingHorizontal: 8,
       paddingVertical: 4,
-      borderRadius: 999,
+      borderRadius: radius.sm,
     },
     currentPillText: {
       fontSize: 11,
@@ -460,7 +454,7 @@ const styles = StyleSheet.create(
       alignItems: 'center',
       paddingVertical: 12,
       paddingHorizontal: 12,
-      borderRadius: 12,
+      borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.card,
@@ -474,7 +468,7 @@ const styles = StyleSheet.create(
     volunteerAvatar: {
       width: 40,
       height: 40,
-      borderRadius: 20,
+      borderRadius: radius.full,
       backgroundColor: colors.brandTint,
       alignItems: 'center',
       justifyContent: 'center',
@@ -509,7 +503,7 @@ const styles = StyleSheet.create(
       backgroundColor: colors.success + '20',
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: 6,
+      borderRadius: radius.sm,
     },
     talukaTagText: {
       fontSize: 11,

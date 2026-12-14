@@ -26,6 +26,7 @@ import FileUploadField from '@/components/form/FileUploadField';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { DocumentFile, UploadedDocument } from '@/types/documents';
 import {
     BANK_ACCOUNT_MAX_LENGTH,
@@ -1365,7 +1366,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#fef3c7',
     borderWidth: 1,
     borderColor: '#fde68a',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.xs,
   },
@@ -1403,7 +1404,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#f0f9ff',
     borderWidth: 1,
     borderColor: '#bae6fd',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
   },
   blueMentorText: {
@@ -1416,7 +1417,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#f8fafc',
     borderWidth: 1,
     borderColor: '#e2e8f0',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
   },
   greyAccountText: {
@@ -1452,7 +1453,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,
@@ -1464,7 +1465,7 @@ const styles = StyleSheet.create(
   radioCircle: {
     width: 18,
     height: 18,
-    borderRadius: 9,
+    borderRadius: radius.full,
     borderWidth: 2,
     borderColor: colors.border,
     marginRight: 8,
@@ -1477,7 +1478,7 @@ const styles = StyleSheet.create(
   radioDot: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: radius.full,
     backgroundColor: colors.primary,
   },
   radioText: {
@@ -1493,7 +1494,7 @@ const styles = StyleSheet.create(
     borderLeftWidth: 3,
     borderLeftColor: colors.primary,
     padding: spacing.sm,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     marginBottom: spacing.md,
   },
   blueInfoText: {
@@ -1505,7 +1506,7 @@ const styles = StyleSheet.create(
     borderLeftWidth: 3,
     borderLeftColor: '#d97706',
     padding: spacing.sm,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     marginBottom: spacing.md,
   },
   yellowInfoText: {
@@ -1515,7 +1516,7 @@ const styles = StyleSheet.create(
   },
   videoGuideBox: {
     backgroundColor: '#f1f5f9',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginVertical: spacing.sm,
     borderWidth: 1,
@@ -1546,7 +1547,7 @@ const styles = StyleSheet.create(
   checkbox: {
     width: 22,
     height: 22,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: colors.border,
     marginRight: spacing.sm,
@@ -1581,7 +1582,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#fef2f2',
     borderWidth: 1,
     borderColor: '#fecaca',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
   },
   errorText: {
@@ -1656,7 +1657,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#eff6ff',
     borderWidth: 1,
     borderColor: '#bfdbfe',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     alignItems: 'center',
     marginVertical: spacing.sm,
@@ -1677,7 +1678,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
-    borderRadius: 8,
+    borderRadius: radius.md,
     gap: spacing.xs,
     marginTop: spacing.md,
   },

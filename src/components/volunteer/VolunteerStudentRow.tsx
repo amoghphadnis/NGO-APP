@@ -3,6 +3,7 @@ import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { StudentListViewModel, StudentType } from '@/types/studentList';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -168,7 +169,7 @@ const styles = StyleSheet.create(
   withInterFontStyles({
   card: {
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.sm,
     borderWidth: 1,
@@ -194,7 +195,7 @@ const styles = StyleSheet.create(
     borderColor: '#FCA5A5',
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
-    borderRadius: 12,
+    borderRadius: radius.sm,
   },
   rejectedBadgeText: {
     fontSize: 11,
@@ -219,7 +220,7 @@ const styles = StyleSheet.create(
     gap: 6,
     marginTop: spacing.xs,
     padding: spacing.xs + 2,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: '#FEF2F2',
   },
   remarkText: {

@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '@/theme/colors';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { platform } from '@/theme/platform';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -106,7 +107,7 @@ const styles = StyleSheet.create(
     height: platform.button.sm.height,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     paddingVertical: 0,
-    borderRadius: 999,
+    borderRadius: radius.md,
     borderWidth: 1,
   },
   buttonDisabled: {

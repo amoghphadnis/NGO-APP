@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,6 +12,7 @@ import {
 } from 'react-native';
 
 import { pucVpEditApi } from '@/api/pucVpEditApi';
+import AppBottomSheetModal from '@/components/common/AppBottomSheetModal';
 import ModalSelectField from '@/components/common/ModalSelectField';
 import VPDatePickerField from '@/components/common/VPDatePickerField';
 import VPInputField from '@/components/common/VPInputField';
@@ -20,6 +20,7 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { DocumentFile } from '@/types/documents';
 import {
   PucVpDropdownOption,
@@ -292,11 +293,32 @@ export default function EditPucStudentModal({
   const isLoading = detailQuery.isLoading || dropdownsQuery.isLoading;
   const loadError = detailQuery.error || dropdownsQuery.error;
 
+  const footer = !isLoading && form ? (
+    <>
+      <TouchableOpacity
+        style={styles.cancelBtn}
+        onPress={onClose}
+        disabled={updateMutation.isPending}
+      >
+        <Text style={styles.cancelBtnText}>Cancel</Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={styles.saveBtn}
+        onPress={handleSave}
+        disabled={updateMutation.isPending}
+      >
+        {updateMutation.isPending ? (
+          <ActivityIndicator size="small" color={colors.card} />
+        ) : (
+          <Text style={styles.saveBtnText}>Save Changes</Text>
+        )}
+      </TouchableOpacity>
+    </>
+  ) : undefined;
+
   return (
-    <Modal visible={visible} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={styles.sheet}>
-          <View style={styles.header}>
+    <AppBottomSheetModal visible={visible} onRequestClose={onClose} footer={footer}>
+      <View style={styles.header}>
             <View style={styles.headerTitleCol}>
               <Text style={styles.title}>Edit PUC Student</Text>
               <Text style={styles.subtitle} numberOfLines={1}>
@@ -339,7 +361,6 @@ export default function EditPucStudentModal({
               )}
             </View>
           ) : (
-            <>
               <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
                 {/* 1. Personal & Contact */}
                 <Text style={styles.sectionTitle}>Personal &amp; Contact</Text>
@@ -560,32 +581,8 @@ export default function EditPucStudentModal({
                   );
                 })}
               </ScrollView>
-
-              <View style={styles.footer}>
-                <TouchableOpacity
-                  style={styles.cancelBtn}
-                  onPress={onClose}
-                  disabled={updateMutation.isPending}
-                >
-                  <Text style={styles.cancelBtnText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.saveBtn}
-                  onPress={handleSave}
-                  disabled={updateMutation.isPending}
-                >
-                  {updateMutation.isPending ? (
-                    <ActivityIndicator size="small" color={colors.card} />
-                  ) : (
-                    <Text style={styles.saveBtnText}>Save Changes</Text>
-                  )}
-                </TouchableOpacity>
-              </View>
-            </>
           )}
-        </View>
-      </View>
-    </Modal>
+    </AppBottomSheetModal>
   );
 }
 
@@ -599,8 +596,8 @@ const styles = StyleSheet.create(
   sheet: {
     height: '92%',
     backgroundColor: colors.card,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     overflow: 'hidden',
   },
   header: {
@@ -683,7 +680,7 @@ const styles = StyleSheet.create(
     justifyContent: 'space-between',
     gap: spacing.sm,
     padding: spacing.sm + 2,
-    borderRadius: 10,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.background,
@@ -708,7 +705,7 @@ const styles = StyleSheet.create(
     gap: 4,
     height: 32,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: '#EEF2FF',
     borderWidth: 1,
     borderColor: 'rgba(79, 93, 255, 0.3)',

@@ -32,10 +32,12 @@ import {
 } from '@/api/userManagementApi';
 import AppFooter from '@/components/common/AppFooter';
 import VPInputField from '@/components/common/VPInputField';
+import AppTopBar from '@/components/layout/AppTopBar';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { canManageUsers, formatRoleLabel } from '@/utils/roleUtils';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -179,16 +181,16 @@ export default function UserManagementScreen() {
               onPress={() => approveMutation.mutate(item.Id)}
               disabled={isMutating}
             >
-              <Ionicons name="checkmark-circle" size={18} color={colors.card} />
-              <Text style={styles.actionBtnText}>Approve</Text>
+              <Ionicons name="checkmark-circle" size={platform.button.sm.iconSize} color={colors.card} />
+              <Text style={styles.actionBtnText} numberOfLines={1}>Approve</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.actionBtn, styles.deleteBtn]}
               onPress={() => confirmRemove(item)}
               disabled={isMutating}
             >
-              <Ionicons name="close-circle" size={18} color={colors.card} />
-              <Text style={styles.actionBtnText}>Reject</Text>
+              <Ionicons name="close-circle" size={platform.button.sm.iconSize} color={colors.card} />
+              <Text style={styles.actionBtnText} numberOfLines={1}>Reject</Text>
             </TouchableOpacity>
           </>
         ) : (
@@ -198,24 +200,24 @@ export default function UserManagementScreen() {
               onPress={() => deactivateMutation.mutate(item.Id)}
               disabled={isMutating}
             >
-              <Ionicons name="pause-circle" size={18} color={colors.card} />
-              <Text style={styles.actionBtnText}>Deactivate</Text>
+              <Ionicons name="pause-circle" size={platform.button.sm.iconSize} color={colors.card} />
+              <Text style={styles.actionBtnText} numberOfLines={1}>Disable</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.actionBtn, styles.editBtn]}
               onPress={() => setEditing(item)}
               disabled={isMutating}
             >
-              <Ionicons name="create-outline" size={18} color={colors.card} />
-              <Text style={styles.actionBtnText}>Edit</Text>
+              <Ionicons name="create-outline" size={platform.button.sm.iconSize} color={colors.card} />
+              <Text style={styles.actionBtnText} numberOfLines={1}>Edit</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.actionBtn, styles.deleteBtn]}
               onPress={() => confirmRemove(item)}
               disabled={isMutating}
             >
-              <Ionicons name="trash-outline" size={18} color={colors.card} />
-              <Text style={styles.actionBtnText}>Delete</Text>
+              <Ionicons name="trash-outline" size={platform.button.sm.iconSize} color={colors.card} />
+              <Text style={styles.actionBtnText} numberOfLines={1}>Delete</Text>
             </TouchableOpacity>
           </>
         )}
@@ -226,6 +228,7 @@ export default function UserManagementScreen() {
   if (!userCanManage) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
         <View style={styles.errorContainer}>
           <Ionicons name="lock-closed-outline" size={48} color={colors.textSecondary} />
           <Text style={styles.errorText}>
@@ -240,6 +243,7 @@ export default function UserManagementScreen() {
   if (activeList.isLoading) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
         <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.loadingText}>Loading users...</Text>
@@ -252,6 +256,7 @@ export default function UserManagementScreen() {
   if (activeList.isError) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
         <View style={styles.errorContainer}>
           <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
           <Text style={styles.errorText}>
@@ -268,17 +273,12 @@ export default function UserManagementScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
       <View style={styles.header}>
         <View style={styles.headerRow}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => safeGoBack('/pdashboard')}
-            activeOpacity={0.7}
-            accessibilityRole="button"
-            accessibilityLabel="Go back"
-          >
-            <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
-          </TouchableOpacity>
+          <View style={styles.titleIconWell}>
+            <Ionicons name="people-outline" size={20} color={colors.primary} />
+          </View>
           <View style={styles.headerTextContainer}>
             <Text style={styles.headerTitle}>User Management</Text>
             <Text style={styles.headerSubtitle}>
@@ -439,7 +439,8 @@ const styles = StyleSheet.create(
     backgroundColor: colors.background,
   },
   header: {
-    paddingHorizontal: spacing.lg,
+    backgroundColor: colors.card,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
@@ -447,14 +448,15 @@ const styles = StyleSheet.create(
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
   },
-  backButton: {
-    marginRight: spacing.sm,
-    padding: spacing.xs,
-    minHeight: 44,
-    minWidth: 44,
-    justifyContent: 'center',
+  titleIconWell: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.sm,
+    backgroundColor: colors.primary + '14',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTextContainer: {
     flex: 1,
@@ -477,7 +479,7 @@ const styles = StyleSheet.create(
   tab: {
     flex: 1,
     paddingVertical: spacing.sm,
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
@@ -499,7 +501,7 @@ const styles = StyleSheet.create(
   },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
     ...(platform.elevation.card as any),
@@ -527,7 +529,7 @@ const styles = StyleSheet.create(
   roleBadge: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     backgroundColor: colors.primary,
   },
   roleBadgeText: {
@@ -568,10 +570,10 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'center',
     height: platform.button.sm.height,
-    paddingHorizontal: platform.button.sm.paddingHorizontal,
+    paddingHorizontal: spacing.sm,
     paddingVertical: 0,
     borderRadius: platform.button.sm.borderRadius,
-    gap: 6,
+    gap: 4,
   },
   activateBtn: {
     backgroundColor: colors.success,
@@ -587,7 +589,7 @@ const styles = StyleSheet.create(
   },
   actionBtnText: {
     color: colors.card,
-    fontSize: platform.normalize.fontSize.caption,
+    fontSize: platform.button.sm.fontSize,
     fontWeight: '600',
   },
   loadingContainer: {
@@ -648,7 +650,7 @@ const styles = StyleSheet.create(
   },
   modalContent: {
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     padding: spacing.lg,
     width: '100%',
     maxWidth: 420,
@@ -666,7 +668,7 @@ const styles = StyleSheet.create(
   modalUserSummary: {
     marginBottom: spacing.md,
     padding: spacing.sm,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: colors.background,
   },
   modalUserName: {

@@ -9,6 +9,7 @@ import FormCard from '@/components/common/FormCard';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
 export default function GuidelinesSection({ navigation }: any) {
@@ -121,7 +122,7 @@ const styles = StyleSheet.create(
   checkbox: {
     width: 24,
     height: 24,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: colors.primary,
     marginRight: spacing.sm,

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { TABLE_WIDTH } from './StudentRowSkeleton';
 import { colors } from '@/theme/colors';
+import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
 export interface Student {
@@ -84,7 +85,7 @@ const styles = StyleSheet.create(
   actionButton: {
     paddingHorizontal: 8,
     paddingVertical: 5,
-    borderRadius: 6,
+    borderRadius: radius.sm,
     minHeight: 30,
     justifyContent: 'center',
     alignItems: 'center',

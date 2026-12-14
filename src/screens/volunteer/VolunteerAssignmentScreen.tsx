@@ -36,6 +36,7 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { SelectListItemDto } from '@/types/payana';
 import {
   AssignVolunteerRequest,
@@ -844,7 +845,7 @@ const styles = StyleSheet.create(
     programIconWell: {
       width: 36,
       height: 36,
-      borderRadius: 10,
+      borderRadius: radius.sm,
       backgroundColor: colors.brandTint,
       alignItems: 'center',
       justifyContent: 'center',
@@ -866,7 +867,7 @@ const styles = StyleSheet.create(
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: colors.background,
-      borderRadius: 10,
+      borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.border,
       paddingHorizontal: 12,
@@ -908,7 +909,7 @@ const styles = StyleSheet.create(
     statusTabsBar: {
       flexDirection: 'row',
       backgroundColor: colors.background,
-      borderRadius: 10,
+      borderRadius: radius.md,
       padding: 4,
       gap: 4,
     },
@@ -916,7 +917,7 @@ const styles = StyleSheet.create(
       flex: 1,
       paddingVertical: 8,
       paddingHorizontal: 4,
-      borderRadius: 8,
+      borderRadius: radius.md,
       alignItems: 'center',
       justifyContent: 'center',
       minHeight: 36,
@@ -944,7 +945,7 @@ const styles = StyleSheet.create(
     talukaChip: {
       paddingHorizontal: 12,
       paddingVertical: 6,
-      borderRadius: 16,
+      borderRadius: radius.sm,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.card,
@@ -969,7 +970,7 @@ const styles = StyleSheet.create(
       marginTop: spacing.sm,
       paddingHorizontal: 12,
       paddingVertical: 10,
-      borderRadius: 10,
+      borderRadius: radius.md,
     },
     toastSuccess: {
       backgroundColor: colors.brandNavy,
@@ -996,7 +997,7 @@ const styles = StyleSheet.create(
     },
     studentCard: {
       backgroundColor: colors.card,
-      borderRadius: 12,
+      borderRadius: radius.md,
       padding: spacing.md,
       borderWidth: 1,
       borderColor: colors.border,
@@ -1028,7 +1029,7 @@ const styles = StyleSheet.create(
       backgroundColor: colors.background,
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: 6,
+      borderRadius: radius.sm,
     },
     sourceChipText: {
       fontSize: 11,
@@ -1050,7 +1051,7 @@ const styles = StyleSheet.create(
       gap: 4,
       paddingHorizontal: 10,
       paddingVertical: 4,
-      borderRadius: 12,
+      borderRadius: radius.sm,
     },
     statusPending: {
       backgroundColor: colors.warning + '20',
@@ -1098,7 +1099,7 @@ const styles = StyleSheet.create(
       backgroundColor: colors.background,
       paddingHorizontal: 10,
       paddingVertical: 8,
-      borderRadius: 8,
+      borderRadius: radius.md,
     },
     remarkText: {
       flex: 1,
@@ -1131,7 +1132,7 @@ const styles = StyleSheet.create(
       backgroundColor: colors.brandTint,
       paddingHorizontal: 10,
       paddingVertical: 7,
-      borderRadius: 8,
+      borderRadius: radius.md,
     },
     assignedText: {
       flex: 1,
@@ -1219,8 +1220,8 @@ const styles = StyleSheet.create(
     },
     districtSheet: {
       backgroundColor: colors.card,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg,
       maxHeight: '65%',
       overflow: 'hidden',
     },
@@ -1241,7 +1242,7 @@ const styles = StyleSheet.create(
     sheetCloseBtn: {
       width: 36,
       height: 36,
-      borderRadius: 18,
+      borderRadius: radius.full,
       backgroundColor: colors.background,
       alignItems: 'center',
       justifyContent: 'center',
@@ -1256,7 +1257,7 @@ const styles = StyleSheet.create(
       justifyContent: 'space-between',
       paddingHorizontal: 14,
       paddingVertical: 14,
-      borderRadius: 10,
+      borderRadius: radius.md,
       minHeight: 48,
     },
     districtOptionActive: {
@@ -1283,7 +1284,7 @@ const styles = StyleSheet.create(
       width: '100%',
       maxWidth: 380,
       backgroundColor: colors.card,
-      borderRadius: 16,
+      borderRadius: radius.lg,
       padding: spacing.md + 4,
       gap: spacing.md,
     },
@@ -1295,7 +1296,7 @@ const styles = StyleSheet.create(
     dialogIconWell: {
       width: 36,
       height: 36,
-      borderRadius: 18,
+      borderRadius: radius.lg,
       backgroundColor: colors.error + '18',
       alignItems: 'center',
       justifyContent: 'center',
