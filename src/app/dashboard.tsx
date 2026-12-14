@@ -1,21 +1,22 @@
-import { dashboardApi } from '@/api/dashboardApi';
 import AppFooter from '@/components/common/AppFooter';
 import DashboardStatCard from '@/components/common/DashboardStatCard';
 import LogoutButton from '@/components/common/LogoutButton';
 import AppTopBar from '@/components/layout/AppTopBar';
 import DashboardDrawer, { useDashboardDrawer } from '@/components/layout/DashboardDrawer';
+import { useDashboardQuery } from '@/hooks/api/useDashboardQuery';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useDashboardBackToLanding } from '@/hooks/useDashboardBackToLanding';
 import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
-import { DashboardError, DashboardErrorCode, DashboardResponseDto } from '@/types/dashboard';
+import { DashboardResponseDto } from '@/types/dashboard';
 import { canAssignVolunteers, formatRoleLabel } from '@/utils/roleUtils';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback } from 'react';
 import {
     FlatList,
     Platform,
@@ -64,10 +65,13 @@ export default function DashboardScreen() {
   const user = useAuthStore((state) => state.user);
   const logout = useAuthStore((state) => state.logout);
   const router = useRouter();
-  const [dashboard, setDashboard] = useState<DashboardResponseDto | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: dashboard = null,
+    isLoading: loading,
+    isRefetching: refreshing,
+    errorMessage: error,
+    refetch: fetchDashboard,
+  } = useDashboardQuery('standard');
 
   const drawer = useDashboardDrawer({ dashboard });
   const handleBackToLanding = useDashboardBackToLanding();
@@ -77,38 +81,8 @@ export default function DashboardScreen() {
     router.replace('/');
   }, [logout, router]);
 
-  const fetchDashboard = useCallback(async () => {
-    try {
-      setError(null);
-      const data = await dashboardApi.getDashboard();
-      setDashboard(data);
-    } catch (e) {
-      if (e instanceof DashboardError) {
-        if (
-          e.code === DashboardErrorCode.SESSION_EXPIRED ||
-          e.code === DashboardErrorCode.SESSION_INVALID
-        ) {
-          logout();
-          router.replace('/');
-          return;
-        }
-        setError(e.message);
-      } else {
-        setError('Unable to load dashboard. Please try again.');
-      }
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [logout, router]);
-
-  useEffect(() => {
-    void Promise.resolve().then(fetchDashboard);
-  }, [fetchDashboard]);
-
   const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    fetchDashboard();
+    void fetchDashboard();
   }, [fetchDashboard]);
 
   const getCountForCard = (field: StatCardConfig['field']): number => {
@@ -170,7 +144,7 @@ export default function DashboardScreen() {
         <View style={styles.errorCard}>
           <Ionicons name="alert-circle-outline" size={20} color={colors.error} />
           <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity onPress={fetchDashboard} style={styles.retryButton} activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => void fetchDashboard()} style={styles.retryButton} activeOpacity={0.7} hitSlop={platform.button.xs.hitSlop}>
             <Text style={styles.retryText}>Retry</Text>
           </TouchableOpacity>
         </View>
@@ -445,7 +419,7 @@ const styles = StyleSheet.create(
   },
   badgeText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: typography.micro,
     fontWeight: '700',
   },
   sectionTitle: {
@@ -486,15 +460,17 @@ const styles = StyleSheet.create(
     color: colors.error,
   },
   retryButton: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    minHeight: platform.button.xs.minHeight,
+    paddingHorizontal: platform.button.xs.paddingHorizontal,
+    justifyContent: 'center',
+    alignItems: 'center',
     backgroundColor: colors.error,
-    borderRadius: radius.md,
+    borderRadius: platform.button.xs.borderRadius,
   },
   retryText: {
     color: '#FFFFFF',
-    fontSize: platform.normalize.fontSize.caption,
-    fontWeight: '600',
+    fontSize: platform.button.xs.fontSize,
+    fontWeight: platform.button.xs.fontWeight,
   },
   mainContent: {
     flex: 1,

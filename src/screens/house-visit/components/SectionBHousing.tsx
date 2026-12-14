@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Control, Controller } from 'react-hook-form';
 import { HouseVisitFormValues } from '@/validation/houseVisitSchemas';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -75,8 +76,6 @@ function TouchableOption({
   );
 }
 
-import { TouchableOpacity } from 'react-native';
-
 export default function SectionBHousing({ control }: Props) {
   return (
     <View style={styles.container}>
@@ -144,7 +143,7 @@ const styles = StyleSheet.create(
     marginBottom: spacing.sm,
   },
   groupLabel: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '600',
     color: colors.textPrimary,
     marginBottom: spacing.sm,
@@ -167,7 +166,7 @@ const styles = StyleSheet.create(
     borderColor: colors.primary,
   },
   optionText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textPrimary,
   },
   optionTextSelected: {

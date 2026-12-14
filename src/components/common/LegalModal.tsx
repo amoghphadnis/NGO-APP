@@ -99,7 +99,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: typography.h2,
     fontWeight: '700',
     color: '#FFFFFF',
     flex: 1,

@@ -307,8 +307,8 @@ export default function RenewalPayanaForm({ navigation }: Props) {
               <Text style={styles.guidelineSubHeading}>Keep the following documents ready:</Text>
               <Text style={styles.docItem}>📄  Latest Marksheet copy (if available)</Text>
               <Text style={styles.docItem}>🏦  Student Bank Passbook (1st Page)</Text>
-              <Text style={styles.docItem}>📸  Applicant's recent Selfie / Photo</Text>
-              <Text style={styles.docItem}>🆔  Student's Aadhaar Card Photo</Text>
+              <Text style={styles.docItem}>📸  Applicant&apos;s recent Selfie / Photo</Text>
+              <Text style={styles.docItem}>🆔  Student&apos;s Aadhaar Card Photo</Text>
             </View>
             <Text style={styles.requiredNote}>* Indicates required fields</Text>
           </FormCard>
@@ -757,7 +757,7 @@ export default function RenewalPayanaForm({ navigation }: Props) {
 
           <FormCard>
             <Text style={styles.bankNote}>
-              The financial support amount will be transferred directly to the student's bank
+              The financial support amount will be transferred directly to the student&apos;s bank
               account. Make sure you are giving the correct details.
             </Text>
             <Controller
@@ -1099,7 +1099,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.md.borderRadius,
@@ -1139,11 +1139,13 @@ const styles = StyleSheet.create(
   homeButton: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.primary,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radius.md,
-    gap: spacing.sm,
+    minHeight: platform.button.md.minHeight,
+    paddingHorizontal: platform.button.md.paddingHorizontal,
+    borderRadius: platform.button.md.borderRadius,
+    gap: spacing.xs,
+    marginTop: spacing.md,
   },
   homeButtonText: {
     fontSize: platform.normalize.fontSize.body,

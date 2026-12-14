@@ -11,7 +11,9 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
+import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import {
   RenewalPayanaCampFormValues,
@@ -234,7 +236,7 @@ const styles = StyleSheet.create(
     marginBottom: spacing.md,
   },
   radioGroupLabel: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '500',
     color: '#374151',
     marginBottom: 8,
@@ -249,7 +251,7 @@ const styles = StyleSheet.create(
   radioButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 6,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: 12,
     borderRadius: radius.md,
     borderWidth: 1,
@@ -257,7 +259,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#f9fafb',
   },
   radioText: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: '#374151',
     marginLeft: 8,
   },

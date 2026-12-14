@@ -104,7 +104,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: radius.md,

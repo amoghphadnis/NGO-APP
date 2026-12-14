@@ -21,6 +21,7 @@ import { DiagnosticEvent } from '@/diagnostics/diagnosticTypes';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -359,7 +360,7 @@ const styles = StyleSheet.create(
     flex: 1,
   },
   eventMeta: {
-    fontSize: 11,
+    fontSize: typography.micro,
     color: colors.textSecondary,
     fontFamily: Platform.select({ android: 'monospace', ios: 'Menlo' }),
   },

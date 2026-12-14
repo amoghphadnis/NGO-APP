@@ -10,6 +10,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { payanaGuidelinesSchema, PayanaGuidelinesFormValues } from '@/validation/payanaSchemas';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
@@ -136,13 +137,13 @@ const styles = StyleSheet.create(
     marginBottom: spacing.md,
   },
   noticeHeading: {
-    fontSize: 15,
+    fontSize: typography.body,
     fontWeight: '700',
     color: '#0369a1',
     marginBottom: spacing.xs,
   },
   topNoticeText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#0c4a6e',
     lineHeight: 18,
     marginBottom: 4,
@@ -154,12 +155,12 @@ const styles = StyleSheet.create(
   },
   bulletNumber: {
     width: 24,
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '700',
     color: colors.primary,
   },
   documentTitle: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textPrimary,
     flex: 1,
   },
@@ -183,7 +184,7 @@ const styles = StyleSheet.create(
     borderColor: colors.primary,
   },
   checkboxLabel: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textPrimary,
     flex: 1,
   },
@@ -191,7 +192,7 @@ const styles = StyleSheet.create(
     color: colors.error,
   },
   errorText: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.error,
     marginTop: spacing.xs,
     marginLeft: 28,

@@ -16,6 +16,7 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { StudentListViewModel, StudentType } from '@/types/studentList';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -317,7 +318,7 @@ const styles = StyleSheet.create(
     borderRadius: radius.sm,
   },
   programBadgeText: {
-    fontSize: 11,
+    fontSize: typography.micro,
     fontWeight: '700',
     color: colors.brandNavy,
   },
@@ -327,7 +328,7 @@ const styles = StyleSheet.create(
     borderRadius: radius.sm,
   },
   statusBadgeText: {
-    fontSize: 11,
+    fontSize: typography.micro,
     fontWeight: '700',
   },
   closeButton: {
@@ -364,7 +365,7 @@ const styles = StyleSheet.create(
     borderBottomWidth: 0,
   },
   fieldLabel: {
-    fontSize: 11,
+    fontSize: typography.micro,
     fontWeight: '600',
     color: colors.textSecondary,
     letterSpacing: 0.4,

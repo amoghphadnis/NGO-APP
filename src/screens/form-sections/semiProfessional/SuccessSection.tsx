@@ -166,7 +166,7 @@ export default function SuccessSection({ navigation }: any) {
           <View style={styles.stepItem}>
             <Ionicons name="help-circle" size={20} color={colors.primary} style={styles.stepIcon} />
             <Text style={styles.stepText}>
-              Contact support if you don't receive updates within 15 days
+              Contact support if you don&apos;t receive updates within 15 days
             </Text>
           </View>
         </View>

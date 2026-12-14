@@ -15,6 +15,7 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { withInterFontStyles } from '@/theme/interFont';
 
 interface VPDatePickerFieldProps {
@@ -615,7 +616,7 @@ const styles = StyleSheet.create(
     borderBottomColor: '#eee',
   },
   actionText: {
-    fontSize: 16,
+    fontSize: typography.h3,
     fontWeight: '600',
   },
 
@@ -652,12 +653,12 @@ const styles = StyleSheet.create(
     paddingBottom: spacing.sm,
   },
   calendarTitle: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textSecondary,
     fontWeight: '500',
   },
   calendarSubtitle: {
-    fontSize: 18,
+    fontSize: typography.h2,
     color: colors.primary,
     fontWeight: '700',
     marginTop: 2,
@@ -690,7 +691,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.brandTint,
   },
   switcherText: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '600',
     color: colors.textPrimary,
   },
@@ -702,7 +703,7 @@ const styles = StyleSheet.create(
   dayNameText: {
     width: 36,
     textAlign: 'center',
-    fontSize: 12,
+    fontSize: typography.small,
     fontWeight: '600',
     color: colors.textSecondary,
   },
@@ -731,7 +732,7 @@ const styles = StyleSheet.create(
     opacity: 0.3,
   },
   dayCellText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textPrimary,
     fontWeight: '500',
   },
@@ -760,7 +761,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.primary,
   },
   monthCellText: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '600',
     color: colors.textPrimary,
   },
@@ -788,7 +789,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.primary,
   },
   yearCellText: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '600',
     color: colors.textPrimary,
   },
@@ -802,7 +803,7 @@ const styles = StyleSheet.create(
     borderTopColor: colors.border,
   },
   manualInputLabel: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.textSecondary,
     marginBottom: 4,
   },
@@ -813,7 +814,7 @@ const styles = StyleSheet.create(
     height: platform.input.height,
     paddingHorizontal: platform.input.paddingHorizontal,
     paddingVertical: 0,
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textPrimary,
     backgroundColor: colors.background,
   },
@@ -824,7 +825,7 @@ const styles = StyleSheet.create(
     marginTop: spacing.md,
   },
   btn: {
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingVertical: 0,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     borderRadius: platform.button.sm.borderRadius,
@@ -838,7 +839,7 @@ const styles = StyleSheet.create(
   cancelBtnText: {
     color: colors.textSecondary,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: typography.body,
   },
   applyBtn: {
     backgroundColor: colors.primary,
@@ -846,6 +847,6 @@ const styles = StyleSheet.create(
   applyBtnText: {
     color: colors.card,
     fontWeight: '600',
-    fontSize: 14,
+    fontSize: typography.body,
   },
 }));

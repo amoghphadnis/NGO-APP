@@ -10,6 +10,7 @@
  */
 
 import {
+  District,
   PayanaStudentListResponse,
   StudentListError,
   StudentListQueryParams,
@@ -50,10 +51,7 @@ export async function getPayanaStudentList(
   const queryString = queryParams.toString();
   const url = `${BASE_URL}/list${queryString ? `?${queryString}` : ''}`;
 
-  const [response, districtsResponse] = await Promise.all([
-    api.get(url),
-    api.get(`${BASE_URL}/districts`).catch(() => null),
-  ]);
+  const response = await api.get(url);
 
   if (!response.ok) {
     const errorData = response.data as StudentListError;
@@ -89,10 +87,7 @@ export async function getPayanaStudentList(
 
   // List endpoint returns { success, count, data: [...] }; legacy shapes kept for safety
   const studentsArray = data.data || data.Data || data.Students || [];
-  // Districts come from the separate /districts endpoint ({ success, data: [...] })
-  const districtsRaw = districtsResponse?.data?.data || districtsResponse?.data?.Data || data.Districts || [];
-  const districtsArray = districtsRaw;
-
+  const districtsArray = data.Districts || [];
   return {
     students: studentsArray.map(transformStudent),
     districts: districtsArray.map(transformDistrict),
@@ -102,12 +97,25 @@ export async function getPayanaStudentList(
 /**
  * Hook-compatible wrapper for React Query
  */
+export async function fetchDistrictOptions_payanaStudents(): Promise<District[]> {
+  const res = await api.get(`${BASE_URL}/districts`);
+  if (!res.ok) return [];
+  const raw = res.data as any;
+  const arr = raw?.data || raw?.Data || (Array.isArray(raw) ? raw : []);
+  return arr.map((d: any) => ({
+    districtID: d.DistrictID ?? d.Id ?? d.Value,
+    districtName: d.DistrictName ?? d.Name ?? d.Text,
+  }));
+}
+
 export const payanaStudentApi = {
   getList: getPayanaStudentList,
+  getDistricts: fetchDistrictOptions_payanaStudents,
 
   // Query key for React Query
   queryKeys: {
     list: (params?: StudentListQueryParams) =>
       ['payanaStudents', 'list', params] as const,
+    districts: () => ['payanaStudents', 'districts'] as const,
   },
 };

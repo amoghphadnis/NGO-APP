@@ -12,6 +12,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { getFormLastDate } from '@/utils/applicationDeadline';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
@@ -95,7 +96,7 @@ export default function GuidelinesSection({ navigation }: any) {
         </View>
         <View style={styles.documentItem}>
           <Text style={styles.bulletNumber}>2.</Text>
-          <Text style={styles.documentTitle}>Student's Selfie/Photograph</Text>
+          <Text style={styles.documentTitle}>Student&apos;s Selfie/Photograph</Text>
         </View>
         <View style={styles.documentItem}>
           <Text style={styles.bulletNumber}>3.</Text>
@@ -282,13 +283,13 @@ const styles = StyleSheet.create(
   },
   topNoticeText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: typography.body,
     color: '#0369a1',
     fontWeight: '500',
     lineHeight: 20,
   },
   bulletNumber: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '700',
     color: colors.primary,
     width: 22,

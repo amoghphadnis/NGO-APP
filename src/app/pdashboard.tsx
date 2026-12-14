@@ -1,20 +1,21 @@
-import { dashboardApi } from '@/api/dashboardApi';
 import AppFooter from '@/components/common/AppFooter';
 import DashboardStatCard from '@/components/common/DashboardStatCard';
 import LogoutButton, { confirmLogout } from '@/components/common/LogoutButton';
 import AppTopBar from '@/components/layout/AppTopBar';
 import { DASHBOARD_MENU_ITEMS } from '@/config/appContent';
+import { useDashboardQuery } from '@/hooks/api/useDashboardQuery';
 import { useDashboardBackToLanding } from '@/hooks/useDashboardBackToLanding';
 import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
-import { DashboardError, DashboardErrorCode, PDashboardResponseDto } from '@/types/dashboard';
+import { PDashboardResponseDto } from '@/types/dashboard';
 import { canAssignRoles, canAssignVolunteers, canManageSettings, canManageUsers, canViewDonors, formatRoleLabel, isAdminRole } from '@/utils/roleUtils';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
     Animated,
     FlatList,
@@ -286,10 +287,14 @@ export default function PDashboardScreen() {
   const logout = useAuthStore((state) => state.logout);
   const router = useRouter();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [dashboard, setDashboard] = useState<PDashboardResponseDto | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: dashboardData,
+    isLoading: loading,
+    isRefetching: refreshing,
+    errorMessage: error,
+    refetch: fetchDashboard,
+  } = useDashboardQuery('pdashboard');
+  const dashboard = (dashboardData as PDashboardResponseDto | undefined) ?? null;
 
   const [slideAnim] = useState(() => new Animated.Value(-DRAWER_WIDTH));
   const [backdropAnim] = useState(() => new Animated.Value(0));
@@ -328,38 +333,8 @@ export default function PDashboardScreen() {
     setTimeout(performLogout, 260);
   }, [closeDrawer, performLogout]);
 
-  const fetchDashboard = useCallback(async () => {
-    try {
-      setError(null);
-      const data = await dashboardApi.getPDashboard();
-      setDashboard(data);
-    } catch (e) {
-      if (e instanceof DashboardError) {
-        if (
-          e.code === DashboardErrorCode.SESSION_EXPIRED ||
-          e.code === DashboardErrorCode.SESSION_INVALID
-        ) {
-          logout();
-          router.replace('/');
-          return;
-        }
-        setError(e.message);
-      } else {
-        setError('Unable to load dashboard. Please try again.');
-      }
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [logout, router]);
-
-  useEffect(() => {
-    void Promise.resolve().then(fetchDashboard);
-  }, [fetchDashboard]);
-
   const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    fetchDashboard();
+    void fetchDashboard();
   }, [fetchDashboard]);
 
   const isAdmin = isAdminRole(user?.Role);
@@ -399,7 +374,7 @@ export default function PDashboardScreen() {
         <View style={styles.errorCard}>
           <Ionicons name="alert-circle-outline" size={20} color={colors.error} />
           <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity onPress={fetchDashboard} style={styles.retryButton} activeOpacity={0.7}>
+          <TouchableOpacity onPress={() => void fetchDashboard()} style={styles.retryButton} activeOpacity={0.7} hitSlop={platform.button.xs.hitSlop}>
             <Text style={styles.retryText}>Retry</Text>
           </TouchableOpacity>
         </View>
@@ -614,15 +589,17 @@ const styles = StyleSheet.create(
     color: colors.error,
   },
   retryButton: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
+    minHeight: platform.button.xs.minHeight,
+    paddingHorizontal: platform.button.xs.paddingHorizontal,
+    justifyContent: 'center',
+    alignItems: 'center',
     backgroundColor: colors.error,
-    borderRadius: radius.md,
+    borderRadius: platform.button.xs.borderRadius,
   },
   retryText: {
     color: '#FFFFFF',
-    fontSize: platform.normalize.fontSize.caption,
-    fontWeight: '600',
+    fontSize: platform.button.xs.fontSize,
+    fontWeight: platform.button.xs.fontWeight,
   },
   mainContent: {
     flex: 1,
@@ -691,26 +668,26 @@ const styles = StyleSheet.create(
     borderColor: 'rgba(255,255,255,0.5)',
     flexShrink: 0,
   },
-  drawerAvatarText: { fontSize: 17, fontWeight: '700', color: '#FFFFFF' },
+  drawerAvatarText: { fontSize: typography.h3, fontWeight: '700', color: '#FFFFFF' },
   drawerIdentity: {
     flex: 1,
     minWidth: 0,
   },
   drawerName: {
-    fontSize: platform.normalize.fontSize.h3 ?? 16,
-    lineHeight: platform.normalize.lineHeight.h3 ?? 22,
+    fontSize: platform.normalize.fontSize.h3,
+    lineHeight: platform.normalize.lineHeight.h3,
     color: '#FFFFFF',
     fontWeight: '700',
   },
   drawerMeta: {
-    fontSize: platform.normalize.fontSize.caption ?? 13,
-    lineHeight: platform.normalize.lineHeight.caption ?? 18,
+    fontSize: platform.normalize.fontSize.caption,
+    lineHeight: platform.normalize.lineHeight.caption,
     color: 'rgba(255,255,255,0.82)',
     marginTop: 2,
   },
   drawerNav: { flex: 1, paddingTop: spacing.sm },
   drawerSectionLabel: {
-    fontSize: 11,
+    fontSize: typography.micro,
     fontWeight: '600',
     color: colors.textSecondary,
     letterSpacing: 1,
@@ -726,7 +703,7 @@ const styles = StyleSheet.create(
     gap: spacing.md,
     minHeight: 48,
   },
-  drawerItemLabel: { flex: 1, fontSize: 15, color: colors.textPrimary, fontWeight: '500' },
+  drawerItemLabel: { flex: 1, fontSize: typography.body, color: colors.textPrimary, fontWeight: '500' },
   drawerBadge: {
     backgroundColor: colors.primary,
     borderRadius: radius.sm,
@@ -736,7 +713,7 @@ const styles = StyleSheet.create(
     justifyContent: 'center',
     paddingHorizontal: 6,
   },
-  drawerBadgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  drawerBadgeText: { color: '#FFFFFF', fontSize: typography.micro, fontWeight: '700' },
   drawerDivider: {
     height: 1,
     backgroundColor: colors.border,

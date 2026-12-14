@@ -127,7 +127,7 @@ export default function RenewalPayanaApprovalScreen() {
 
   const invalidateAll = () => {
     queryClient.invalidateQueries({ queryKey: [renewalPayanaApprovalApi.invalidatePrefix] });
-    queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+    queryClient.invalidateQueries({ queryKey: ['dashboard'] });
   };
 
   const approveMutation = useMutation({

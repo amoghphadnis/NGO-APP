@@ -9,6 +9,7 @@ import UploadSizeNotice from '@/components/form/UploadSizeNotice';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { pickDocument } from '@/utils/filePicker';
 import { getTotalUploadSizeBytes } from '@/utils/uploadSize';
@@ -217,13 +218,13 @@ const styles = StyleSheet.create(
     marginBottom: spacing.md,
   },
   noticeHeading: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '700',
     color: '#92400e',
     marginBottom: 2,
   },
   topNoticeText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#78350f',
     lineHeight: 18,
   },

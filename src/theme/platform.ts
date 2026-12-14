@@ -1,10 +1,20 @@
 import { Platform } from 'react-native';
 
 import { radius } from './radius';
+import { typography } from './typography';
 
-export type ButtonSize = 'sm' | 'md' | 'lg';
+export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
+
+export interface ButtonHitSlop {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
 
 export interface ButtonSizeSpec {
+  minHeight: number;
+  /** @deprecated Prefer minHeight so enlarged system fonts never clip. */
   height: number;
   paddingHorizontal: number;
   borderRadius: number;
@@ -12,95 +22,82 @@ export interface ButtonSizeSpec {
   lineHeight: number;
   fontWeight: '600' | '700';
   iconSize: number;
+  hitSlop: ButtonHitSlop;
 }
 
 export const BUTTON_SIZES: Record<ButtonSize, ButtonSizeSpec> = {
-  // Compact card, toolbar, header, and pagination actions (paired with hitSlop for 44px+ touch area)
+  // Dense row actions (Edit, Retry, View, Upload) inside >= 44px rows
+  xs: {
+    minHeight: 28,
+    height: 28,
+    paddingHorizontal: 10,
+    borderRadius: radius.sm,
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: '600',
+    iconSize: 14,
+    hitSlop: { top: 10, bottom: 10, left: 6, right: 6 },
+  },
+  // Compact card, toolbar, header, and filter actions (48px tap target via hitSlop)
   sm: {
-    height: 36,
+    minHeight: 32,
+    height: 32,
     paddingHorizontal: 12,
     borderRadius: radius.md,
     fontSize: 13,
     lineHeight: 18,
     fontWeight: '600',
     iconSize: 15,
+    hitSlop: { top: 8, bottom: 8, left: 8, right: 8 },
   },
-  // Standard form footer, modal, and admin/section actions (44px touch target)
+  // Default button for forms, modals, and admin/section actions (48px tap target)
   md: {
-    height: 44,
+    minHeight: 40,
+    height: 40,
     paddingHorizontal: 16,
     borderRadius: radius.md,
     fontSize: 15,
     lineHeight: 20,
     fontWeight: '600',
     iconSize: 17,
+    hitSlop: { top: 4, bottom: 4, left: 4, right: 4 },
   },
-  // Primary full-width auth and standalone confirmation CTAs
+  // Primary CTA per screen (Login, Assign, Confirm — 48px tap target)
   lg: {
-    height: 52,
-    paddingHorizontal: 24,
+    minHeight: 44,
+    height: 44,
+    paddingHorizontal: 20,
     borderRadius: radius.md,
-    fontSize: 16,
-    lineHeight: 22,
+    fontSize: 15,
+    lineHeight: 20,
     fontWeight: '700',
     iconSize: 18,
+    hitSlop: { top: 2, bottom: 2, left: 2, right: 2 },
   },
 };
 
 export const platform = {
-  // Normalize font sizes to prevent Android from appearing smaller
+  // Unified typography scale across iOS, Android, and Web
   normalize: {
     fontSize: {
-      h1: Platform.select({
-        ios: 24,
-        android: 26,
-      }),
-      h2: Platform.select({
-        ios: 20,
-        android: 22,
-      }),
-      h3: Platform.select({
-        ios: 18,
-        android: 20,
-      }),
-      body: Platform.select({
-        ios: 16,
-        android: 17,
-      }),
-      caption: Platform.select({
-        ios: 14,
-        android: 15,
-      }),
-      small: Platform.select({
-        ios: 12,
-        android: 13,
-      }),
+      display: typography.display,
+      h1: typography.h1,
+      h2: typography.h2,
+      h3: typography.h3,
+      body: typography.body,
+      caption: typography.caption,
+      small: typography.small,
+      micro: typography.micro,
     },
     lineHeight: {
-      h1: Platform.select({
-        ios: 32,
-        android: 34,
-      }),
-      h2: Platform.select({
-        ios: 28,
-        android: 30,
-      }),
-      h3: Platform.select({
-        ios: 24,
-        android: 26,
-      }),
-      body: Platform.select({
-        ios: 22,
-        android: 24,
-      }),
-      caption: Platform.select({
-        ios: 18,
-        android: 20,
-      }),
-      small: Platform.select({
-        ios: 16,
-        android: 17,
-      }),
+      display: typography.lineHeight.display,
+      h1: typography.lineHeight.h1,
+      h2: typography.lineHeight.h2,
+      h3: typography.lineHeight.h3,
+      body: typography.lineHeight.body,
+      caption: typography.lineHeight.caption,
+      small: typography.lineHeight.small,
+      micro: typography.lineHeight.micro,
     },
   },
   
@@ -135,10 +132,11 @@ export const platform = {
     iconButtonSize: 44,
   },
 
-  // Standardized button dimensions (fixed heights prevent disabled/enabled size shifts)
+  // Standardized button dimensions (minHeight + hitSlop keep tap targets >= 44px without clipping)
   button: {
     ...BUTTON_SIZES,
-    smHitSlop: { top: 4, bottom: 4, left: 4, right: 4 },
+    smHitSlop: BUTTON_SIZES.sm.hitSlop,
+    verticalSmHitSlop: { top: 8, bottom: 8, left: 0, right: 0 },
     disabledFlat: {
       shadowOpacity: 0,
       elevation: 0,

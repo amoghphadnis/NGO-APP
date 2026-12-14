@@ -9,7 +9,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors } from '@/theme/colors';
 import { radius } from '@/theme/radius';
@@ -27,21 +27,14 @@ export interface AppBottomSheetModalProps {
   children: React.ReactNode;
 }
 
-/**
- * Shared bottom-sheet modal shell that handles Android edge-to-edge safe-area insets
- * (status bar + 3-button/gesture navigation bar) and keyboard avoidance.
- */
-export default function AppBottomSheetModal({
-  visible,
-  onRequestClose,
-  animationType = 'slide',
+function BottomSheetBody({
   onBackdropPress,
   sheetStyle,
   footer,
   footerStyle,
-  avoidKeyboard = true,
+  avoidKeyboard,
   children,
-}: AppBottomSheetModalProps) {
+}: Omit<AppBottomSheetModalProps, 'visible' | 'onRequestClose' | 'animationType'>) {
   const insets = useSafeAreaInsets();
   const bottomInset = Math.max(insets.bottom, spacing.md);
 
@@ -64,33 +57,64 @@ export default function AppBottomSheetModal({
 
   const containerStyle = [styles.backdrop, { paddingTop: insets.top }];
 
+  if (avoidKeyboard) {
+    return (
+      <KeyboardAvoidingView
+        style={containerStyle}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+      >
+        {onBackdropPress ? (
+          <Pressable style={StyleSheet.absoluteFill} onPress={onBackdropPress} />
+        ) : null}
+        {sheetContent}
+      </KeyboardAvoidingView>
+    );
+  }
+
+  return (
+    <View style={containerStyle}>
+      {onBackdropPress ? (
+        <Pressable style={StyleSheet.absoluteFill} onPress={onBackdropPress} />
+      ) : null}
+      {sheetContent}
+    </View>
+  );
+}
+
+/**
+ * Shared bottom-sheet modal shell that handles Android safe-area insets
+ * (status bar + 3-button/gesture navigation bar) and keyboard avoidance.
+ */
+export default function AppBottomSheetModal({
+  visible,
+  onRequestClose,
+  animationType = 'slide',
+  onBackdropPress,
+  sheetStyle,
+  footer,
+  footerStyle,
+  avoidKeyboard = true,
+  children,
+}: AppBottomSheetModalProps) {
   return (
     <Modal
       visible={visible}
       transparent
       animationType={animationType}
       statusBarTranslucent
-      navigationBarTranslucent
       onRequestClose={onRequestClose}
     >
-      {avoidKeyboard ? (
-        <KeyboardAvoidingView
-          style={containerStyle}
-          behavior={Platform.OS === 'ios' ? 'padding' : 'padding'}
+      <SafeAreaProvider>
+        <BottomSheetBody
+          onBackdropPress={onBackdropPress}
+          sheetStyle={sheetStyle}
+          footer={footer}
+          footerStyle={footerStyle}
+          avoidKeyboard={avoidKeyboard}
         >
-          {onBackdropPress ? (
-            <Pressable style={StyleSheet.absoluteFill} onPress={onBackdropPress} />
-          ) : null}
-          {sheetContent}
-        </KeyboardAvoidingView>
-      ) : (
-        <View style={containerStyle}>
-          {onBackdropPress ? (
-            <Pressable style={StyleSheet.absoluteFill} onPress={onBackdropPress} />
-          ) : null}
-          {sheetContent}
-        </View>
-      )}
+          {children}
+        </BottomSheetBody>
+      </SafeAreaProvider>
     </Modal>
   );
 }

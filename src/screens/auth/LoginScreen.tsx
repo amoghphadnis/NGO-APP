@@ -4,6 +4,7 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { navigateToDashboard } from '@/utils/navigateToDashboard';
 import { Ionicons } from '@expo/vector-icons';
@@ -253,7 +254,7 @@ const styles = StyleSheet.create(
   },
   orgName: {
     marginTop: spacing.sm,
-    fontSize: 13,
+    fontSize: typography.caption,
     fontWeight: '700',
     color: '#FFFFFF',
     letterSpacing: 1.8,
@@ -314,7 +315,7 @@ const styles = StyleSheet.create(
     marginBottom: 2,
   },
   errorMessage: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.error,
   },
   forgotPasswordContainer: {
@@ -334,7 +335,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    height: platform.button.lg.height,
+    minHeight: platform.button.lg.minHeight,
     paddingHorizontal: platform.button.lg.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.lg.borderRadius,
@@ -364,7 +365,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.border,
   },
   dividerText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textSecondary,
     fontWeight: '500',
   },
@@ -375,7 +376,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#EEF2FF',
     borderWidth: 1.5,
     borderColor: colors.primary,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.md.borderRadius,
@@ -395,7 +396,7 @@ const styles = StyleSheet.create(
     gap: 6,
   },
   securityText: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.textSecondary,
   },
 }));

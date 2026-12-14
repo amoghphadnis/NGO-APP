@@ -8,6 +8,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -135,14 +136,14 @@ const styles = StyleSheet.create(
     alignItems: 'center',
   },
   mainTitle: {
-    fontSize: 18,
+    fontSize: typography.h2,
     fontWeight: '700',
     color: '#ffffff',
     textAlign: 'center',
     marginBottom: 4,
   },
   subTitle: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: 'rgba(255, 255, 255, 0.9)',
     textAlign: 'center',
   },
@@ -164,13 +165,13 @@ const styles = StyleSheet.create(
     flex: 1,
   },
   yellowNoteTitle: {
-    fontSize: 13,
+    fontSize: typography.caption,
     fontWeight: '700',
     color: '#92400e',
     marginBottom: 2,
   },
   yellowNoteText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#78350f',
     lineHeight: 18,
   },
@@ -180,7 +181,7 @@ const styles = StyleSheet.create(
     marginBottom: 8,
   },
   bulletDot: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.primary,
     marginRight: 8,
     marginTop: 1,
@@ -188,7 +189,7 @@ const styles = StyleSheet.create(
   },
   bulletText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#374151',
     lineHeight: 18,
   },
@@ -199,7 +200,7 @@ const styles = StyleSheet.create(
   },
   docItemText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#374151',
     lineHeight: 18,
   },
@@ -230,7 +231,7 @@ const styles = StyleSheet.create(
   },
   checkboxLabel: {
     flex: 1,
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '500',
     color: '#1f2937',
   },

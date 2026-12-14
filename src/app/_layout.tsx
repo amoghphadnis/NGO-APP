@@ -24,7 +24,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     hydrate();
-  }, []);
+  }, [hydrate]);
 
   const fontsReady = fontsLoaded || Boolean(fontError);
 

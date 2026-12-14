@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { TABLE_WIDTH } from './StudentRowSkeleton';
 import { colors } from '@/theme/colors';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -72,7 +73,7 @@ const styles = StyleSheet.create(
   },
   cell: {
     paddingHorizontal: 4,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textPrimary,
     lineHeight: 18,
   },
@@ -97,12 +98,12 @@ const styles = StyleSheet.create(
     backgroundColor: colors.error,
   },
   approveText: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: '#FFFFFF',
     fontWeight: '600',
   },
   rejectText: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: '#FFFFFF',
     fontWeight: '600',
   },

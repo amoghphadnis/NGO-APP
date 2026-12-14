@@ -4,7 +4,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 
 const AUTH_STORAGE_KEY = '@vp_auth_user';
-const PUSH_TOKEN_SENT_KEY = '@vp_push_token_sent';
 
 export interface UserData {
   UserID: number;

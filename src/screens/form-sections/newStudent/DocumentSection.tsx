@@ -10,6 +10,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { pickDocument } from '@/utils/filePicker';
 import { isVideoFile, MAX_VIDEO_SIZE_BYTES } from '@/utils/fileValidation';
 import { getTotalUploadSizeBytes } from '@/utils/uploadSize';
@@ -241,7 +242,7 @@ const styles = StyleSheet.create(
     flex: 1,
   },
   helperText: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textSecondary,
     marginTop: spacing.xs,
     fontStyle: 'italic',
@@ -250,13 +251,13 @@ const styles = StyleSheet.create(
     paddingVertical: spacing.sm,
   },
   guidelineTitle: {
-    fontSize: 16,
+    fontSize: typography.h3,
     fontWeight: '600',
     color: colors.textPrimary,
     marginBottom: spacing.sm,
   },
   guidelineText: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textSecondary,
     marginBottom: spacing.xs,
     lineHeight: 20,

@@ -50,7 +50,6 @@ function formatDate(iso: string | null): string {
 }
 
 export default function MyApplicationsScreen() {
-  const router = useRouter();
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -248,7 +247,7 @@ const styles = StyleSheet.create(
   searchButton: {
     backgroundColor: colors.primary,
     borderRadius: platform.button.md.borderRadius,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     justifyContent: 'center',
     minWidth: 90,

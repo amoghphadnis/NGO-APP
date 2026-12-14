@@ -3,6 +3,7 @@ import { Platform, StyleSheet, Text, type TextProps } from 'react-native';
 import { Fonts, ThemeColor } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { withInterFontStyles } from '@/theme/interFont';
+import { typography } from '@/theme/typography';
 
 export type ThemedTextProps = TextProps & {
   type?: 'default' | 'title' | 'small' | 'smallBold' | 'subtitle' | 'link' | 'linkPrimary' | 'code';
@@ -34,17 +35,17 @@ export function ThemedText({ style, type = 'default', themeColor, ...rest }: The
 const styles = StyleSheet.create(
   withInterFontStyles({
   small: {
-    fontSize: 14,
+    fontSize: typography.body,
     lineHeight: 20,
     fontWeight: 500,
   },
   smallBold: {
-    fontSize: 14,
+    fontSize: typography.body,
     lineHeight: 20,
     fontWeight: 700,
   },
   default: {
-    fontSize: 16,
+    fontSize: typography.h3,
     lineHeight: 24,
     fontWeight: 500,
   },
@@ -60,16 +61,16 @@ const styles = StyleSheet.create(
   },
   link: {
     lineHeight: 30,
-    fontSize: 14,
+    fontSize: typography.body,
   },
   linkPrimary: {
     lineHeight: 30,
-    fontSize: 14,
+    fontSize: typography.body,
     color: '#3c87f7',
   },
   code: {
     fontFamily: Fonts.mono,
     fontWeight: Platform.select({ android: 700 }) ?? 500,
-    fontSize: 12,
+    fontSize: typography.small,
   },
 }));

@@ -497,7 +497,7 @@ const styles = StyleSheet.create(
     paddingBottom: spacing.md,
   },
   pageBtn: {
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.sm.borderRadius,
@@ -539,7 +539,7 @@ const styles = StyleSheet.create(
   },
   retryBtn: {
     marginTop: spacing.lg,
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     paddingVertical: 0,
     backgroundColor: colors.primary,

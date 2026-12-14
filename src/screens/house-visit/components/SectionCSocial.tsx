@@ -1,10 +1,11 @@
 import VPInputField from '@/components/common/VPInputField';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { HouseVisitFormValues } from '@/validation/houseVisitSchemas';
 import { Control, Controller } from 'react-hook-form';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { withInterFontStyles } from '@/theme/interFont';
 
 const RATION_OPTIONS = ['BPL', 'PHH', 'NPHH', 'APL'];
@@ -170,8 +171,6 @@ export default function SectionCSocial({ control }: Props) {
   );
 }
 
-import { TouchableOpacity } from 'react-native';
-
 const styles = StyleSheet.create(
   withInterFontStyles({
   container: {
@@ -181,7 +180,7 @@ const styles = StyleSheet.create(
     marginBottom: spacing.sm,
   },
   groupLabel: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '600',
     color: colors.textPrimary,
     marginBottom: spacing.sm,
@@ -204,7 +203,7 @@ const styles = StyleSheet.create(
     borderColor: colors.primary,
   },
   optionText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textPrimary,
   },
   optionTextSelected: {

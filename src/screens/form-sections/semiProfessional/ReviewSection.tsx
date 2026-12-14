@@ -202,7 +202,7 @@ export default function ReviewSection({ navigation }: any) {
           <Ionicons name={icon} size={20} color={colors.primary} style={styles.sectionIcon} />
           <Text style={styles.sectionTitle}>{title}</Text>
         </View>
-        <TouchableOpacity onPress={onEdit} style={styles.editButton}>
+        <TouchableOpacity onPress={onEdit} style={styles.editButton} hitSlop={platform.button.xs.hitSlop}>
           <Ionicons name="create" size={16} color={colors.primary} />
           <Text style={styles.editButtonText}>Edit</Text>
         </TouchableOpacity>
@@ -312,7 +312,7 @@ export default function ReviewSection({ navigation }: any) {
             <Ionicons name="attach" size={20} color={colors.primary} style={styles.sectionIcon} />
             <Text style={styles.sectionTitle}>Uploaded Documents</Text>
           </View>
-          <TouchableOpacity onPress={() => navigation.navigate('documents')} style={styles.editButton}>
+          <TouchableOpacity onPress={() => navigation.navigate('documents')} style={styles.editButton} hitSlop={platform.button.xs.hitSlop}>
             <Ionicons name="create" size={16} color={colors.primary} />
             <Text style={styles.editButtonText}>Edit</Text>
           </TouchableOpacity>
@@ -407,17 +407,18 @@ const styles = StyleSheet.create(
   editButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.md,
+    justifyContent: 'center',
+    minHeight: platform.button.xs.minHeight,
+    paddingHorizontal: platform.button.xs.paddingHorizontal,
+    borderRadius: platform.button.xs.borderRadius,
     backgroundColor: colors.background,
   },
   editButtonText: {
-    fontSize: platform.normalize.fontSize.caption,
-    lineHeight: platform.normalize.lineHeight.caption,
+    fontSize: platform.button.xs.fontSize,
+    lineHeight: platform.button.xs.lineHeight,
     color: colors.primary,
     marginLeft: spacing.xs,
-    fontWeight: '500',
+    fontWeight: platform.button.xs.fontWeight,
   },
   sectionContent: {
     paddingLeft: spacing.lg,

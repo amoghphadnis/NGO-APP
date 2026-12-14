@@ -108,14 +108,16 @@ const styles = StyleSheet.create(
   },
   homeButton: {
     marginTop: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
+    minHeight: platform.button.md.minHeight,
+    paddingHorizontal: platform.button.md.paddingHorizontal,
+    justifyContent: 'center',
+    alignItems: 'center',
     backgroundColor: colors.primary,
-    borderRadius: radius.md,
+    borderRadius: platform.button.md.borderRadius,
   },
   homeButtonText: {
     color: '#FFFFFF',
-    fontSize: platform.normalize.fontSize.body,
-    fontWeight: '600',
+    fontSize: platform.button.md.fontSize,
+    fontWeight: platform.button.md.fontWeight,
   },
 }));

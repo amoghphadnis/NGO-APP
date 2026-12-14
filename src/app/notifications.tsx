@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
     ActivityIndicator,
     FlatList,
@@ -12,7 +12,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { dashboardApi } from '@/api/dashboardApi';
+import { useDashboardQuery } from '@/hooks/api/useDashboardQuery';
+import type { DashboardResponseDto } from '@/types/dashboard';
 import AppFooter from '@/components/common/AppFooter';
 import EmptyState from '@/components/common/EmptyState';
 import AppTopBar from '@/components/layout/AppTopBar';
@@ -20,12 +21,8 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
-import {
-    DashboardError,
-    DashboardErrorCode,
-    DashboardResponseDto
-} from '@/types/dashboard';
 import { canViewApprovals } from '@/utils/roleUtils';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -43,23 +40,21 @@ const P_MANAGER_ROLES = ['Program Manager', 'Admin', 'Admin(CEO)'];
 export default function NotificationsScreen() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
-
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
   const isPManager = user ? P_MANAGER_ROLES.includes(user.Role) : false;
   const isVolunteer = user?.Role === 'Volunteer';
   const userCanViewApprovals = canViewApprovals(user?.Role);
 
-  const fetchNotifications = useCallback(async () => {
-    try {
-      setError(null);
-      const data = isPManager
-        ? await dashboardApi.getPDashboard()
-        : await dashboardApi.getDashboard();
+  const {
+    data,
+    isLoading: loading,
+    isRefetching: refreshing,
+    errorMessage: error,
+    refetch: fetchNotifications,
+  } = useDashboardQuery(isPManager ? 'pdashboard' : 'standard');
+
+  const notifications = useMemo(() => {
+    if (!data) return [];
 
       const items: NotificationItem[] = [];
 
@@ -193,35 +188,11 @@ export default function NotificationsScreen() {
         );
       }
 
-      // Filter out zero-count items
-      setNotifications(items.filter((item) => item.count > 0));
-    } catch (e) {
-      if (e instanceof DashboardError) {
-        if (
-          e.code === DashboardErrorCode.SESSION_EXPIRED ||
-          e.code === DashboardErrorCode.SESSION_INVALID
-        ) {
-          logout();
-          router.replace('/');
-          return;
-        }
-        setError(e.message);
-      } else {
-        setError('Unable to load notifications. Please try again.');
-      }
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, [isPManager, isVolunteer, userCanViewApprovals, logout, router]);
-
-  useEffect(() => {
-    void Promise.resolve().then(fetchNotifications);
-  }, [fetchNotifications]);
+    return items.filter((item) => item.count > 0);
+  }, [data, isVolunteer, userCanViewApprovals]);
 
   const onRefresh = useCallback(() => {
-    setRefreshing(true);
-    fetchNotifications();
+    void fetchNotifications();
   }, [fetchNotifications]);
 
   const handleNotificationPress = (route: string) => {
@@ -264,7 +235,7 @@ export default function NotificationsScreen() {
       title="Failed to load notifications"
       subtitle={error || 'Unable to load notifications. Please try again.'}
     >
-      <TouchableOpacity style={styles.retryButton} onPress={fetchNotifications}>
+      <TouchableOpacity style={styles.retryButton} onPress={() => void fetchNotifications()}>
         <Text style={styles.retryButtonText}>Retry</Text>
       </TouchableOpacity>
     </EmptyState>
@@ -387,7 +358,7 @@ const styles = StyleSheet.create(
   },
   notificationBadgeText: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: typography.small,
     fontWeight: '700',
   },
   emptyContainer: {

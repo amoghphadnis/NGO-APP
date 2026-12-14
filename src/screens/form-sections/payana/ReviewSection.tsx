@@ -10,6 +10,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { preparePayload, submitApplication } from '@/submission';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { confirmNoDuplicate, getContactNumber } from '@/utils/duplicateCheck';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
@@ -229,7 +230,7 @@ export default function PayanaReviewSection({ navigation }: any) {
 const styles = StyleSheet.create(
   withInterFontStyles({
   cardHeaderTitle: {
-    fontSize: 16,
+    fontSize: typography.h3,
     fontWeight: '700',
     color: colors.primary,
     marginBottom: spacing.sm,
@@ -245,13 +246,13 @@ const styles = StyleSheet.create(
     borderBottomColor: '#f1f5f9',
   },
   fieldLabel: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textSecondary,
     flex: 1,
     marginRight: spacing.sm,
   },
   fieldValue: {
-    fontSize: 13,
+    fontSize: typography.caption,
     fontWeight: '600',
     color: colors.textPrimary,
     flex: 1,
@@ -277,7 +278,7 @@ const styles = StyleSheet.create(
     borderColor: colors.primary,
   },
   declarationText: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textPrimary,
     flex: 1,
   },

@@ -569,7 +569,7 @@ const styles = StyleSheet.create(
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: spacing.sm,
     paddingVertical: 0,
     borderRadius: platform.button.sm.borderRadius,
@@ -616,7 +616,7 @@ const styles = StyleSheet.create(
   },
   retryBtn: {
     marginTop: spacing.lg,
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     paddingVertical: 0,
     backgroundColor: colors.primary,
@@ -688,7 +688,7 @@ const styles = StyleSheet.create(
   },
   modalBtn: {
     flex: 1,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.md.borderRadius,

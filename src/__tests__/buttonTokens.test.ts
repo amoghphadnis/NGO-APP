@@ -1,20 +1,25 @@
 import { BUTTON_SIZES, platform } from '@/theme/platform';
 import { radius } from '@/theme/radius';
+import { typography } from '@/theme/typography';
 
 describe('Standard mobile button size tokens', () => {
-  test('defines strictly ordered sm, md, lg fixed heights matching mobile best practices', () => {
-    expect(BUTTON_SIZES.sm.height).toBe(36);
-    expect(BUTTON_SIZES.md.height).toBe(44);
-    expect(BUTTON_SIZES.lg.height).toBe(52);
-    expect(BUTTON_SIZES.sm.height).toBeLessThan(BUTTON_SIZES.md.height);
-    expect(BUTTON_SIZES.md.height).toBeLessThan(BUTTON_SIZES.lg.height);
-    expect(platform.button.md.height).toBe(platform.touchTarget.buttonHeight);
+  test('defines strictly ordered xs, sm, md, lg minHeights matching compact visual scale', () => {
+    expect(BUTTON_SIZES.xs.minHeight).toBe(28);
+    expect(BUTTON_SIZES.sm.minHeight).toBe(32);
+    expect(BUTTON_SIZES.md.minHeight).toBe(40);
+    expect(BUTTON_SIZES.lg.minHeight).toBe(44);
+    expect(BUTTON_SIZES.xs.minHeight).toBeLessThan(BUTTON_SIZES.sm.minHeight);
+    expect(BUTTON_SIZES.sm.minHeight).toBeLessThan(BUTTON_SIZES.md.minHeight);
+    expect(BUTTON_SIZES.md.minHeight).toBeLessThan(BUTTON_SIZES.lg.minHeight);
+    expect(platform.button.lg.minHeight).toBe(platform.touchTarget.buttonHeight);
   });
 
-  test('ensures small buttons reach >= 44px accessible touch target via hitSlop', () => {
-    const verticalTouch =
-      BUTTON_SIZES.sm.height + platform.button.smHitSlop.top + platform.button.smHitSlop.bottom;
-    expect(verticalTouch).toBeGreaterThanOrEqual(platform.touchTarget.minSize);
+  test('ensures all button sizes reach >= 44px accessible vertical touch target via hitSlop', () => {
+    for (const size of ['xs', 'sm', 'md', 'lg'] as const) {
+      const spec = BUTTON_SIZES[size];
+      const verticalTouch = spec.minHeight + spec.hitSlop.top + spec.hitSlop.bottom;
+      expect(verticalTouch).toBeGreaterThanOrEqual(platform.touchTarget.minSize);
+    }
   });
 
   test('ensures disabledFlat strips elevation/shadow without changing layout box properties', () => {
@@ -49,9 +54,35 @@ describe('Standard radius scale tokens', () => {
       lg: 10,
       full: 999,
     });
+    expect(BUTTON_SIZES.xs.borderRadius).toBe(radius.sm);
     expect(BUTTON_SIZES.sm.borderRadius).toBe(radius.md);
     expect(BUTTON_SIZES.md.borderRadius).toBe(radius.md);
     expect(BUTTON_SIZES.lg.borderRadius).toBe(radius.md);
     expect(platform.input.borderRadius).toBe(radius.md);
+  });
+});
+
+describe('Unified typography scale tokens', () => {
+  test('defines strictly ordered micro..display sizes and matching lineHeights', () => {
+    expect(typography.micro).toBe(11);
+    expect(typography.small).toBe(12);
+    expect(typography.caption).toBe(13);
+    expect(typography.body).toBe(14);
+    expect(typography.h3).toBe(16);
+    expect(typography.h2).toBe(18);
+    expect(typography.h1).toBe(20);
+    expect(typography.display).toBe(24);
+    expect(typography.lineHeight).toEqual({
+      micro: 14,
+      small: 16,
+      caption: 18,
+      body: 20,
+      h3: 22,
+      h2: 24,
+      h1: 26,
+      display: 30,
+    });
+    expect(platform.normalize.fontSize.body).toBe(typography.body);
+    expect(platform.normalize.lineHeight.body).toBe(typography.lineHeight.body);
   });
 });

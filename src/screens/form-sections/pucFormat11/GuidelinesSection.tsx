@@ -76,7 +76,7 @@ export default function PucFormat11GuidelinesSection({ navigation }: any) {
       <FormCard>
         <View style={styles.documentItem}>
           <Text style={styles.bulletNumber}>1.</Text>
-          <Text style={styles.documentTitle}>Student's Selfie</Text>
+          <Text style={styles.documentTitle}>Student&apos;s Selfie</Text>
         </View>
         <View style={styles.documentItem}>
           <Text style={styles.bulletNumber}>2.</Text>
@@ -88,7 +88,7 @@ export default function PucFormat11GuidelinesSection({ navigation }: any) {
         </View>
         <View style={styles.documentItem}>
           <Text style={styles.bulletNumber}>4.</Text>
-          <Text style={styles.documentTitle}>Student's Bank Passbook (First Page)</Text>
+          <Text style={styles.documentTitle}>Student&apos;s Bank Passbook (First Page)</Text>
         </View>
         <View style={styles.documentItem}>
           <Text style={styles.bulletNumber}>5.</Text>

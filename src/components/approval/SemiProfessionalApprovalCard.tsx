@@ -19,6 +19,7 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import {
   RawSemiProfessionalApprovalStudent,
@@ -453,7 +454,7 @@ const styles = StyleSheet.create(
     color: colors.textPrimary,
   },
   metaText: {
-    fontSize: 11,
+    fontSize: typography.micro,
     lineHeight: 15,
     color: colors.textSecondary,
     marginTop: 2,
@@ -471,7 +472,7 @@ const styles = StyleSheet.create(
     borderWidth: 1,
   },
   statusPillText: {
-    fontSize: 11,
+    fontSize: typography.micro,
     fontWeight: '700',
   },
   editIconBtn: {
@@ -507,7 +508,7 @@ const styles = StyleSheet.create(
     paddingVertical: spacing.sm,
   },
   kpiLabel: {
-    fontSize: 10,
+    fontSize: typography.micro,
     fontWeight: '700',
     color: colors.textSecondary,
     letterSpacing: 0.4,
@@ -525,7 +526,7 @@ const styles = StyleSheet.create(
     marginTop: 2,
   },
   kpiSub: {
-    fontSize: 11,
+    fontSize: typography.micro,
     fontWeight: '400',
     color: colors.textSecondary,
   },
@@ -566,12 +567,12 @@ const styles = StyleSheet.create(
     paddingVertical: 6,
   },
   remarkBannerLabel: {
-    fontSize: 12,
+    fontSize: typography.small,
     fontWeight: '700',
     color: colors.brandNavy,
   },
   remarkBannerText: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.brandNavy,
     flex: 1,
   },
@@ -597,7 +598,7 @@ const styles = StyleSheet.create(
     borderTopColor: colors.border,
   },
   detailGroupTitle: {
-    fontSize: 10,
+    fontSize: typography.micro,
     fontWeight: '700',
     color: colors.textSecondary,
     letterSpacing: 0.5,
@@ -608,11 +609,11 @@ const styles = StyleSheet.create(
     flexWrap: 'wrap',
   },
   detailLabel: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.textSecondary,
   },
   detailValue: {
-    fontSize: 12,
+    fontSize: typography.small,
     fontWeight: '500',
     color: colors.textPrimary,
     flexShrink: 1,
@@ -637,7 +638,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: 8,
     borderRadius: platform.button.sm.borderRadius,
   },

@@ -21,6 +21,7 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { RawFormat11PucApprovalStudent } from '@/api/format11PucApprovalApi';
 import { RawProfessionalFormat11ApprovalStudent } from '@/api/professionalFormat11ApprovalApi';
@@ -1396,7 +1397,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
   },
   kindBadgeText: {
-    fontSize: 10,
+    fontSize: typography.micro,
     fontWeight: '700',
     letterSpacing: 0.4,
   },
@@ -1493,7 +1494,7 @@ const styles = StyleSheet.create(
   },
   errorUrlText: {
     color: colors.textSubtitle,
-    fontSize: 11,
+    fontSize: typography.micro,
     textAlign: 'center',
     opacity: 0.8,
   },
@@ -1530,7 +1531,7 @@ const styles = StyleSheet.create(
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     borderRadius: platform.button.sm.borderRadius,
     backgroundColor: '#EEF2FF',
@@ -1541,7 +1542,7 @@ const styles = StyleSheet.create(
     fontWeight: platform.button.sm.fontWeight,
   },
   primaryFooterBtn: {
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     borderRadius: platform.button.sm.borderRadius,
     backgroundColor: colors.primary,

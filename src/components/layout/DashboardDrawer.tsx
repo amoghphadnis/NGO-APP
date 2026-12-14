@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import {
@@ -14,7 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { dashboardApi } from '@/api/dashboardApi';
+import { useDashboardQuery } from '@/hooks/api/useDashboardQuery';
 import { confirmLogout } from '@/components/common/LogoutButton';
 import { DASHBOARD_MENU_ITEMS, DASHBOARD_MENU_SECTIONS } from '@/config/appContent';
 import { useAuthStore } from '@/store/useAuthStore';
@@ -22,6 +21,7 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { DashboardResponseDto } from '@/types/dashboard';
 import { canApproveReject, canAssignVolunteers, formatRoleLabel } from '@/utils/roleUtils';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -277,12 +277,9 @@ export function useDashboardDrawer(options?: {
   const [backdropAnim] = useState(() => new Animated.Value(0));
 
   const shouldFetch = Boolean(options?.fetchNotifications && options?.dashboard === undefined && isLoggedIn);
-  const notificationsQuery = useQuery({
-    queryKey: ['dashboard', 'drawerNotifications'],
-    queryFn: () => dashboardApi.getDashboard(),
+  const notificationsQuery = useDashboardQuery('standard', {
     enabled: shouldFetch,
-    staleTime: 60 * 1000,
-    retry: 0,
+    redirectOnSessionError: false,
   });
 
   const openDrawer = useCallback(() => {
@@ -391,7 +388,7 @@ const styles = StyleSheet.create(
     flexShrink: 0,
   },
   drawerAvatarText: {
-    fontSize: 17,
+    fontSize: typography.h3,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -400,14 +397,14 @@ const styles = StyleSheet.create(
     minWidth: 0,
   },
   drawerName: {
-    fontSize: platform.normalize.fontSize.h3 ?? 16,
-    lineHeight: platform.normalize.lineHeight.h3 ?? 22,
+    fontSize: platform.normalize.fontSize.h3,
+    lineHeight: platform.normalize.lineHeight.h3,
     color: '#FFFFFF',
     fontWeight: '700',
   },
   drawerMeta: {
-    fontSize: platform.normalize.fontSize.caption ?? 13,
-    lineHeight: platform.normalize.lineHeight.caption ?? 18,
+    fontSize: platform.normalize.fontSize.caption,
+    lineHeight: platform.normalize.lineHeight.caption,
     color: 'rgba(255,255,255,0.82)',
     marginTop: 2,
   },
@@ -416,7 +413,7 @@ const styles = StyleSheet.create(
     paddingTop: spacing.sm,
   },
   drawerSectionLabel: {
-    fontSize: 11,
+    fontSize: typography.micro,
     fontWeight: '600',
     color: colors.textSecondary,
     letterSpacing: 1,
@@ -434,7 +431,7 @@ const styles = StyleSheet.create(
   },
   drawerItemLabel: {
     flex: 1,
-    fontSize: 15,
+    fontSize: typography.body,
     color: colors.textPrimary,
     fontWeight: '500',
   },
@@ -449,7 +446,7 @@ const styles = StyleSheet.create(
   },
   drawerBadgeText: {
     color: '#FFFFFF',
-    fontSize: 11,
+    fontSize: typography.micro,
     fontWeight: '700',
   },
   drawerDivider: {

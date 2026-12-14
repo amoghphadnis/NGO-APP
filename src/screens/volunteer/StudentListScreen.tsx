@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -26,6 +26,7 @@ import VolunteerStudentRow, { isStudentRejected } from '@/components/volunteer/V
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import {
   District,
@@ -80,6 +81,7 @@ function mapToViewModel(
 
 export default function StudentListScreen({ studentType, title }: StudentListScreenProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [tab, setTab] = useState<VisitTab>('pending');
   const [searchText, setSearchText] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
@@ -129,7 +131,29 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
     refetchOnWindowFocus: false,
   });
 
-  const districts: District[] = data?.districts || [];
+  const districtsQuery = useQuery({
+    queryKey:
+      studentType === 'professional'
+        ? professionalStudentApi.queryKeys.districts()
+        : studentType === 'payana'
+          ? payanaStudentApi.queryKeys.districts()
+          : studentType === 'semiProfessional'
+            ? semiProfessionalStudentApi.queryKeys.districts()
+            : pucStudentApi.queryKeys.districts(),
+    queryFn: () => {
+      if (studentType === 'professional') return professionalStudentApi.getDistricts();
+      if (studentType === 'payana') return payanaStudentApi.getDistricts();
+      if (studentType === 'semiProfessional') return semiProfessionalStudentApi.getDistricts();
+      return pucStudentApi.getDistricts();
+    },
+    staleTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+
+  const districts: District[] = useMemo(
+    () => (districtsQuery.data?.length ? districtsQuery.data : data?.districts || []),
+    [districtsQuery.data, data?.districts]
+  );
 
   // Temporary frontend safeguard: filter by selected district name (case-insensitive)
   // until the backend /api/*-students/list endpoints honor ?districtId= for Volunteer requests.
@@ -184,7 +208,11 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
 
       if (isRevisit && !houseVisitId) {
         try {
-          const gridRows = await houseVisitApprovalApis[type].getList();
+          const gridRows = await queryClient.fetchQuery({
+            queryKey: ['houseVisitApproval', type, 'list'],
+            queryFn: () => houseVisitApprovalApis[type].getList(),
+            staleTime: 60 * 1000,
+          });
           const byId = gridRows.find((r) => r.studentId > 0 && r.studentId === studentId);
           const byName = gridRows.find(
             (r) => r.studentName.trim().toLowerCase() === studentName.trim().toLowerCase()
@@ -203,7 +231,7 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
       });
       router.push(link as any);
     },
-    [router]
+    [router, queryClient]
   );
 
   const handleViewStudent = useCallback((student: StudentListViewModel) => {
@@ -217,13 +245,17 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
   }, []);
 
   const handleSearch = () => {
-    refetch();
+    const trimmed = searchText.trim();
+    if (trimmed !== debouncedSearch) {
+      setDebouncedSearch(trimmed);
+    } else {
+      void refetch();
+    }
   };
 
   const handleDistrictSelect = (districtId: number | undefined) => {
     setSelectedDistrictId(districtId);
     setShowDistrictDropdown(false);
-    refetch();
   };
 
   const renderStudentCard = ({ item }: { item: StudentListViewModel }) => (
@@ -259,8 +291,8 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
           style={styles.clearFiltersButton}
           onPress={() => {
             setSearchText('');
+            setDebouncedSearch('');
             setSelectedDistrictId(undefined);
-            refetch();
           }}
         >
           <Text style={styles.clearFiltersText}>Clear Filters</Text>
@@ -468,7 +500,7 @@ const styles = StyleSheet.create(
     padding: spacing.md,
   },
   pageHeading: {
-    fontSize: 20,
+    fontSize: typography.h1,
     fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: spacing.md,
@@ -498,7 +530,7 @@ const styles = StyleSheet.create(
   searchInput: {
     flex: 1,
     minWidth: 0,
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textPrimary,
     paddingVertical: 0,
   },
@@ -521,7 +553,7 @@ const styles = StyleSheet.create(
     height: 44,
   },
   dropdownButtonText: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textPrimary,
     flex: 1,
     marginRight: spacing.xs,
@@ -550,7 +582,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.primary + '10',
   },
   dropdownItemText: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textPrimary,
   },
   dropdownItemTextActive: {
@@ -597,7 +629,7 @@ const styles = StyleSheet.create(
     color: colors.card,
   },
   resultsCount: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textSecondary,
     marginBottom: spacing.sm,
   },
@@ -625,13 +657,13 @@ const styles = StyleSheet.create(
     gap: spacing.md,
   },
   emptyText: {
-    fontSize: 16,
+    fontSize: typography.h3,
     color: colors.textSecondary,
     textAlign: 'center',
   },
   clearFiltersButton: {
     marginTop: spacing.sm,
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     paddingVertical: 0,
     backgroundColor: colors.primary,
@@ -653,13 +685,13 @@ const styles = StyleSheet.create(
     gap: spacing.md,
   },
   errorText: {
-    fontSize: 16,
+    fontSize: typography.h3,
     color: colors.error,
     textAlign: 'center',
   },
   retryButton: {
     marginTop: spacing.sm,
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     paddingVertical: 0,
     backgroundColor: colors.primary,

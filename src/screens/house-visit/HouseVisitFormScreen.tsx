@@ -38,6 +38,7 @@ import { FormType } from '@/forms/shared/types';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { DocumentFile } from '@/types/documents';
 import { VOLUNTEER_APPROVAL_OPTIONS, VolunteerApprovalStatus } from '@/types/houseVisit';
@@ -519,14 +520,32 @@ export default function HouseVisitFormScreen() {
   };
 
   const removeFamilyMember = (index: number) => {
-    setFormData((prev) => {
-      if (prev.familyMembers.length <= 1) return prev;
-      return {
-        ...prev,
-        familyMembers: prev.familyMembers.filter((_, i) => i !== index),
-        familyMemberIds: prev.familyMemberIds.filter((_, i) => i !== index),
-      };
-    });
+    const performRemove = () => {
+      setFormData((prev) => {
+        if (prev.familyMembers.length <= 1) return prev;
+        return {
+          ...prev,
+          familyMembers: prev.familyMembers.filter((_, i) => i !== index),
+          familyMemberIds: prev.familyMemberIds.filter((_, i) => i !== index),
+        };
+      });
+    };
+
+    if (Platform.OS === 'web' && typeof window !== 'undefined' && typeof window.confirm === 'function') {
+      if (window.confirm(`Remove Family Member ${index + 1}?`)) {
+        performRemove();
+      }
+      return;
+    }
+
+    Alert.alert(
+      'Remove Family Member',
+      `Are you sure you want to remove Family Member ${index + 1}?`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Remove', style: 'destructive', onPress: performRemove },
+      ]
+    );
   };
 
   const handleFilePick = async () => {
@@ -1131,6 +1150,7 @@ export default function HouseVisitFormScreen() {
                             onPress={() => removeFamilyMember(idx)}
                             style={styles.removeMemberBtn}
                             activeOpacity={0.7}
+                            hitSlop={platform.button.sm.hitSlop}
                           >
                             <Ionicons name="trash-outline" size={16} color={colors.error} />
                             <Text style={styles.removeMemberText}>Remove</Text>
@@ -1681,7 +1701,7 @@ const styles = StyleSheet.create(
     gap: spacing.sm,
   },
   infoBannerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  infoText: { flex: 1, fontSize: 14, color: colors.textPrimary, fontWeight: '500' },
+  infoText: { flex: 1, fontSize: typography.body, color: colors.textPrimary, fontWeight: '500' },
   progressWrap: {
     backgroundColor: colors.card,
     borderRadius: radius.md,
@@ -1691,7 +1711,7 @@ const styles = StyleSheet.create(
     marginBottom: spacing.md,
   },
   stepTitle: {
-    fontSize: 16,
+    fontSize: typography.h3,
     fontWeight: '700',
     color: colors.textPrimary,
   },
@@ -1704,7 +1724,7 @@ const styles = StyleSheet.create(
     padding: spacing.md,
   },
   sectionTitle: {
-    fontSize: 16,
+    fontSize: typography.h3,
     fontWeight: '600',
     color: colors.primary,
     marginBottom: spacing.md,
@@ -1720,11 +1740,11 @@ const styles = StyleSheet.create(
     gap: spacing.sm,
   },
   groupHint: {
-    fontSize: 11,
+    fontSize: typography.micro,
     color: colors.textSecondary,
     marginBottom: spacing.xs,
   },
-  label: { fontSize: 14, fontWeight: '500', color: colors.textPrimary, marginBottom: spacing.xs },
+  label: { fontSize: typography.body, fontWeight: '500', color: colors.textPrimary, marginBottom: spacing.xs },
   input: {
     borderWidth: 1,
     borderColor: colors.border,
@@ -1755,7 +1775,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#FFFFFF',
   },
   checkboxSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  checkboxText: { fontSize: 13, color: colors.textPrimary },
+  checkboxText: { fontSize: typography.caption, color: colors.textPrimary },
   checkboxTextSelected: { color: '#FFFFFF', fontWeight: '500' },
   familyRow: {
     borderWidth: 1,
@@ -1770,21 +1790,23 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     marginBottom: spacing.sm,
   },
-  familyLabel: { fontSize: 14, fontWeight: '600', color: colors.textSecondary },
+  familyLabel: { fontSize: typography.body, fontWeight: '600', color: colors.textSecondary },
   removeMemberBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 4,
-    paddingVertical: 2,
-    paddingHorizontal: 6,
+    minHeight: platform.button.sm.minHeight,
+    paddingHorizontal: platform.button.sm.paddingHorizontal,
+    borderRadius: platform.button.sm.borderRadius,
   },
-  removeMemberText: { fontSize: 12, color: colors.error, fontWeight: '600' },
+  removeMemberText: { fontSize: typography.small, color: colors.error, fontWeight: '600' },
   addButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.sm.borderRadius,
@@ -1809,7 +1831,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.md.borderRadius,
@@ -1823,14 +1845,14 @@ const styles = StyleSheet.create(
     fontWeight: platform.button.md.fontWeight,
   },
   uploadHint: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.textSecondary,
     marginTop: spacing.sm,
     textAlign: 'center',
   },
   selectedFilesContainer: { marginTop: spacing.md },
   selectedFilesTitle: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '600',
     color: colors.textPrimary,
     marginBottom: spacing.xs,
@@ -1847,7 +1869,7 @@ const styles = StyleSheet.create(
   },
   fileName: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textPrimary,
     marginLeft: spacing.xs,
     marginRight: spacing.xs,
@@ -1870,8 +1892,8 @@ const styles = StyleSheet.create(
     shadowRadius: 2,
     elevation: 2,
   },
-  dateTimeText: { fontSize: 14, color: colors.textPrimary, fontWeight: '500' },
-  dateTimePlaceholder: { fontSize: 14, color: colors.textSecondary },
+  dateTimeText: { fontSize: typography.body, color: colors.textPrimary, fontWeight: '500' },
+  dateTimePlaceholder: { fontSize: typography.body, color: colors.textSecondary },
   datePicker: { height: 200 },
   pickerOverlay: {
     position: 'absolute',
@@ -1904,8 +1926,8 @@ const styles = StyleSheet.create(
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
-  pickerTitle: { fontSize: 16, fontWeight: '600', color: colors.textPrimary },
-  pickerDone: { fontSize: 16, fontWeight: '600', color: colors.primary },
+  pickerTitle: { fontSize: typography.h3, fontWeight: '600', color: colors.textPrimary },
+  pickerDone: { fontSize: typography.h3, fontWeight: '600', color: colors.primary },
   housePhotoContainer: {
     flexDirection: 'row',
     marginTop: spacing.md,
@@ -1919,15 +1941,15 @@ const styles = StyleSheet.create(
     backgroundColor: colors.background,
   },
   housePhotoMeta: { flex: 1, justifyContent: 'center' },
-  housePhotoName: { fontSize: 13, color: colors.textPrimary, marginBottom: spacing.xs },
+  housePhotoName: { fontSize: typography.caption, color: colors.textPrimary, marginBottom: spacing.xs },
   housePhotoActions: { flexDirection: 'row', gap: spacing.md },
   housePhotoAction: { paddingVertical: spacing.xs },
-  housePhotoActionText: { fontSize: 13, color: colors.primary, fontWeight: '500' },
+  housePhotoActionText: { fontSize: typography.caption, color: colors.primary, fontWeight: '500' },
   loadingContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 60,
   },
-  loadingText: { marginTop: spacing.sm, fontSize: 14, color: colors.textSecondary },
+  loadingText: { marginTop: spacing.sm, fontSize: typography.body, color: colors.textSecondary },
 }));

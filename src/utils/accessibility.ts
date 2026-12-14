@@ -1,5 +1,3 @@
-import { AccessibilityProps } from 'react-native';
-
 export const accessibility = {
   // Minimum touch target size (48x48dp per WCAG and platform guidelines)
   minTouchTarget: 48,

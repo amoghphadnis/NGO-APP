@@ -21,6 +21,7 @@ import VPInputField from '@/components/common/VPInputField';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import {
   getRegistrationValidationErrors,
@@ -448,13 +449,13 @@ const styles = StyleSheet.create(
   },
   orgName: {
     marginTop: spacing.sm,
-    fontSize: 13,
+    fontSize: typography.caption,
     fontWeight: '700',
     color: '#FFFFFF',
     letterSpacing: 1.8,
   },
   heroSubtitle: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: 'rgba(255,255,255,0.75)',
     fontWeight: '400',
   },
@@ -503,7 +504,7 @@ const styles = StyleSheet.create(
   },
   successText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.success,
     fontWeight: '500',
   },
@@ -520,7 +521,7 @@ const styles = StyleSheet.create(
   },
   errorText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.error,
     fontWeight: '500',
   },
@@ -531,7 +532,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    height: platform.button.lg.height,
+    minHeight: platform.button.lg.minHeight,
     paddingHorizontal: platform.button.lg.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.lg.borderRadius,
@@ -567,7 +568,7 @@ const styles = StyleSheet.create(
   },
   termsCheckboxText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textSecondary,
     flexWrap: 'wrap',
     lineHeight: 20,
@@ -592,7 +593,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.border,
   },
   dividerText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textSecondary,
     fontWeight: '500',
   },
@@ -603,7 +604,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#EEF2FF',
     borderWidth: 1.5,
     borderColor: colors.primary,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.md.borderRadius,
@@ -617,13 +618,13 @@ const styles = StyleSheet.create(
 
   footer: {
     marginTop: spacing.xs,
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.textSecondary,
     textAlign: 'center',
   },
   termsText: {
     marginTop: spacing.lg,
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.textSecondary,
     textAlign: 'center',
     flexWrap: 'wrap',
@@ -651,14 +652,14 @@ const styles = StyleSheet.create(
     marginBottom: spacing.xl,
   },
   successTitle: {
-    fontSize: 26,
+    fontSize: typography.display,
     fontWeight: '800',
     color: '#FFFFFF',
     textAlign: 'center',
     marginBottom: spacing.md,
   },
   successBody: {
-    fontSize: 15,
+    fontSize: typography.body,
     color: 'rgba(255,255,255,0.8)',
     textAlign: 'center',
     lineHeight: 24,
@@ -672,12 +673,12 @@ const styles = StyleSheet.create(
     marginBottom: spacing.xl,
   },
   countdownText: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: 'rgba(255,255,255,0.85)',
     fontWeight: '500',
   },
   countdownNumber: {
-    fontSize: 16,
+    fontSize: typography.h3,
     color: '#FFFFFF',
     fontWeight: '800',
   },
@@ -686,7 +687,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
-    height: platform.button.lg.height,
+    minHeight: platform.button.lg.minHeight,
     paddingVertical: 0,
     paddingHorizontal: platform.button.lg.paddingHorizontal,
     borderRadius: platform.button.lg.borderRadius,

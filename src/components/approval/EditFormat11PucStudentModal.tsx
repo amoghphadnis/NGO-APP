@@ -21,6 +21,7 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { DocumentFile } from '@/types/documents';
 import {
@@ -608,6 +609,7 @@ export default function EditFormat11PucStudentModal({
                       </View>
                       <TouchableOpacity
                         style={styles.uploadBtn}
+                        hitSlop={platform.button.xs.hitSlop}
                         onPress={() => handlePickFile(doc.key, doc.mimeTypes)}
                         disabled={updateMutation.isPending}
                         activeOpacity={0.75}
@@ -687,7 +689,7 @@ const styles = StyleSheet.create(
     textAlign: 'center',
   },
   retryBtn: {
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     borderRadius: platform.button.sm.borderRadius,
     backgroundColor: colors.primary,
@@ -730,29 +732,30 @@ const styles = StyleSheet.create(
     minWidth: 0,
   },
   docLabel: {
-    fontSize: 13,
+    fontSize: typography.caption,
     fontWeight: '600',
     color: colors.textPrimary,
   },
   docFileName: {
-    fontSize: 11,
+    fontSize: typography.micro,
     color: colors.textSecondary,
     marginTop: 2,
   },
   uploadBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 4,
-    height: 32,
-    paddingHorizontal: 10,
-    borderRadius: radius.md,
+    minHeight: platform.button.xs.minHeight,
+    paddingHorizontal: platform.button.xs.paddingHorizontal,
+    borderRadius: platform.button.xs.borderRadius,
     backgroundColor: '#EEF2FF',
     borderWidth: 1,
     borderColor: 'rgba(79, 93, 255, 0.3)',
   },
   uploadBtnText: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: platform.button.xs.fontSize,
+    fontWeight: platform.button.xs.fontWeight,
     color: colors.primary,
   },
   footer: {
@@ -765,7 +768,7 @@ const styles = StyleSheet.create(
   },
   cancelBtn: {
     flex: 1,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     borderRadius: platform.button.md.borderRadius,
     backgroundColor: colors.background,
     borderWidth: 1,
@@ -780,7 +783,7 @@ const styles = StyleSheet.create(
   },
   saveBtn: {
     flex: 1,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     borderRadius: platform.button.md.borderRadius,
     backgroundColor: colors.primary,
     alignItems: 'center',

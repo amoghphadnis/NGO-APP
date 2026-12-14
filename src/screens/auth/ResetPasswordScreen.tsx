@@ -18,6 +18,7 @@ import VPInputField from '@/components/common/VPInputField';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -246,7 +247,7 @@ const styles = StyleSheet.create(
     marginRight: spacing.sm,
   },
   headerTitle: {
-    fontSize: 22,
+    fontSize: typography.display,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -265,12 +266,12 @@ const styles = StyleSheet.create(
     alignSelf: 'center',
   },
   emailBadgeText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.primary,
     fontWeight: '500',
   },
   instructionText: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textSecondary,
     marginBottom: spacing.lg,
     lineHeight: 20,
@@ -289,7 +290,7 @@ const styles = StyleSheet.create(
   },
   successText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.success,
     fontWeight: '500',
   },
@@ -306,13 +307,13 @@ const styles = StyleSheet.create(
   },
   errorText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.error,
     fontWeight: '500',
   },
   submitButton: {
     backgroundColor: '#16A34A',
-    height: platform.button.lg.height,
+    minHeight: platform.button.lg.minHeight,
     paddingHorizontal: platform.button.lg.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.lg.borderRadius,
@@ -338,7 +339,7 @@ const styles = StyleSheet.create(
     gap: spacing.xs,
   },
   backLink: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.primary,
     fontWeight: '600',
     textDecorationLine: 'underline',

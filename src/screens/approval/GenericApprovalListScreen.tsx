@@ -84,7 +84,7 @@ export default function GenericApprovalListScreen({ title, api }: ApprovalListSc
       api.approve(id, remark),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.invalidatePrefix] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       setActionModal(null);
       setRemark('');
       Alert.alert('Success', 'Student Approved Successfully');
@@ -99,7 +99,7 @@ export default function GenericApprovalListScreen({ title, api }: ApprovalListSc
       api.reject(id, remark),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.invalidatePrefix] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       setActionModal(null);
       setRemark('');
       Alert.alert('Success', 'Student Rejected Successfully');

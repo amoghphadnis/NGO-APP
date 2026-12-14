@@ -10,6 +10,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { DocumentFile, UploadedDocument } from '@/types/documents';
 import { pickDocument } from '@/utils/filePicker';
@@ -280,7 +281,7 @@ const styles = StyleSheet.create(
     marginBottom: spacing.md,
   },
   yellowInfoText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#92400e',
     lineHeight: 18,
   },
@@ -294,13 +295,13 @@ const styles = StyleSheet.create(
     marginBottom: spacing.sm,
   },
   videoGuideHeading: {
-    fontSize: 13.5,
+    fontSize: typography.caption,
     fontWeight: '700',
     color: '#334155',
     marginBottom: 4,
   },
   videoGuideItem: {
-    fontSize: 12.5,
+    fontSize: typography.small,
     color: '#475569',
     lineHeight: 18,
     marginLeft: 4,

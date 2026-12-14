@@ -24,6 +24,7 @@ import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { SelectListItemDto } from '@/types/payana';
 
 export interface VolunteerPickerModalProps {
@@ -354,12 +355,12 @@ const styles = StyleSheet.create(
       flex: 1,
     },
     title: {
-      fontSize: platform.normalize.fontSize.h3 ?? 18,
+      fontSize: platform.normalize.fontSize.h3,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     subtitle: {
-      fontSize: 13,
+      fontSize: typography.caption,
       color: colors.textSecondary,
       marginTop: 2,
     },
@@ -399,7 +400,7 @@ const styles = StyleSheet.create(
       justifyContent: 'center',
     },
     currentAvatarText: {
-      fontSize: 14,
+      fontSize: typography.body,
       fontWeight: '700',
       color: '#FFFFFF',
     },
@@ -408,13 +409,13 @@ const styles = StyleSheet.create(
       gap: 2,
     },
     currentEyebrow: {
-      fontSize: 10,
+      fontSize: typography.micro,
       fontWeight: '700',
       letterSpacing: 0.6,
       color: colors.brandNavy,
     },
     currentName: {
-      fontSize: 14,
+      fontSize: typography.body,
       fontWeight: '600',
       color: colors.textPrimary,
     },
@@ -430,7 +431,7 @@ const styles = StyleSheet.create(
       borderRadius: radius.sm,
     },
     currentPillText: {
-      fontSize: 11,
+      fontSize: typography.micro,
       fontWeight: '600',
       color: colors.brandNavy,
     },
@@ -440,7 +441,7 @@ const styles = StyleSheet.create(
       paddingBottom: 4,
     },
     listSectionLabel: {
-      fontSize: 11,
+      fontSize: typography.micro,
       fontWeight: '700',
       letterSpacing: 0.5,
       color: colors.textSecondary,
@@ -477,7 +478,7 @@ const styles = StyleSheet.create(
       backgroundColor: colors.primary,
     },
     volunteerAvatarText: {
-      fontSize: 15,
+      fontSize: typography.body,
       fontWeight: '700',
       color: colors.brandNavy,
     },
@@ -489,7 +490,7 @@ const styles = StyleSheet.create(
       gap: 4,
     },
     volunteerName: {
-      fontSize: platform.normalize.fontSize.body ?? 15,
+      fontSize: platform.normalize.fontSize.body,
       fontWeight: '600',
       color: colors.textPrimary,
     },
@@ -506,7 +507,7 @@ const styles = StyleSheet.create(
       borderRadius: radius.sm,
     },
     talukaTagText: {
-      fontSize: 11,
+      fontSize: typography.micro,
       fontWeight: '600',
       color: '#15803D',
     },
@@ -517,7 +518,7 @@ const styles = StyleSheet.create(
       gap: spacing.sm,
     },
     messageText: {
-      fontSize: platform.normalize.fontSize.body ?? 15,
+      fontSize: platform.normalize.fontSize.body,
       color: colors.textSecondary,
       textAlign: 'center',
     },
@@ -533,7 +534,7 @@ const styles = StyleSheet.create(
       justifyContent: 'center',
       gap: spacing.xs,
       backgroundColor: colors.primary,
-      height: platform.button.lg.height,
+      minHeight: platform.button.lg.minHeight,
       paddingHorizontal: spacing.md,
       borderRadius: platform.button.lg.borderRadius,
     },
@@ -541,7 +542,7 @@ const styles = StyleSheet.create(
       backgroundColor: colors.disabled,
     },
     confirmButtonText: {
-      fontSize: 15,
+      fontSize: typography.body,
       fontWeight: '700',
       color: '#FFFFFF',
       flexShrink: 1,

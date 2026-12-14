@@ -8,6 +8,7 @@ import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 
 interface AppTopBarProps {
@@ -157,7 +158,7 @@ const styles = StyleSheet.create(
     paddingHorizontal: spacing.xs,
   },
   menuLabel: {
-    fontSize: 10,
+    fontSize: typography.micro,
     lineHeight: 11,
     fontWeight: '600',
     color: '#FFFFFF',
@@ -190,8 +191,8 @@ const styles = StyleSheet.create(
     minWidth: 0,
   },
   brandName: {
-    fontSize: (platform.normalize.fontSize.h3 ?? 18) - 2,
-    lineHeight: (platform.normalize.lineHeight.h3 ?? 24) - 2,
+    fontSize: platform.normalize.fontSize.h3 - 2,
+    lineHeight: platform.normalize.lineHeight.h3 - 2,
     color: '#FFFFFF',
     fontWeight: '700',
     flexShrink: 1,
@@ -211,7 +212,7 @@ const styles = StyleSheet.create(
   },
   badgeText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: typography.micro,
     fontWeight: '700',
   },
 }));

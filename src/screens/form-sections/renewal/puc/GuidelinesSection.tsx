@@ -8,6 +8,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -144,13 +145,13 @@ const styles = StyleSheet.create(
   },
   mainTitle: {
     color: '#ffffff',
-    fontSize: 18,
+    fontSize: typography.h2,
     fontWeight: '700',
     textAlign: 'center',
   },
   subTitle: {
     color: '#e0e7ff',
-    fontSize: 13,
+    fontSize: typography.caption,
     marginTop: 4,
     textAlign: 'center',
   },
@@ -173,12 +174,12 @@ const styles = StyleSheet.create(
   yellowNoteTitle: {
     color: '#92400e',
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: typography.body,
     marginBottom: 2,
   },
   yellowNoteText: {
     color: '#78350f',
-    fontSize: 13,
+    fontSize: typography.caption,
     lineHeight: 18,
   },
   bulletItem: {
@@ -187,14 +188,14 @@ const styles = StyleSheet.create(
   },
   bulletDot: {
     color: colors.primary,
-    fontSize: 16,
+    fontSize: typography.h3,
     marginRight: 8,
     fontWeight: 'bold',
   },
   bulletText: {
     flex: 1,
     color: colors.textPrimary,
-    fontSize: 14,
+    fontSize: typography.body,
     lineHeight: 20,
   },
   docItem: {
@@ -205,7 +206,7 @@ const styles = StyleSheet.create(
   docItemText: {
     flex: 1,
     color: colors.textPrimary,
-    fontSize: 13.5,
+    fontSize: typography.caption,
     lineHeight: 19,
   },
   blueNote: {
@@ -221,7 +222,7 @@ const styles = StyleSheet.create(
   blueNoteText: {
     flex: 1,
     color: '#0369a1',
-    fontSize: 13.5,
+    fontSize: typography.caption,
     lineHeight: 18,
     fontWeight: '500',
   },
@@ -236,7 +237,7 @@ const styles = StyleSheet.create(
   checkboxLabel: {
     flex: 1,
     color: colors.textPrimary,
-    fontSize: 13.5,
+    fontSize: typography.caption,
     lineHeight: 19,
   },
 }));

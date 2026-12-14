@@ -399,11 +399,11 @@ const styles = StyleSheet.create(
   actionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.sm,
-    borderRadius: radius.md,
+    justifyContent: 'center',
+    paddingHorizontal: platform.button.sm.paddingHorizontal,
+    borderRadius: platform.button.sm.borderRadius,
     gap: 4,
-    minHeight: 44,
+    minHeight: platform.button.sm.minHeight,
   },
   editBtn: {
     backgroundColor: colors.primary,
@@ -435,10 +435,12 @@ const styles = StyleSheet.create(
   },
   retryBtn: {
     marginTop: spacing.lg,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm,
+    paddingHorizontal: platform.button.sm.paddingHorizontal,
+    minHeight: platform.button.sm.minHeight,
+    justifyContent: 'center',
+    alignItems: 'center',
     backgroundColor: colors.primary,
-    borderRadius: radius.md,
+    borderRadius: platform.button.sm.borderRadius,
   },
   retryBtnText: {
     color: colors.card,
@@ -487,10 +489,9 @@ const styles = StyleSheet.create(
   },
   modalBtn: {
     flex: 1,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.md,
+    borderRadius: platform.button.md.borderRadius,
     alignItems: 'center',
-    minHeight: 44,
+    minHeight: platform.button.md.minHeight,
     justifyContent: 'center',
   },
   modalCancelBtn: {

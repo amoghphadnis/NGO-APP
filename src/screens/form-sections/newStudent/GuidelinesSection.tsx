@@ -9,6 +9,7 @@ import FormCard from '@/components/common/FormCard';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -93,13 +94,13 @@ const styles = StyleSheet.create(
     paddingVertical: spacing.sm,
   },
   guidelineTitle: {
-    fontSize: 16,
+    fontSize: typography.h3,
     fontWeight: '600',
     color: colors.textPrimary,
     marginBottom: spacing.sm,
   },
   guidelineText: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textSecondary,
     marginBottom: spacing.xs,
     lineHeight: 20,
@@ -109,7 +110,7 @@ const styles = StyleSheet.create(
     marginTop: spacing.xs,
   },
   documentItem: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textSecondary,
     marginBottom: spacing.xs,
     lineHeight: 20,
@@ -134,7 +135,7 @@ const styles = StyleSheet.create(
   },
   checkboxLabel: {
     flex: 1,
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textPrimary,
     lineHeight: 20,
   },

@@ -125,7 +125,7 @@ export default function RenewalPucApprovalScreen() {
 
   const invalidateAll = () => {
     queryClient.invalidateQueries({ queryKey: [renewalPucApprovalApi.invalidatePrefix] });
-    queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+    queryClient.invalidateQueries({ queryKey: ['dashboard'] });
   };
 
   const approveMutation = useMutation({

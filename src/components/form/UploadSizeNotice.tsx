@@ -5,6 +5,7 @@ import { MAX_TOTAL_UPLOAD_BYTES } from '@/constants/formOptions';
 import { colors } from '@/theme/colors';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { formatBytes } from '@/utils/uploadSize';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -64,7 +65,7 @@ const styles = StyleSheet.create(
   },
   text: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textSecondary,
     fontWeight: '500',
   },

@@ -15,6 +15,7 @@ import {
   sanitizeIfscInput,
 } from '@/utils/bankInput';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import {
   RenewalPayanaBankFormValues,
@@ -73,7 +74,7 @@ export default function RenewalPayanaBankSection({ navigation }: any) {
       {/* Info note */}
       <View style={styles.infoBanner}>
         <Text style={styles.infoBannerText}>
-          Note: The financial support amount will be transferred directly to student's bank account. Make sure you are giving the right details.
+          Note: The financial support amount will be transferred directly to student&apos;s bank account. Make sure you are giving the right details.
         </Text>
       </View>
 
@@ -172,7 +173,7 @@ const styles = StyleSheet.create(
     marginBottom: spacing.md,
   },
   infoBannerText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#1e40af',
     lineHeight: 18,
   },

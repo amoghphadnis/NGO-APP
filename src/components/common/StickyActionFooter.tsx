@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: platform.spacing.footerPadding,
     paddingVertical: platform.spacing.footerPadding,
     gap: 12,
-    minHeight: platform.button.md.height + (platform.spacing.footerPadding * 2),
+    minHeight: platform.button.md.minHeight + (platform.spacing.footerPadding * 2),
   },
   backButton: {
     flex: 1,

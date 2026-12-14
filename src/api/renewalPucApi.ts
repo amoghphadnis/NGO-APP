@@ -1,11 +1,8 @@
-import { environment } from '@/config/environment';
 import { appendFileToFormData } from '@/submission/attachFiles';
 import { RenewalPucFormValues } from '@/validation/renewalPucSchemas';
 import api from './client';
 import { normalizeApiError, normalizeApiResponse, NormalizedApiResponse } from './transformers/normalizeApiResponse';
 import { NormalizedDropdowns, normalizePUCDropdowns } from './transformers/normalizeDropdowns';
-
-const API_BASE_URL = environment.API_BASE_URL;
 
 export interface RenewalPucSubmitResponse {
   success: boolean;

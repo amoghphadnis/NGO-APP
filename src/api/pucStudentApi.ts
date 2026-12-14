@@ -19,6 +19,7 @@ import {
   PUCStudentListResponse,
   StudentListError,
   StudentListQueryParams,
+  District,
 } from '@/types/studentList';
 import api from './client';
 
@@ -57,10 +58,7 @@ export async function getPUCStudentList(
   const queryString = queryParams.toString();
   const url = `${BASE_URL}/list${queryString ? `?${queryString}` : ''}`;
 
-  const [response, districtsResponse] = await Promise.all([
-    api.get(url),
-    api.get(`${BASE_URL}/districts`).catch(() => null),
-  ]);
+  const response = await api.get(url);
 
   if (!response.ok) {
     const errorData = response.data as StudentListError;
@@ -97,13 +95,7 @@ export async function getPUCStudentList(
   // List endpoint returns { success, count, data: [...] }; legacy shapes kept for safety
   const studentsArray = data.data || data.Data || data.Students || [];
   // Districts come from the separate /districts endpoint ({ success, data: [...] })
-  const districtsArray =
-    districtsResponse?.data?.data ||
-    districtsResponse?.data?.Data ||
-    (Array.isArray(districtsResponse?.data) ? districtsResponse.data : null) ||
-    data.Districts ||
-    [];
-
+  const districtsArray = data.Districts || [];
   console.log('[PUCStudentApi] Parsed students count:', studentsArray.length);
 
   return {
@@ -115,12 +107,25 @@ export async function getPUCStudentList(
 /**
  * Hook-compatible wrapper for React Query
  */
+export async function fetchDistrictOptions_pucStudents(): Promise<District[]> {
+  const res = await api.get(`${BASE_URL}/districts`);
+  if (!res.ok) return [];
+  const raw = res.data as any;
+  const arr = raw?.data || raw?.Data || (Array.isArray(raw) ? raw : []);
+  return arr.map((d: any) => ({
+    districtID: d.DistrictID ?? d.Id ?? d.Value,
+    districtName: d.DistrictName ?? d.Name ?? d.Text,
+  }));
+}
+
 export const pucStudentApi = {
   getList: getPUCStudentList,
+  getDistricts: fetchDistrictOptions_pucStudents,
   
   // Query key for React Query
   queryKeys: {
-    list: (params?: StudentListQueryParams) => 
+    list: (params?: StudentListQueryParams) =>
       ['pucStudents', 'list', params] as const,
+    districts: () => ['pucStudents', 'districts'] as const,
   },
 };

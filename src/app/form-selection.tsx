@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
@@ -24,7 +25,7 @@ import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { radius } from '@/theme/radius';
-import { fetchApplicationDeadlines, ProgramDeadline, ProgramKey } from '@/utils/applicationDeadline';
+import { fetchApplicationDeadlines, ProgramKey } from '@/utils/applicationDeadline';
 import { navigateToDashboard } from '@/utils/navigateToDashboard';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -34,14 +35,19 @@ export default function FormSelectionScreen() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
-  const [deadlines, setDeadlines] = useState<Partial<Record<ProgramKey, ProgramDeadline>>>({});
   const [drafts, setDrafts] = useState<DraftSummary[]>([]);
+
+  const deadlinesQuery = useQuery({
+    queryKey: ['applicationDeadlines'],
+    queryFn: () => fetchApplicationDeadlines(),
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+  const deadlines =
+    deadlinesQuery.data ?? ({} as Awaited<ReturnType<typeof fetchApplicationDeadlines>>);
 
   useEffect(() => {
     let mounted = true;
-    fetchApplicationDeadlines().then((d) => {
-      if (mounted) setDeadlines(d);
-    });
     listDrafts().then((d) => {
       if (mounted) setDrafts(d);
     });

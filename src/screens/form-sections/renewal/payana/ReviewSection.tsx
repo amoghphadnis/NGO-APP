@@ -10,6 +10,7 @@ import { preparePayload, submitApplication } from '@/submission';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -370,12 +371,12 @@ const styles = StyleSheet.create(
     borderBottomColor: '#f3f4f6',
   },
   cardTitle: {
-    fontSize: 15,
+    fontSize: typography.body,
     fontWeight: '700',
     color: '#1f2937',
   },
   editBtn: {
-    fontSize: 13,
+    fontSize: typography.caption,
     fontWeight: '600',
     color: colors.primary,
   },
@@ -385,12 +386,12 @@ const styles = StyleSheet.create(
     paddingVertical: 5,
   },
   rowLabel: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#6b7280',
     flex: 1,
   },
   rowValue: {
-    fontSize: 13,
+    fontSize: typography.caption,
     fontWeight: '500',
     color: '#111827',
     flex: 1,
@@ -402,12 +403,12 @@ const styles = StyleSheet.create(
     paddingVertical: 4,
   },
   docLabel: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#374151',
     flex: 1,
   },
   docStatus: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: '#9ca3af',
   },
   docUploaded: {
@@ -441,7 +442,7 @@ const styles = StyleSheet.create(
   },
   checkboxLabel: {
     flex: 1,
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '500',
     color: '#1f2937',
   },
@@ -453,7 +454,7 @@ const styles = StyleSheet.create(
   },
   resetBtn: {
     flex: 1,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.md.borderRadius,
@@ -471,7 +472,7 @@ const styles = StyleSheet.create(
   },
   submitBtn: {
     flex: 2,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.md.borderRadius,

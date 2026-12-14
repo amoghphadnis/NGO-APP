@@ -3,6 +3,7 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import { colors } from '@/theme/colors';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
@@ -53,7 +54,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: 6,
     borderRadius: platform.button.sm.borderRadius,
     backgroundColor: '#EEF2FF',
@@ -80,7 +81,7 @@ const styles = StyleSheet.create(
     borderColor: '#F9FAFB',
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: typography.micro,
     fontWeight: '700',
     color: colors.card,
   },

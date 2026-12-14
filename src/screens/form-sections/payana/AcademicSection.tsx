@@ -13,6 +13,7 @@ import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { sanitizeDecimalInput } from '@/utils/decimalInput';
 import {
@@ -301,7 +302,7 @@ const styles = StyleSheet.create(
     borderLeftColor: colors.primary,
   },
   sectionNoteText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textSecondary,
     fontStyle: 'italic',
   },
