@@ -45,7 +45,7 @@ const styles = StyleSheet.create(
   withInterFontStyles({
   docsBtn: {
     position: 'relative',
-    width: 112,
+    width: 100,
     flexGrow: 0,
     flexShrink: 0,
     flexDirection: 'row',

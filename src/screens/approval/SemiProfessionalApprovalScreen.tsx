@@ -698,7 +698,7 @@ const styles = StyleSheet.create(
   },
   controlsHeader: {
     backgroundColor: colors.card,
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.sm + spacing.xs,
     paddingTop: spacing.sm + spacing.xs,
     paddingBottom: spacing.sm + 2,
     borderBottomWidth: 1,
@@ -811,7 +811,8 @@ const styles = StyleSheet.create(
     color: colors.card,
   },
   listContent: {
-    padding: spacing.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm + spacing.xs,
     paddingBottom: spacing.xl,
   },
   loadMoreBtn: {
