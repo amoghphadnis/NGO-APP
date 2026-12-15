@@ -26,6 +26,8 @@ import FileUploadField from '@/components/form/FileUploadField';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+import { radius } from '@/theme/radius';
 import { DocumentFile, UploadedDocument } from '@/types/documents';
 import {
     BANK_ACCOUNT_MAX_LENGTH,
@@ -358,9 +360,9 @@ export default function RenewalPUCForm({ navigation }: Props) {
             <View style={styles.divider} />
 
             <Text style={styles.boxHeading}>Documents Required</Text>
-            <Text style={styles.boxItem}>1. Student's latest marks card</Text>
-            <Text style={styles.boxItem}>2. Student's bank passbook (1st page - Name, Account No, IFSC)</Text>
-            <Text style={styles.boxItem}>3. Student's recent photo/selfie</Text>
+            <Text style={styles.boxItem}>1. Student&apos;s latest marks card</Text>
+            <Text style={styles.boxItem}>2. Student&apos;s bank passbook (1st page - Name, Account No, IFSC)</Text>
+            <Text style={styles.boxItem}>3. Student&apos;s recent photo/selfie</Text>
             <Text style={styles.boxItem}>4. College fee receipt</Text>
             <Text style={styles.boxItem}>5. Thanking letter to the Donor</Text>
             <Text style={styles.boxItem}>6. Thanking letter to the Volunteer</Text>
@@ -1344,12 +1346,12 @@ const styles = StyleSheet.create(
     flex: 1,
   },
   headerTitle: {
-    fontSize: 16,
+    fontSize: typography.h3,
     fontWeight: '700',
     color: colors.card,
   },
   headerSubtitle: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: 'rgba(255, 255, 255, 0.85)',
     marginTop: 2,
   },
@@ -1365,29 +1367,29 @@ const styles = StyleSheet.create(
     backgroundColor: '#fef3c7',
     borderWidth: 1,
     borderColor: '#fde68a',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.xs,
   },
   yellowNoteHeading: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '700',
     color: '#92400e',
     marginBottom: 2,
   },
   yellowNoteText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#78350f',
     lineHeight: 18,
   },
   boxHeading: {
-    fontSize: 15,
+    fontSize: typography.body,
     fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
   boxItem: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textSecondary,
     lineHeight: 19,
     marginBottom: 4,
@@ -1403,11 +1405,11 @@ const styles = StyleSheet.create(
     backgroundColor: '#f0f9ff',
     borderWidth: 1,
     borderColor: '#bae6fd',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
   },
   blueMentorText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#0369a1',
     flex: 1,
     lineHeight: 18,
@@ -1416,16 +1418,16 @@ const styles = StyleSheet.create(
     backgroundColor: '#f8fafc',
     borderWidth: 1,
     borderColor: '#e2e8f0',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
   },
   greyAccountText: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: '#64748b',
     lineHeight: 17,
   },
   requiredNotice: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.error,
     fontWeight: '600',
     marginTop: spacing.xs,
@@ -1434,7 +1436,7 @@ const styles = StyleSheet.create(
     marginBottom: spacing.md,
   },
   radioGroupLabel: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '600',
     color: colors.textPrimary,
     marginBottom: spacing.xs,
@@ -1450,9 +1452,9 @@ const styles = StyleSheet.create(
   radioButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: 12,
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,
@@ -1464,7 +1466,7 @@ const styles = StyleSheet.create(
   radioCircle: {
     width: 18,
     height: 18,
-    borderRadius: 9,
+    borderRadius: radius.full,
     borderWidth: 2,
     borderColor: colors.border,
     marginRight: 8,
@@ -1477,11 +1479,11 @@ const styles = StyleSheet.create(
   radioDot: {
     width: 8,
     height: 8,
-    borderRadius: 4,
+    borderRadius: radius.full,
     backgroundColor: colors.primary,
   },
   radioText: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textPrimary,
   },
   radioTextSelected: {
@@ -1493,11 +1495,11 @@ const styles = StyleSheet.create(
     borderLeftWidth: 3,
     borderLeftColor: colors.primary,
     padding: spacing.sm,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     marginBottom: spacing.md,
   },
   blueInfoText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#1e40af',
   },
   yellowInfoNote: {
@@ -1505,30 +1507,30 @@ const styles = StyleSheet.create(
     borderLeftWidth: 3,
     borderLeftColor: '#d97706',
     padding: spacing.sm,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     marginBottom: spacing.md,
   },
   yellowInfoText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#92400e',
     lineHeight: 18,
   },
   videoGuideBox: {
     backgroundColor: '#f1f5f9',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginVertical: spacing.sm,
     borderWidth: 1,
     borderColor: '#cbd5e1',
   },
   videoGuideHeading: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '700',
     color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
   videoGuideItem: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: '#475569',
     lineHeight: 18,
     marginBottom: 2,
@@ -1546,7 +1548,7 @@ const styles = StyleSheet.create(
   checkbox: {
     width: 22,
     height: 22,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: colors.border,
     marginRight: spacing.sm,
@@ -1558,18 +1560,18 @@ const styles = StyleSheet.create(
     borderColor: colors.primary,
   },
   checkboxLabel: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textPrimary,
     flex: 1,
   },
   termsErrorText: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.error,
     marginTop: spacing.xs,
     marginLeft: 30,
   },
   fileErrorText: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.error,
     marginTop: 2,
     marginBottom: spacing.xs,
@@ -1581,11 +1583,11 @@ const styles = StyleSheet.create(
     backgroundColor: '#fef2f2',
     borderWidth: 1,
     borderColor: '#fecaca',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
   },
   errorText: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.error,
     marginTop: 4,
   },
@@ -1598,7 +1600,7 @@ const styles = StyleSheet.create(
     flex: 1,
     backgroundColor: '#64748b',
     borderRadius: platform.button.md.borderRadius,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     paddingVertical: 0,
     alignItems: 'center',
@@ -1614,7 +1616,7 @@ const styles = StyleSheet.create(
     flex: 2,
     backgroundColor: '#059669',
     borderRadius: platform.button.md.borderRadius,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     paddingVertical: 0,
     flexDirection: 'row',
@@ -1642,12 +1644,12 @@ const styles = StyleSheet.create(
     gap: spacing.md,
   },
   successTitle: {
-    fontSize: 22,
+    fontSize: typography.display,
     fontWeight: '700',
     color: colors.textPrimary,
   },
   successSubtitle: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textSecondary,
     textAlign: 'center',
     lineHeight: 20,
@@ -1656,17 +1658,17 @@ const styles = StyleSheet.create(
     backgroundColor: '#eff6ff',
     borderWidth: 1,
     borderColor: '#bfdbfe',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     alignItems: 'center',
     marginVertical: spacing.sm,
   },
   renewalIdLabel: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: '#1e40af',
   },
   renewalIdValue: {
-    fontSize: 18,
+    fontSize: typography.h2,
     fontWeight: '700',
     color: '#1e40af',
     marginTop: 2,
@@ -1674,16 +1676,17 @@ const styles = StyleSheet.create(
   homeButton: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.primary,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderRadius: 8,
+    minHeight: platform.button.md.minHeight,
+    paddingHorizontal: platform.button.md.paddingHorizontal,
+    borderRadius: platform.button.md.borderRadius,
     gap: spacing.xs,
     marginTop: spacing.md,
   },
   homeButtonText: {
     color: colors.card,
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: platform.button.md.fontSize,
+    fontWeight: platform.button.md.fontWeight,
   },
 }));

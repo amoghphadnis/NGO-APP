@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LegalSection } from '@/constants/legalContent';
 import { colors } from '@/theme/colors';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -77,8 +78,8 @@ const styles = StyleSheet.create(
     flex: 1,
     backgroundColor: colors.background,
     marginTop: 40,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
   },
   header: {
     flexDirection: 'row',
@@ -87,8 +88,8 @@ const styles = StyleSheet.create(
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
   },
   closeButton: {
     padding: spacing.xs,
@@ -98,7 +99,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
   },
   headerTitle: {
-    fontSize: 18,
+    fontSize: typography.h2,
     fontWeight: '700',
     color: '#FFFFFF',
     flex: 1,
@@ -116,7 +117,7 @@ const styles = StyleSheet.create(
   },
   section: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 16,
+    borderRadius: radius.md,
     padding: spacing.lg,
     marginBottom: spacing.lg,
     shadowColor: '#000',

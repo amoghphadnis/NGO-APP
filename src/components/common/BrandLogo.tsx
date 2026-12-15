@@ -1,5 +1,7 @@
 import { Image, StyleSheet, View } from 'react-native';
 
+import { radius } from '@/theme/radius';
+
 interface BrandLogoProps {
   /** Width/height of the logo itself. Default 40. */
   size?: number;
@@ -37,25 +39,14 @@ export default function BrandLogo({ size = 40, onPrimary = false, variant = 'def
 
   if (!onPrimary) return image;
 
-  return (
-    <View
-      style={[
-        styles.badge,
-        {
-          width: size + 12,
-          height: size + 12,
-          borderRadius: (size + 12) / 2,
-        },
-      ]}
-    >
-      {image}
-    </View>
-  );
+  return <View style={styles.badge}>{image}</View>;
 }
 
 const styles = StyleSheet.create({
   badge: {
     backgroundColor: '#FFFFFF',
+    padding: 2,
+    borderRadius: radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },

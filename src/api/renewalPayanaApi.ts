@@ -1,11 +1,8 @@
-import { environment } from '@/config/environment';
 import { appendFileToFormData } from '@/submission/attachFiles';
 import { RenewalPayanaFormValues } from '@/validation/renewalPayanaSchemas';
 import api from './client';
 import { normalizeApiError, normalizeApiResponse, NormalizedApiResponse } from './transformers/normalizeApiResponse';
-import { NormalizedDropdowns, normalizePayanaDropdowns } from './transformers/normalizeDropdowns';
-
-const API_BASE_URL = environment.API_BASE_URL;
+import { normalizePayanaDropdowns } from './transformers/normalizeDropdowns';
 
 export interface RenewalPayanaSubmitResponse {
   success: boolean;

@@ -33,6 +33,7 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { ApprovalStudent } from '@/types/approval';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { canApproveReject } from '@/utils/roleUtils';
@@ -83,7 +84,7 @@ export default function GenericApprovalListScreen({ title, api }: ApprovalListSc
       api.approve(id, remark),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.invalidatePrefix] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       setActionModal(null);
       setRemark('');
       Alert.alert('Success', 'Student Approved Successfully');
@@ -98,7 +99,7 @@ export default function GenericApprovalListScreen({ title, api }: ApprovalListSc
       api.reject(id, remark),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.invalidatePrefix] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       setActionModal(null);
       setRemark('');
       Alert.alert('Success', 'Student Rejected Successfully');
@@ -419,7 +420,7 @@ const styles = StyleSheet.create(
   },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
     ...(platform.elevation.card as any),
@@ -447,7 +448,7 @@ const styles = StyleSheet.create(
   statusBadge: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: radius.sm,
   },
   statusText: {
     color: colors.card,
@@ -487,7 +488,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: spacing.sm,
-    borderRadius: 8,
+    borderRadius: radius.md,
     gap: 6,
   },
   approveBtn: {
@@ -528,7 +529,7 @@ const styles = StyleSheet.create(
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.sm,
     backgroundColor: colors.primary,
-    borderRadius: 8,
+    borderRadius: radius.md,
   },
   retryBtnText: {
     color: colors.card,
@@ -555,7 +556,7 @@ const styles = StyleSheet.create(
   },
   modalContent: {
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     padding: spacing.lg,
     width: '100%',
     maxWidth: 400,
@@ -579,7 +580,7 @@ const styles = StyleSheet.create(
   modalInput: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.sm,
     fontSize: platform.normalize.fontSize.body,
     color: colors.textPrimary,
@@ -593,7 +594,7 @@ const styles = StyleSheet.create(
   modalBtn: {
     flex: 1,
     paddingVertical: spacing.sm + 2,
-    borderRadius: 8,
+    borderRadius: radius.md,
     alignItems: 'center',
   },
   modalCancelBtn: {

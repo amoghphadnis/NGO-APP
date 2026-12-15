@@ -11,6 +11,7 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { pucFormat11GuidelinesSchema } from '@/forms/pucFormat11/validation';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -75,7 +76,7 @@ export default function PucFormat11GuidelinesSection({ navigation }: any) {
       <FormCard>
         <View style={styles.documentItem}>
           <Text style={styles.bulletNumber}>1.</Text>
-          <Text style={styles.documentTitle}>Student's Selfie</Text>
+          <Text style={styles.documentTitle}>Student&apos;s Selfie</Text>
         </View>
         <View style={styles.documentItem}>
           <Text style={styles.bulletNumber}>2.</Text>
@@ -87,7 +88,7 @@ export default function PucFormat11GuidelinesSection({ navigation }: any) {
         </View>
         <View style={styles.documentItem}>
           <Text style={styles.bulletNumber}>4.</Text>
-          <Text style={styles.documentTitle}>Student's Bank Passbook (First Page)</Text>
+          <Text style={styles.documentTitle}>Student&apos;s Bank Passbook (First Page)</Text>
         </View>
         <View style={styles.documentItem}>
           <Text style={styles.bulletNumber}>5.</Text>
@@ -143,7 +144,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#f0f9ff',
     borderWidth: 1,
     borderColor: '#bae6fd',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
   },
@@ -201,7 +202,7 @@ const styles = StyleSheet.create(
   checkbox: {
     width: 22,
     height: 22,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: colors.border,
     alignItems: 'center',

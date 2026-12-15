@@ -47,6 +47,8 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+import { radius } from '@/theme/radius';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { canApproveReject } from '@/utils/roleUtils';
 
@@ -117,7 +119,7 @@ export default function Format11ProfessionalApprovalScreen() {
       queryClient.invalidateQueries({
         queryKey: [professionalFormat11ApprovalApi.invalidatePrefix],
       });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       setActionModal(null);
       setRemark('');
       showAlert('Success', res?.message || 'Student approved successfully');
@@ -134,7 +136,7 @@ export default function Format11ProfessionalApprovalScreen() {
       queryClient.invalidateQueries({
         queryKey: [professionalFormat11ApprovalApi.invalidatePrefix],
       });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       setActionModal(null);
       setRemark('');
       showAlert('Success', res?.message || 'Student rejected successfully');
@@ -150,7 +152,7 @@ export default function Format11ProfessionalApprovalScreen() {
       queryClient.invalidateQueries({
         queryKey: [professionalFormat11ApprovalApi.invalidatePrefix],
       });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       setDeleteTarget(null);
       showAlert('Success', res?.message || 'Student deleted successfully');
     },
@@ -633,13 +635,13 @@ const styles = StyleSheet.create(
     gap: 6,
     height: 34,
     paddingHorizontal: 10,
-    borderRadius: 8,
+    borderRadius: radius.sm,
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
   },
   sortChipText: {
-    fontSize: 12,
+    fontSize: typography.small,
     fontWeight: '600',
     color: colors.textPrimary,
   },
@@ -649,14 +651,14 @@ const styles = StyleSheet.create(
     gap: spacing.xs + 2,
     height: 38,
     paddingHorizontal: spacing.sm + 2,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
   },
   searchInput: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textPrimary,
     paddingVertical: 0,
   },
@@ -667,7 +669,7 @@ const styles = StyleSheet.create(
   statusChip: {
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 999,
+    borderRadius: radius.sm,
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: colors.border,
@@ -677,7 +679,7 @@ const styles = StyleSheet.create(
     borderColor: colors.primary,
   },
   statusChipText: {
-    fontSize: 11,
+    fontSize: typography.micro,
     fontWeight: '600',
     color: colors.textSecondary,
   },
@@ -692,14 +694,14 @@ const styles = StyleSheet.create(
     alignSelf: 'center',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: 999,
+    borderRadius: radius.md,
     backgroundColor: '#EEF2FF',
     borderWidth: 1,
     borderColor: 'rgba(79, 93, 255, 0.3)',
     marginTop: spacing.xs,
   },
   loadMoreText: {
-    fontSize: 12,
+    fontSize: typography.small,
     fontWeight: '600',
     color: colors.primary,
   },
@@ -722,7 +724,7 @@ const styles = StyleSheet.create(
   },
   retryBtn: {
     marginTop: spacing.lg,
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     backgroundColor: colors.primary,
     borderRadius: platform.button.sm.borderRadius,
@@ -743,7 +745,7 @@ const styles = StyleSheet.create(
   },
   modalContent: {
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     padding: spacing.lg,
     width: '100%',
     maxWidth: 400,
@@ -767,7 +769,7 @@ const styles = StyleSheet.create(
   modalInput: {
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.sm,
     fontSize: platform.normalize.fontSize.body,
     color: colors.textPrimary,
@@ -780,7 +782,7 @@ const styles = StyleSheet.create(
   },
   modalBtn: {
     flex: 1,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     borderRadius: platform.button.md.borderRadius,
     alignItems: 'center',

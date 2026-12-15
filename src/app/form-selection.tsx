@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
@@ -23,7 +24,8 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
-import { fetchApplicationDeadlines, ProgramDeadline, ProgramKey } from '@/utils/applicationDeadline';
+import { radius } from '@/theme/radius';
+import { fetchApplicationDeadlines, ProgramKey } from '@/utils/applicationDeadline';
 import { navigateToDashboard } from '@/utils/navigateToDashboard';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -33,14 +35,19 @@ export default function FormSelectionScreen() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
   const isLoggedIn = useAuthStore((state) => state.isLoggedIn);
-  const [deadlines, setDeadlines] = useState<Partial<Record<ProgramKey, ProgramDeadline>>>({});
   const [drafts, setDrafts] = useState<DraftSummary[]>([]);
+
+  const deadlinesQuery = useQuery({
+    queryKey: ['applicationDeadlines'],
+    queryFn: () => fetchApplicationDeadlines(),
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false,
+  });
+  const deadlines =
+    deadlinesQuery.data ?? ({} as Awaited<ReturnType<typeof fetchApplicationDeadlines>>);
 
   useEffect(() => {
     let mounted = true;
-    fetchApplicationDeadlines().then((d) => {
-      if (mounted) setDeadlines(d);
-    });
     listDrafts().then((d) => {
       if (mounted) setDrafts(d);
     });
@@ -294,7 +301,7 @@ const styles = StyleSheet.create(
     paddingBottom: spacing.md,
   },
   heroBackground: {
-    borderRadius: 25,
+    borderRadius: radius.md,
     padding: spacing.xs,
     overflow: 'hidden',
     minHeight: screenWidth * 0.50,
@@ -325,7 +332,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     gap: spacing.sm,
     backgroundColor: colors.brandNavy + 'B3',
-    borderRadius: 12,
+    borderRadius: radius.md,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
@@ -354,7 +361,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#FFFFFF',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: 20,
+    borderRadius: radius.md,
     ...platform.elevation.card,
   },
   heroLoginButtonText: {
@@ -394,7 +401,7 @@ const styles = StyleSheet.create(
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.md,
     padding: spacing.md,
     gap: spacing.md,
     ...platform.elevation.card,
@@ -402,7 +409,7 @@ const styles = StyleSheet.create(
   primaryActionIcon: {
     width: 52,
     height: 52,
-    borderRadius: 14,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -450,7 +457,7 @@ const styles = StyleSheet.create(
   },
   scholarshipCard: {
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.md,
     padding: spacing.md,
     width: '100%',
     ...platform.elevation.card,
@@ -488,7 +495,7 @@ const styles = StyleSheet.create(
   scholarshipIconContainer: {
     width: 44,
     height: 44,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     backgroundColor: colors.primary + '12',
     alignItems: 'center',
     justifyContent: 'center',
@@ -519,7 +526,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.background,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: radius.sm,
   },
   benefitPillText: {
     fontSize: platform.normalize.fontSize.small,
@@ -530,7 +537,7 @@ const styles = StyleSheet.create(
   // Support
   supportCard: {
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginHorizontal: spacing.md,
     marginBottom: spacing.lg,
@@ -544,7 +551,7 @@ const styles = StyleSheet.create(
   supportIconContainer: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: radius.sm,
     backgroundColor: colors.primary + '15',
     alignItems: 'center',
     justifyContent: 'center',
@@ -569,7 +576,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: 10,
+    borderRadius: radius.md,
   },
   supportButtonIcon: {
     marginRight: 6,

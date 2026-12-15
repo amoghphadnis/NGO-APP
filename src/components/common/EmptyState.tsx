@@ -6,6 +6,7 @@ import BrandLogo from '@/components/common/BrandLogo';
 import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 
 interface EmptyStateProps {
@@ -56,7 +57,7 @@ const styles = StyleSheet.create(
   iconWell: {
     width: 64,
     height: 64,
-    borderRadius: 32,
+    borderRadius: radius.full,
     backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',

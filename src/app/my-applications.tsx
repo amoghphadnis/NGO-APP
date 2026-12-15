@@ -20,6 +20,7 @@ import { DraftSummary, listDrafts } from '@/services/draftStorage';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { sanitizePhoneDigits } from '@/utils/phoneInput';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -49,7 +50,6 @@ function formatDate(iso: string | null): string {
 }
 
 export default function MyApplicationsScreen() {
-  const router = useRouter();
   const [phone, setPhone] = useState('');
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -247,7 +247,7 @@ const styles = StyleSheet.create(
   searchButton: {
     backgroundColor: colors.primary,
     borderRadius: platform.button.md.borderRadius,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     justifyContent: 'center',
     minWidth: 90,
@@ -272,7 +272,7 @@ const styles = StyleSheet.create(
   },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
@@ -294,7 +294,7 @@ const styles = StyleSheet.create(
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     paddingHorizontal: spacing.sm,
     paddingVertical: 3,
   },

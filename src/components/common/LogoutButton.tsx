@@ -4,6 +4,7 @@ import { Alert, Platform, StyleSheet, Text, TouchableOpacity } from 'react-nativ
 
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -52,7 +53,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#FEF2F2',
     borderWidth: 1,
     borderColor: '#FECACA',
-    borderRadius: 10,
+    borderRadius: radius.md,
     paddingHorizontal: spacing.sm + spacing.xs,
     paddingVertical: spacing.xs + 2,
     minHeight: 36,

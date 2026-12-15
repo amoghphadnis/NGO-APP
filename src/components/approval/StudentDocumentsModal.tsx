@@ -21,6 +21,8 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+import { radius } from '@/theme/radius';
 import { RawFormat11PucApprovalStudent } from '@/api/format11PucApprovalApi';
 import { RawProfessionalFormat11ApprovalStudent } from '@/api/professionalFormat11ApprovalApi';
 import {
@@ -1330,7 +1332,7 @@ const styles = StyleSheet.create(
     maxWidth: 460,
     maxHeight: '85%',
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     overflow: 'hidden',
     ...(platform.elevation.card as any),
   },
@@ -1378,7 +1380,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     gap: spacing.sm,
     padding: spacing.sm + spacing.xs,
-    borderRadius: 10,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.card,
@@ -1390,12 +1392,12 @@ const styles = StyleSheet.create(
   kindBadge: {
     paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 6,
+    borderRadius: radius.sm,
     minWidth: 50,
     alignItems: 'center',
   },
   kindBadgeText: {
-    fontSize: 10,
+    fontSize: typography.micro,
     fontWeight: '700',
     letterSpacing: 0.4,
   },
@@ -1441,7 +1443,7 @@ const styles = StyleSheet.create(
     width: '100%',
     maxWidth: 460,
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.lg,
     overflow: 'hidden',
   },
   previewHeader: {
@@ -1492,7 +1494,7 @@ const styles = StyleSheet.create(
   },
   errorUrlText: {
     color: colors.textSubtitle,
-    fontSize: 11,
+    fontSize: typography.micro,
     textAlign: 'center',
     opacity: 0.8,
   },
@@ -1529,7 +1531,7 @@ const styles = StyleSheet.create(
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     borderRadius: platform.button.sm.borderRadius,
     backgroundColor: '#EEF2FF',
@@ -1540,7 +1542,7 @@ const styles = StyleSheet.create(
     fontWeight: platform.button.sm.fontWeight,
   },
   primaryFooterBtn: {
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     borderRadius: platform.button.sm.borderRadius,
     backgroundColor: colors.primary,

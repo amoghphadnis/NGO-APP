@@ -10,6 +10,7 @@ import { useStepValidity } from '@/hooks/useStepValidity';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { isPUCForm } from '@/types/forms';
 import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { PucFormat11ContactFormValues, pucFormat11ContactSchema } from '@/validation/pucFormat11Schemas';
@@ -143,7 +144,7 @@ const styles = StyleSheet.create(
     alignItems: 'flex-start',
   },
   infoIcon: {
-    fontSize: 20,
+    fontSize: typography.h1,
     marginRight: spacing.sm,
     marginTop: 2,
   },

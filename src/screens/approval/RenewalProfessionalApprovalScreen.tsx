@@ -70,7 +70,7 @@ export default function RenewalProfessionalApprovalScreen() {
 
   const invalidateAll = () => {
     queryClient.invalidateQueries({ queryKey: [renewalProfessionalApprovalApi.invalidatePrefix] });
-    queryClient.invalidateQueries({ queryKey: ['dashboard', 'drawerNotifications'] });
+    queryClient.invalidateQueries({ queryKey: ['dashboard'] });
   };
 
   const approveMutation = useMutation({

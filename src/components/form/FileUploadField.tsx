@@ -1,6 +1,8 @@
 import { DocumentFile, DocumentsMetaItem } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -172,26 +174,26 @@ const styles = StyleSheet.create(
     flex: 1,
   },
   title: {
-    fontSize: 16,
+    fontSize: typography.h3,
     fontWeight: '600',
     color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textSecondary,
   },
   badge: {
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    borderRadius: 6,
+    borderRadius: radius.sm,
   },
   requiredBadge: {
     backgroundColor: '#EF4444',
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: typography.micro,
     fontWeight: '600',
     color: '#FFFFFF',
     textTransform: 'uppercase',
@@ -205,7 +207,7 @@ const styles = StyleSheet.create(
     borderWidth: 2,
     borderColor: '#E5E7EB',
     borderStyle: 'dashed',
-    borderRadius: 12,
+    borderRadius: radius.md,
     backgroundColor: colors.card,
   },
   uploadIcon: {
@@ -215,19 +217,19 @@ const styles = StyleSheet.create(
     fontSize: 32,
   },
   uploadTitle: {
-    fontSize: 16,
+    fontSize: typography.h3,
     fontWeight: '600',
     color: colors.textPrimary,
     marginBottom: spacing.xs,
   },
   uploadSubtitle: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textSecondary,
     textAlign: 'center',
     marginBottom: spacing.xs,
   },
   uploadInfo: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.textSecondary,
     textAlign: 'center',
     marginBottom: spacing.md,
@@ -236,11 +238,11 @@ const styles = StyleSheet.create(
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    borderRadius: 8,
+    borderRadius: radius.md,
   },
   chooseButtonText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '600',
   },
   uploadingArea: {
@@ -255,13 +257,13 @@ const styles = StyleSheet.create(
     flex: 1,
   },
   fileName: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '500',
     color: colors.textPrimary,
     marginBottom: 2,
   },
   fileSize: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.textSecondary,
     marginBottom: 2,
   },
@@ -270,7 +272,7 @@ const styles = StyleSheet.create(
     fontWeight: '600',
   },
   verifiedText: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: '#22C55E',
     fontWeight: '600',
   },
@@ -278,11 +280,11 @@ const styles = StyleSheet.create(
     padding: spacing.sm,
   },
   cancelButtonText: {
-    fontSize: 16,
+    fontSize: typography.h3,
     color: colors.textSecondary,
   },
   uploadingText: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textPrimary,
     textAlign: 'center',
     marginBottom: spacing.xs,
@@ -290,7 +292,7 @@ const styles = StyleSheet.create(
   uploadedArea: {
     paddingVertical: spacing.md,
     backgroundColor: '#F0FDF4',
-    borderRadius: 12,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: '#22C55E',
   },
@@ -302,10 +304,10 @@ const styles = StyleSheet.create(
     marginLeft: spacing.sm,
   },
   actionButtonText: {
-    fontSize: 16,
+    fontSize: typography.h3,
   },
   successMessage: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: '#22C55E',
     textAlign: 'center',
     marginTop: spacing.sm,
@@ -314,19 +316,19 @@ const styles = StyleSheet.create(
   errorArea: {
     paddingVertical: spacing.md,
     backgroundColor: '#FEF2F2',
-    borderRadius: 12,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: '#EF4444',
     alignItems: 'center',
   },
   errorTitle: {
-    fontSize: 16,
+    fontSize: typography.h3,
     fontWeight: '600',
     color: '#EF4444',
     marginBottom: spacing.sm,
   },
   errorMessage: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textSecondary,
     textAlign: 'center',
     marginBottom: spacing.md,
@@ -335,11 +337,11 @@ const styles = StyleSheet.create(
     backgroundColor: '#EF4444',
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    borderRadius: 8,
+    borderRadius: radius.md,
   },
   retryButtonText: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '600',
   },
 }));

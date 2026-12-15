@@ -6,7 +6,9 @@ import BrandLogo from '@/components/common/BrandLogo';
 import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 
 interface AppTopBarProps {
@@ -84,7 +86,7 @@ export default function AppTopBar({
       )}
 
       <View style={styles.brandContainer}>
-        <BrandLogo size={26} onPrimary />
+        <BrandLogo size={34} onPrimary />
         <Text style={styles.brandName} numberOfLines={1}>
           Vidya Poshak
         </Text>
@@ -143,7 +145,7 @@ const styles = StyleSheet.create(
   backSquare: {
     width: 36,
     height: 36,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: '#EEF2FF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -156,7 +158,7 @@ const styles = StyleSheet.create(
     paddingHorizontal: spacing.xs,
   },
   menuLabel: {
-    fontSize: 10,
+    fontSize: typography.micro,
     lineHeight: 11,
     fontWeight: '600',
     color: '#FFFFFF',
@@ -189,8 +191,8 @@ const styles = StyleSheet.create(
     minWidth: 0,
   },
   brandName: {
-    fontSize: (platform.normalize.fontSize.h3 ?? 18) - 2,
-    lineHeight: (platform.normalize.lineHeight.h3 ?? 24) - 2,
+    fontSize: platform.normalize.fontSize.h3 - 2,
+    lineHeight: platform.normalize.lineHeight.h3 - 2,
     color: '#FFFFFF',
     fontWeight: '700',
     flexShrink: 1,
@@ -201,7 +203,7 @@ const styles = StyleSheet.create(
     top: -5,
     right: -6,
     backgroundColor: colors.error,
-    borderRadius: 9,
+    borderRadius: radius.full,
     minWidth: 18,
     height: 18,
     alignItems: 'center',
@@ -210,7 +212,7 @@ const styles = StyleSheet.create(
   },
   badgeText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    fontSize: typography.micro,
     fontWeight: '700',
   },
 }));

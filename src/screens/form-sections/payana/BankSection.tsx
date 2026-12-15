@@ -10,6 +10,8 @@ import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+import { radius } from '@/theme/radius';
 import {
   BANK_ACCOUNT_MAX_LENGTH,
   IFSC_LENGTH,
@@ -177,18 +179,18 @@ const styles = StyleSheet.create(
     backgroundColor: '#eff6ff',
     borderWidth: 1,
     borderColor: '#bfdbfe',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
   },
   noteTitle: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '700',
     color: '#1e40af',
     marginBottom: 2,
   },
   noteText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#1e3a8a',
     lineHeight: 18,
   },

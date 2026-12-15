@@ -4,6 +4,8 @@ import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+import { radius } from '@/theme/radius';
 import { navigateToDashboard } from '@/utils/navigateToDashboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -236,7 +238,7 @@ const styles = StyleSheet.create(
   logoCircle: {
     width: 72,
     height: 72,
-    borderRadius: 36,
+    borderRadius: radius.md,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
@@ -252,7 +254,7 @@ const styles = StyleSheet.create(
   },
   orgName: {
     marginTop: spacing.sm,
-    fontSize: 13,
+    fontSize: typography.caption,
     fontWeight: '700',
     color: '#FFFFFF',
     letterSpacing: 1.8,
@@ -260,8 +262,8 @@ const styles = StyleSheet.create(
   formSheet: {
     flex: 1,
     backgroundColor: '#FFFFFF',
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
     paddingBottom: spacing.lg,
@@ -290,14 +292,14 @@ const styles = StyleSheet.create(
     backgroundColor: '#FEF2F2',
     borderWidth: 1,
     borderColor: '#FECACA',
-    borderRadius: 10,
+    borderRadius: radius.md,
     padding: spacing.sm + 2,
     marginBottom: spacing.md,
   },
   errorIconContainer: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: radius.sm,
     backgroundColor: colors.error,
     alignItems: 'center',
     justifyContent: 'center',
@@ -313,7 +315,7 @@ const styles = StyleSheet.create(
     marginBottom: 2,
   },
   errorMessage: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.error,
   },
   forgotPasswordContainer: {
@@ -333,7 +335,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    height: platform.button.lg.height,
+    minHeight: platform.button.lg.minHeight,
     paddingHorizontal: platform.button.lg.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.lg.borderRadius,
@@ -363,7 +365,7 @@ const styles = StyleSheet.create(
     backgroundColor: colors.border,
   },
   dividerText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textSecondary,
     fontWeight: '500',
   },
@@ -374,7 +376,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#EEF2FF',
     borderWidth: 1.5,
     borderColor: colors.primary,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.md.borderRadius,
@@ -394,7 +396,7 @@ const styles = StyleSheet.create(
     gap: 6,
   },
   securityText: {
-    fontSize: 12,
+    fontSize: typography.small,
     color: colors.textSecondary,
   },
 }));

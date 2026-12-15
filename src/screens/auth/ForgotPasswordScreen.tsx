@@ -18,6 +18,8 @@ import VPInputField from '@/components/common/VPInputField';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
 export default function ForgotPasswordScreen() {
@@ -86,7 +88,7 @@ export default function ForgotPasswordScreen() {
           {/* Card Body */}
           <View style={styles.cardBody}>
             <Text style={styles.instructionText}>
-              Enter your registered email address and we'll verify your account.
+              Enter your registered email address and we&apos;ll verify your account.
             </Text>
 
             {/* Success Banner */}
@@ -167,7 +169,7 @@ const styles = StyleSheet.create(
   card: {
     width: '100%',
     maxWidth: 420,
-    borderRadius: 20,
+    borderRadius: radius.md,
     overflow: 'hidden',
     backgroundColor: colors.card,
     shadowColor: '#000',
@@ -188,7 +190,7 @@ const styles = StyleSheet.create(
     marginRight: spacing.sm,
   },
   headerTitle: {
-    fontSize: 22,
+    fontSize: typography.display,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -196,7 +198,7 @@ const styles = StyleSheet.create(
     padding: spacing.lg,
   },
   instructionText: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textSecondary,
     marginBottom: spacing.lg,
     lineHeight: 20,
@@ -208,14 +210,14 @@ const styles = StyleSheet.create(
     backgroundColor: '#F0FDF4',
     borderWidth: 1,
     borderColor: '#BBF7D0',
-    borderRadius: 10,
+    borderRadius: radius.md,
     padding: spacing.sm,
     marginBottom: spacing.md,
     gap: spacing.sm,
   },
   successText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.success,
     fontWeight: '500',
   },
@@ -225,20 +227,20 @@ const styles = StyleSheet.create(
     backgroundColor: '#FEF2F2',
     borderWidth: 1,
     borderColor: '#FECACA',
-    borderRadius: 10,
+    borderRadius: radius.md,
     padding: spacing.sm,
     marginBottom: spacing.md,
     gap: spacing.sm,
   },
   errorText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.error,
     fontWeight: '500',
   },
   submitButton: {
     backgroundColor: colors.primary,
-    height: platform.button.lg.height,
+    minHeight: platform.button.lg.minHeight,
     paddingHorizontal: platform.button.lg.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.lg.borderRadius,
@@ -262,13 +264,13 @@ const styles = StyleSheet.create(
     gap: spacing.sm,
   },
   backToLoginLink: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.primary,
     fontWeight: '600',
     textDecorationLine: 'underline',
   },
   registerLink: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.error,
     fontWeight: '600',
     textDecorationLine: 'underline',

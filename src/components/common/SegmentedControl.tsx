@@ -1,5 +1,6 @@
 import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { colors } from '@/theme/colors';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -36,7 +37,7 @@ const styles = StyleSheet.create(
   withInterFontStyles({
   container: {
     flexDirection: 'row',
-    borderRadius: 12,
+    borderRadius: radius.md,
     backgroundColor: colors.border,
     borderWidth: 1,
     borderColor: colors.border,

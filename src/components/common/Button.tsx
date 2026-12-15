@@ -55,7 +55,7 @@ export default function Button({
       style={[
         styles.button,
         {
-          height: spec.height,
+          minHeight: spec.minHeight,
           paddingHorizontal: spec.paddingHorizontal,
           borderRadius: spec.borderRadius,
           backgroundColor: palette.backgroundColor,
@@ -68,7 +68,7 @@ export default function Button({
       onPress={onPress}
       activeOpacity={0.8}
       disabled={isDisabled}
-      hitSlop={size === 'sm' ? platform.button.smHitSlop : undefined}
+      hitSlop={spec.hitSlop}
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled, busy: Boolean(loading) }}
     >

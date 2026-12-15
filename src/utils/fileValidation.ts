@@ -1,5 +1,5 @@
 import { UploadableFile } from '@/types/api';
-import { ALLOWED_DOCUMENT_MIME_TYPES, MAX_FILE_SIZE_BYTES } from '@/constants/formOptions';
+import { ALLOWED_DOCUMENT_MIME_TYPES } from '@/constants/formOptions';
 
 export const MAX_DOCUMENT_SIZE_BYTES = 50 * 1024 * 1024; // 50MB
 export const MAX_VIDEO_SIZE_BYTES = 50 * 1024 * 1024; // 50MB

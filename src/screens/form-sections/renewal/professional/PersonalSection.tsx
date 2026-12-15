@@ -12,7 +12,9 @@ import { useStepValidity } from '@/hooks/useStepValidity';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { resolveAlternatePhoneError } from '@/utils/phoneInput';
 import { colors } from '@/theme/colors';
+import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import {
   RenewalProfessionalPersonalFormValues,
   renewalProfessionalPersonalSchema,
@@ -293,7 +295,7 @@ const styles = StyleSheet.create(
     marginVertical: spacing.sm,
   },
   radioGroupLabel: {
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '600',
     color: colors.textPrimary,
     marginBottom: spacing.xs,
@@ -311,15 +313,15 @@ const styles = StyleSheet.create(
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingVertical: 4,
+    minHeight: platform.button.md.minHeight,
   },
   radioText: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.textPrimary,
   },
   errorText: {
     color: colors.error,
-    fontSize: 12,
+    fontSize: typography.small,
     marginTop: 4,
   },
 }));

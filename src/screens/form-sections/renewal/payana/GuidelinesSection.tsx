@@ -8,6 +8,8 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
 export default function RenewalPayanaGuidelinesSection({ navigation }: any) {
@@ -128,20 +130,20 @@ const styles = StyleSheet.create(
   withInterFontStyles({
   titleCard: {
     backgroundColor: colors.primary,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.lg,
     marginBottom: spacing.md,
     alignItems: 'center',
   },
   mainTitle: {
-    fontSize: 18,
+    fontSize: typography.h2,
     fontWeight: '700',
     color: '#ffffff',
     textAlign: 'center',
     marginBottom: 4,
   },
   subTitle: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: 'rgba(255, 255, 255, 0.9)',
     textAlign: 'center',
   },
@@ -149,7 +151,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#fef3c7',
     borderColor: '#fde68a',
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
     flexDirection: 'row',
@@ -163,13 +165,13 @@ const styles = StyleSheet.create(
     flex: 1,
   },
   yellowNoteTitle: {
-    fontSize: 13,
+    fontSize: typography.caption,
     fontWeight: '700',
     color: '#92400e',
     marginBottom: 2,
   },
   yellowNoteText: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#78350f',
     lineHeight: 18,
   },
@@ -179,7 +181,7 @@ const styles = StyleSheet.create(
     marginBottom: 8,
   },
   bulletDot: {
-    fontSize: 14,
+    fontSize: typography.body,
     color: colors.primary,
     marginRight: 8,
     marginTop: 1,
@@ -187,7 +189,7 @@ const styles = StyleSheet.create(
   },
   bulletText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#374151',
     lineHeight: 18,
   },
@@ -198,7 +200,7 @@ const styles = StyleSheet.create(
   },
   docItemText: {
     flex: 1,
-    fontSize: 13,
+    fontSize: typography.caption,
     color: '#374151',
     lineHeight: 18,
   },
@@ -207,7 +209,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     backgroundColor: '#ffffff',
     padding: spacing.md,
-    borderRadius: 8,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: '#e5e7eb',
     marginTop: spacing.md,
@@ -216,7 +218,7 @@ const styles = StyleSheet.create(
   checkbox: {
     width: 22,
     height: 22,
-    borderRadius: 4,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: colors.primary,
     alignItems: 'center',
@@ -229,7 +231,7 @@ const styles = StyleSheet.create(
   },
   checkboxLabel: {
     flex: 1,
-    fontSize: 14,
+    fontSize: typography.body,
     fontWeight: '500',
     color: '#1f2937',
   },

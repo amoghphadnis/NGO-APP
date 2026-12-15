@@ -21,6 +21,8 @@ import { DiagnosticEvent } from '@/diagnostics/diagnosticTypes';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+import { radius } from '@/theme/radius';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -252,7 +254,7 @@ const styles = StyleSheet.create(
   infoCard: {
     backgroundColor: colors.card,
     margin: spacing.md,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     ...Platform.select({
       ios: {
@@ -294,7 +296,7 @@ const styles = StyleSheet.create(
     gap: spacing.xs,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    borderRadius: 10,
+    borderRadius: radius.md,
     minWidth: 120,
     justifyContent: 'center',
   },
@@ -323,7 +325,7 @@ const styles = StyleSheet.create(
   },
   eventRow: {
     backgroundColor: colors.card,
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.sm,
     marginBottom: spacing.xs,
     flexDirection: 'row',
@@ -358,7 +360,7 @@ const styles = StyleSheet.create(
     flex: 1,
   },
   eventMeta: {
-    fontSize: 11,
+    fontSize: typography.micro,
     color: colors.textSecondary,
     fontFamily: Platform.select({ android: 'monospace', ios: 'Menlo' }),
   },

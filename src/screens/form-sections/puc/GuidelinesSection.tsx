@@ -12,6 +12,8 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+import { radius } from '@/theme/radius';
 import { getFormLastDate } from '@/utils/applicationDeadline';
 import { useFormEngineStore } from '../../../store/useFormEngineStore';
 import { withInterFontStyles } from '@/theme/interFont';
@@ -235,13 +237,13 @@ const styles = StyleSheet.create(
     backgroundColor: '#e0f2fe',
     borderColor: '#7dd3fc',
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.lg,
   },
   topNoticeText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: typography.body,
     color: '#0369a1',
     fontWeight: '500',
     lineHeight: 20,
@@ -286,7 +288,7 @@ const styles = StyleSheet.create(
   checkbox: {
     width: 24,
     height: 24,
-    borderRadius: 6,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: colors.border,
     marginRight: spacing.sm,

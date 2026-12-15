@@ -28,6 +28,8 @@ import {
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+import { radius } from '@/theme/radius';
 import { DocumentFile, UploadedDocument } from '@/types/documents';
 import {
     BANK_ACCOUNT_MAX_LENGTH,
@@ -339,9 +341,9 @@ export default function RenewalProfessionalForm({ navigation }: Props) {
               <Text style={styles.guidelineItem}>
                 • Keep the following documents ready before filling:
               </Text>
-              <Text style={styles.docItem}>  1. Student's latest marks sheet</Text>
-              <Text style={styles.docItem}>  2. Student's bank passbook first page (name, account no, IFSC)</Text>
-              <Text style={styles.docItem}>  3. Student's recent selfie/photo</Text>
+              <Text style={styles.docItem}>  1. Student&apos;s latest marks sheet</Text>
+              <Text style={styles.docItem}>  2. Student&apos;s bank passbook first page (name, account no, IFSC)</Text>
+              <Text style={styles.docItem}>  3. Student&apos;s recent selfie/photo</Text>
               <Text style={styles.docItem}>
                 {'  '}4. Parents bank passbook first page and last 3 months transaction details
               </Text>
@@ -995,7 +997,7 @@ const styles = StyleSheet.create(
   scrollContent: { paddingHorizontal: spacing.md, paddingTop: spacing.md },
   noteBox: {
     backgroundColor: '#FEF9C3',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.sm,
     marginBottom: spacing.sm,
   },
@@ -1015,7 +1017,7 @@ const styles = StyleSheet.create(
   notePhone: { fontWeight: '700', color: '#92400E' },
   guidelineBox: {
     backgroundColor: '#EFF6FF',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.sm,
   },
   guidelineHeading: {
@@ -1062,7 +1064,7 @@ const styles = StyleSheet.create(
   videoSection: { marginTop: spacing.sm },
   videoInstructionBox: {
     backgroundColor: '#EFF6FF',
-    borderRadius: 8,
+    borderRadius: radius.md,
     padding: spacing.sm,
     marginBottom: spacing.sm,
   },
@@ -1090,7 +1092,7 @@ const styles = StyleSheet.create(
     flexDirection: 'row',
     alignItems: 'flex-start',
     backgroundColor: '#FEE2E2',
-    borderRadius: 10,
+    borderRadius: radius.md,
     padding: spacing.sm,
     gap: spacing.sm,
   },
@@ -1106,7 +1108,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.primary,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.md.borderRadius,
@@ -1145,7 +1147,7 @@ const styles = StyleSheet.create(
   },
   idCard: {
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.md,
     padding: spacing.lg,
     alignItems: 'center',
     width: '80%',
@@ -1161,15 +1163,17 @@ const styles = StyleSheet.create(
     color: colors.textSecondary,
     fontWeight: '500',
   },
-  idValue: { fontSize: 28, color: colors.primary, fontWeight: '800', marginTop: spacing.xs },
+  idValue: { fontSize: typography.display, color: colors.primary, fontWeight: '800', marginTop: spacing.xs },
   homeButton: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     backgroundColor: colors.primary,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.xl,
-    borderRadius: 16,
-    gap: spacing.sm,
+    minHeight: platform.button.md.minHeight,
+    paddingHorizontal: platform.button.md.paddingHorizontal,
+    borderRadius: platform.button.md.borderRadius,
+    gap: spacing.xs,
+    marginTop: spacing.md,
   },
   homeButtonText: {
     fontSize: platform.normalize.fontSize.body,

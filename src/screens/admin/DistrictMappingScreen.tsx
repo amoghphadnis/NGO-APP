@@ -34,6 +34,8 @@ import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+import { radius } from '@/theme/radius';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { canAssignVolunteers } from '@/utils/roleUtils';
 
@@ -635,7 +637,7 @@ const styles = StyleSheet.create(
     titleIconWell: {
       width: 38,
       height: 38,
-      borderRadius: 10,
+      borderRadius: radius.sm,
       backgroundColor: colors.brandTint,
       alignItems: 'center',
       justifyContent: 'center',
@@ -644,12 +646,12 @@ const styles = StyleSheet.create(
       flex: 1,
     },
     headerTitle: {
-      fontSize: platform.normalize.fontSize.h3 ?? 17,
+      fontSize: platform.normalize.fontSize.h3,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     headerSubtitle: {
-      fontSize: 12,
+      fontSize: typography.small,
       color: colors.textSecondary,
       marginTop: 1,
     },
@@ -661,7 +663,7 @@ const styles = StyleSheet.create(
       marginTop: spacing.sm,
       paddingHorizontal: 12,
       paddingVertical: 10,
-      borderRadius: 10,
+      borderRadius: radius.md,
     },
     toastSuccess: {
       backgroundColor: colors.brandNavy,
@@ -671,7 +673,7 @@ const styles = StyleSheet.create(
     },
     toastText: {
       flex: 1,
-      fontSize: 13,
+      fontSize: typography.caption,
       fontWeight: '600',
       color: '#FFFFFF',
     },
@@ -685,7 +687,7 @@ const styles = StyleSheet.create(
     },
     sectionCard: {
       backgroundColor: colors.card,
-      borderRadius: 12,
+      borderRadius: radius.md,
       padding: spacing.md,
       borderWidth: 1,
       borderColor: colors.border,
@@ -705,7 +707,7 @@ const styles = StyleSheet.create(
       flex: 1,
     },
     sectionLabel: {
-      fontSize: 15,
+      fontSize: typography.body,
       fontWeight: '700',
       color: colors.textPrimary,
     },
@@ -716,10 +718,10 @@ const styles = StyleSheet.create(
       backgroundColor: colors.brandTint,
       paddingHorizontal: 8,
       paddingVertical: 3,
-      borderRadius: 10,
+      borderRadius: radius.sm,
     },
     countPillText: {
-      fontSize: 11,
+      fontSize: typography.micro,
       fontWeight: '700',
       color: colors.brandNavy,
     },
@@ -729,12 +731,12 @@ const styles = StyleSheet.create(
       gap: spacing.md,
     },
     bulkActionText: {
-      fontSize: 13,
+      fontSize: typography.caption,
       fontWeight: '600',
       color: colors.primary,
     },
     bulkClearText: {
-      fontSize: 13,
+      fontSize: typography.caption,
       fontWeight: '600',
       color: colors.error,
     },
@@ -743,17 +745,17 @@ const styles = StyleSheet.create(
       alignItems: 'center',
       gap: spacing.sm,
       backgroundColor: colors.background,
-      borderRadius: 12,
+      borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.border,
       paddingHorizontal: 12,
-      paddingVertical: 10,
-      minHeight: 56,
+      paddingVertical: 6,
+      minHeight: 48,
     },
     execAvatar: {
       width: 38,
       height: 38,
-      borderRadius: 19,
+      borderRadius: radius.full,
       backgroundColor: colors.primary,
       alignItems: 'center',
       justifyContent: 'center',
@@ -762,7 +764,7 @@ const styles = StyleSheet.create(
       backgroundColor: colors.border,
     },
     execAvatarText: {
-      fontSize: 14,
+      fontSize: typography.body,
       fontWeight: '700',
       color: '#FFFFFF',
     },
@@ -770,16 +772,16 @@ const styles = StyleSheet.create(
       flex: 1,
     },
     execSelectorValue: {
-      fontSize: 15,
+      fontSize: typography.body,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     execSelectorPlaceholder: {
-      fontSize: 15,
+      fontSize: typography.body,
       color: colors.textSecondary,
     },
     execSelectorHint: {
-      fontSize: 12,
+      fontSize: typography.small,
       color: colors.textSecondary,
       marginTop: 1,
     },
@@ -793,17 +795,17 @@ const styles = StyleSheet.create(
       alignItems: 'center',
       gap: 4,
       backgroundColor: colors.brandTint,
-      borderRadius: 16,
+      borderRadius: radius.sm,
       paddingHorizontal: 10,
       paddingVertical: 5,
     },
     selectedChipText: {
-      fontSize: 12,
+      fontSize: typography.small,
       fontWeight: '600',
       color: colors.brandNavy,
     },
     districtListBox: {
-      borderRadius: 10,
+      borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.border,
       overflow: 'hidden',
@@ -826,7 +828,7 @@ const styles = StyleSheet.create(
     },
     districtText: {
       flex: 1,
-      fontSize: 15,
+      fontSize: typography.body,
       fontWeight: '500',
       color: colors.textPrimary,
     },
@@ -840,10 +842,10 @@ const styles = StyleSheet.create(
       borderColor: colors.primary + '40',
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: 8,
+      borderRadius: radius.sm,
     },
     selectedBadgeText: {
-      fontSize: 11,
+      fontSize: typography.micro,
       fontWeight: '600',
       color: colors.primary,
     },
@@ -853,23 +855,23 @@ const styles = StyleSheet.create(
       gap: spacing.sm,
     },
     assignedLoadingText: {
-      fontSize: 13,
+      fontSize: typography.caption,
       color: colors.textSecondary,
     },
     assignedErrorBox: {
       padding: spacing.md,
-      borderRadius: 10,
+      borderRadius: radius.md,
       backgroundColor: '#FEF2F2',
       alignItems: 'center',
       gap: spacing.sm,
     },
     assignedErrorText: {
-      fontSize: 13,
+      fontSize: typography.caption,
       color: colors.error,
       textAlign: 'center',
     },
     assignedRetryBtn: {
-      height: platform.button.sm.height,
+      minHeight: platform.button.sm.minHeight,
       paddingHorizontal: platform.button.sm.paddingHorizontal,
       backgroundColor: colors.primary,
       borderRadius: platform.button.sm.borderRadius,
@@ -878,7 +880,7 @@ const styles = StyleSheet.create(
     },
     assignedRetryText: {
       color: '#FFFFFF',
-      fontSize: 13,
+      fontSize: typography.caption,
       fontWeight: '600',
     },
     stickyFooter: {
@@ -898,7 +900,7 @@ const styles = StyleSheet.create(
     },
     footerSummaryText: {
       flex: 1,
-      fontSize: 12,
+      fontSize: typography.small,
       fontWeight: '600',
       color: colors.textSecondary,
     },
@@ -906,10 +908,10 @@ const styles = StyleSheet.create(
       backgroundColor: colors.warning + '22',
       paddingHorizontal: 8,
       paddingVertical: 2,
-      borderRadius: 8,
+      borderRadius: radius.sm,
     },
     unsavedPillText: {
-      fontSize: 11,
+      fontSize: typography.micro,
       fontWeight: '700',
       color: '#B45309',
     },
@@ -919,14 +921,14 @@ const styles = StyleSheet.create(
       justifyContent: 'center',
       gap: spacing.xs,
       backgroundColor: colors.primary,
-      height: platform.button.lg.height,
+      minHeight: platform.button.lg.minHeight,
       borderRadius: platform.button.lg.borderRadius,
     },
     assignBtnDisabled: {
       backgroundColor: colors.disabled,
     },
     assignBtnText: {
-      fontSize: 15,
+      fontSize: typography.body,
       fontWeight: '700',
       color: '#FFFFFF',
     },
@@ -938,12 +940,12 @@ const styles = StyleSheet.create(
       gap: spacing.sm,
     },
     loadingText: {
-      fontSize: 15,
+      fontSize: typography.body,
       color: colors.textSecondary,
     },
     retryBtn: {
       marginTop: spacing.xs,
-      height: platform.button.md.height,
+      minHeight: platform.button.md.minHeight,
       paddingHorizontal: spacing.lg,
       backgroundColor: colors.primary,
       borderRadius: platform.button.md.borderRadius,
@@ -952,7 +954,7 @@ const styles = StyleSheet.create(
     },
     retryBtnText: {
       color: '#FFFFFF',
-      fontSize: 14,
+      fontSize: typography.body,
       fontWeight: '700',
     },
     // ── Executive Picker Bottom Sheet ──────────────────────────────────────
@@ -963,8 +965,8 @@ const styles = StyleSheet.create(
     },
     sheet: {
       backgroundColor: colors.card,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
+      borderTopLeftRadius: radius.lg,
+      borderTopRightRadius: radius.lg,
       maxHeight: '72%',
       overflow: 'hidden',
     },
@@ -978,19 +980,19 @@ const styles = StyleSheet.create(
       borderBottomColor: colors.border,
     },
     sheetTitle: {
-      fontSize: platform.normalize.fontSize.h3 ?? 18,
+      fontSize: platform.normalize.fontSize.h3,
       fontWeight: '700',
       color: colors.textPrimary,
     },
     sheetSubtitle: {
-      fontSize: 12,
+      fontSize: typography.small,
       color: colors.textSecondary,
       marginTop: 2,
     },
     sheetCloseBtn: {
       width: 36,
       height: 36,
-      borderRadius: 18,
+      borderRadius: radius.full,
       backgroundColor: colors.background,
       alignItems: 'center',
       justifyContent: 'center',
@@ -1004,7 +1006,7 @@ const styles = StyleSheet.create(
       alignItems: 'center',
       paddingHorizontal: 12,
       paddingVertical: 12,
-      borderRadius: 12,
+      borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.border,
       backgroundColor: colors.card,
@@ -1018,7 +1020,7 @@ const styles = StyleSheet.create(
     execOptionAvatar: {
       width: 38,
       height: 38,
-      borderRadius: 19,
+      borderRadius: radius.full,
       backgroundColor: colors.brandTint,
       alignItems: 'center',
       justifyContent: 'center',
@@ -1027,7 +1029,7 @@ const styles = StyleSheet.create(
       backgroundColor: colors.primary,
     },
     execOptionAvatarText: {
-      fontSize: 14,
+      fontSize: typography.body,
       fontWeight: '700',
       color: colors.brandNavy,
     },
@@ -1036,7 +1038,7 @@ const styles = StyleSheet.create(
     },
     execOptionText: {
       flex: 1,
-      fontSize: 15,
+      fontSize: typography.body,
       fontWeight: '600',
       color: colors.textPrimary,
     },

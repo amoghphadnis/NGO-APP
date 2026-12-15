@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import {
   ActivityIndicator,
-  Modal,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,10 +9,14 @@ import {
   View,
 } from 'react-native';
 
+import AppBottomSheetModal from '@/components/common/AppBottomSheetModal';
+
 import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+import { radius } from '@/theme/radius';
 import { DocumentFile } from '@/types/documents';
 
 interface RenewalEditModalSheetProps {
@@ -41,83 +44,77 @@ export function RenewalEditModalSheet({
   onSave,
   children,
 }: RenewalEditModalSheetProps) {
-  return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      statusBarTranslucent
-      onRequestClose={onClose}
-    >
-      <View style={styles.backdrop}>
-        <View style={styles.sheet}>
-          <View style={styles.header}>
-            <View style={styles.headerTitleCol}>
-              <Text style={styles.title}>{title}</Text>
-              <Text style={styles.subtitle} numberOfLines={1}>
-                {subtitle}
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={onClose}
-              style={styles.closeBtn}
-              disabled={isSaving}
-              accessibilityLabel="Close edit modal"
-            >
-              <Ionicons name="close" size={22} color={colors.textSecondary} />
-            </TouchableOpacity>
-          </View>
+  const footer = !isLoading ? (
+    <>
+      <TouchableOpacity
+        style={styles.cancelBtn}
+        onPress={onClose}
+        disabled={isSaving}
+      >
+        <Text style={styles.cancelBtnText}>Cancel</Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        style={styles.saveBtn}
+        onPress={onSave}
+        disabled={isSaving}
+      >
+        {isSaving ? (
+          <ActivityIndicator size="small" color={colors.card} />
+        ) : (
+          <Text style={styles.saveBtnText}>Save Changes</Text>
+        )}
+      </TouchableOpacity>
+    </>
+  ) : undefined;
 
-          {isLoading ? (
-            <View style={styles.centerBox}>
-              {loadError ? (
-                <>
-                  <Ionicons name="alert-circle-outline" size={40} color={colors.error} />
-                  <Text style={styles.errorText}>
-                    {(loadError as any)?.message || 'Failed to load student details'}
-                  </Text>
-                  <TouchableOpacity style={styles.retryBtn} onPress={onRetry}>
-                    <Text style={styles.retryBtnText}>Retry</Text>
-                  </TouchableOpacity>
-                </>
-              ) : (
-                <>
-                  <ActivityIndicator size="large" color={colors.primary} />
-                  <Text style={styles.loadingText}>Loading student details...</Text>
-                </>
-              )}
-            </View>
+  return (
+    <AppBottomSheetModal
+      visible={visible}
+      onRequestClose={onClose}
+      footer={footer}
+    >
+      <View style={styles.header}>
+        <View style={styles.headerTitleCol}>
+          <Text style={styles.title}>{title}</Text>
+          <Text style={styles.subtitle} numberOfLines={1}>
+            {subtitle}
+          </Text>
+        </View>
+        <TouchableOpacity
+          onPress={onClose}
+          style={styles.closeBtn}
+          disabled={isSaving}
+          accessibilityLabel="Close edit modal"
+        >
+          <Ionicons name="close" size={22} color={colors.textSecondary} />
+        </TouchableOpacity>
+      </View>
+
+      {isLoading ? (
+        <View style={styles.centerBox}>
+          {loadError ? (
+            <>
+              <Ionicons name="alert-circle-outline" size={40} color={colors.error} />
+              <Text style={styles.errorText}>
+                {(loadError as any)?.message || 'Failed to load student details'}
+              </Text>
+              <TouchableOpacity style={styles.retryBtn} onPress={onRetry}>
+                <Text style={styles.retryBtnText}>Retry</Text>
+              </TouchableOpacity>
+            </>
           ) : (
             <>
-              <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
-                {children}
-              </ScrollView>
-
-              <View style={styles.footer}>
-                <TouchableOpacity
-                  style={styles.cancelBtn}
-                  onPress={onClose}
-                  disabled={isSaving}
-                >
-                  <Text style={styles.cancelBtnText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.saveBtn}
-                  onPress={onSave}
-                  disabled={isSaving}
-                >
-                  {isSaving ? (
-                    <ActivityIndicator size="small" color={colors.card} />
-                  ) : (
-                    <Text style={styles.saveBtnText}>Save Changes</Text>
-                  )}
-                </TouchableOpacity>
-              </View>
+              <ActivityIndicator size="large" color={colors.primary} />
+              <Text style={styles.loadingText}>Loading student details...</Text>
             </>
           )}
         </View>
-      </View>
-    </Modal>
+      ) : (
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollContent}>
+          {children}
+        </ScrollView>
+      )}
+    </AppBottomSheetModal>
   );
 }
 
@@ -155,6 +152,7 @@ export function RenewalDocUploadRow({
       </View>
       <TouchableOpacity
         style={styles.uploadBtn}
+        hitSlop={platform.button.xs.hitSlop}
         onPress={onPress}
         disabled={disabled}
         activeOpacity={0.75}
@@ -178,8 +176,8 @@ const styles = StyleSheet.create(
   sheet: {
     height: '92%',
     backgroundColor: colors.card,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
     overflow: 'hidden',
   },
   header: {
@@ -229,7 +227,7 @@ const styles = StyleSheet.create(
     textAlign: 'center',
   },
   retryBtn: {
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     borderRadius: platform.button.sm.borderRadius,
     backgroundColor: colors.primary,
@@ -262,7 +260,7 @@ const styles = StyleSheet.create(
     justifyContent: 'space-between',
     gap: spacing.sm,
     padding: spacing.sm + 2,
-    borderRadius: 10,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.background,
@@ -272,29 +270,30 @@ const styles = StyleSheet.create(
     minWidth: 0,
   },
   docLabel: {
-    fontSize: 13,
+    fontSize: typography.caption,
     fontWeight: '600',
     color: colors.textPrimary,
   },
   docFileName: {
-    fontSize: 11,
+    fontSize: typography.micro,
     color: colors.textSecondary,
     marginTop: 2,
   },
   uploadBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 4,
-    height: 32,
-    paddingHorizontal: 10,
-    borderRadius: 8,
+    minHeight: platform.button.xs.minHeight,
+    paddingHorizontal: platform.button.xs.paddingHorizontal,
+    borderRadius: platform.button.xs.borderRadius,
     backgroundColor: '#EEF2FF',
     borderWidth: 1,
     borderColor: 'rgba(79, 93, 255, 0.3)',
   },
   uploadBtnText: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: platform.button.xs.fontSize,
+    fontWeight: platform.button.xs.fontWeight,
     color: colors.primary,
   },
   footer: {
@@ -307,7 +306,7 @@ const styles = StyleSheet.create(
   },
   cancelBtn: {
     flex: 1,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     borderRadius: platform.button.md.borderRadius,
     backgroundColor: colors.background,
     borderWidth: 1,
@@ -322,7 +321,7 @@ const styles = StyleSheet.create(
   },
   saveBtn: {
     flex: 1,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     borderRadius: platform.button.md.borderRadius,
     backgroundColor: colors.primary,
     alignItems: 'center',

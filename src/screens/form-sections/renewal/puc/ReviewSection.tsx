@@ -10,6 +10,7 @@ import { preparePayload, submitApplication } from '@/submission';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { withInterFontStyles } from '@/theme/interFont';
 
 export default function RenewalPucReviewSection({ navigation }: any) {
@@ -100,7 +101,7 @@ export default function RenewalPucReviewSection({ navigation }: any) {
       {/* 1. Student Information */}
       <FormCard>
         <View style={styles.cardHeader}>
-          <Text style={styles.cardTitle}>Student's Information</Text>
+          <Text style={styles.cardTitle}>Student&apos;s Information</Text>
           <TouchableOpacity onPress={() => navigation.navigate('personal')}>
             <Text style={styles.editLink}>Edit</Text>
           </TouchableOpacity>
@@ -282,12 +283,12 @@ const styles = StyleSheet.create(
     borderBottomColor: '#f1f5f9',
   },
   cardTitle: {
-    fontSize: 15,
+    fontSize: typography.body,
     fontWeight: '700',
     color: colors.primary,
   },
   editLink: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.primary,
     fontWeight: '600',
   },
@@ -298,12 +299,12 @@ const styles = StyleSheet.create(
     paddingVertical: 5,
   },
   detailLabel: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textSecondary,
     flex: 1,
   },
   detailValue: {
-    fontSize: 13,
+    fontSize: typography.caption,
     color: colors.textPrimary,
     fontWeight: '500',
     flex: 1.2,
@@ -319,7 +320,7 @@ const styles = StyleSheet.create(
   },
   checkboxLabel: {
     flex: 1,
-    fontSize: 13.5,
+    fontSize: typography.caption,
     color: colors.textPrimary,
     lineHeight: 19,
   },
@@ -334,7 +335,7 @@ const styles = StyleSheet.create(
   },
   resetButton: {
     flex: 1,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.md.borderRadius,
@@ -352,7 +353,7 @@ const styles = StyleSheet.create(
   },
   submitButton: {
     flex: 2,
-    height: platform.button.md.height,
+    minHeight: platform.button.md.minHeight,
     paddingHorizontal: platform.button.md.paddingHorizontal,
     paddingVertical: 0,
     borderRadius: platform.button.md.borderRadius,

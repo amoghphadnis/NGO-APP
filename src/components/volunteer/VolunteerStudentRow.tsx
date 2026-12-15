@@ -3,7 +3,9 @@ import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
 
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
 import { StudentListViewModel, StudentType } from '@/types/studentList';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -119,6 +121,7 @@ export default function VolunteerStudentRow({
           style={[styles.actionButton, styles.detailsButton]}
           onPress={handleView}
           activeOpacity={0.8}
+          hitSlop={platform.button.verticalSmHitSlop}
         >
           <Ionicons name="eye-outline" size={15} color={colors.primary} />
           <Text style={styles.detailsButtonText}>Details</Text>
@@ -129,6 +132,7 @@ export default function VolunteerStudentRow({
             style={[styles.actionButton, styles.mapsButton]}
             onPress={handleOpenMaps}
             activeOpacity={0.8}
+            hitSlop={platform.button.verticalSmHitSlop}
           >
             <Ionicons name="navigate" size={14} color="#FFFFFF" />
             <Text style={styles.actionButtonText}>Map</Text>
@@ -143,6 +147,7 @@ export default function VolunteerStudentRow({
             ]}
             onPress={handleHouseVisit}
             activeOpacity={0.8}
+            hitSlop={platform.button.verticalSmHitSlop}
           >
             <Ionicons
               name={isRejected ? 'refresh' : 'home'}
@@ -168,7 +173,7 @@ const styles = StyleSheet.create(
   withInterFontStyles({
   card: {
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.sm,
     borderWidth: 1,
@@ -194,10 +199,10 @@ const styles = StyleSheet.create(
     borderColor: '#FCA5A5',
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
-    borderRadius: 12,
+    borderRadius: radius.sm,
   },
   rejectedBadgeText: {
-    fontSize: 11,
+    fontSize: typography.micro,
     fontWeight: '700',
     color: '#B91C1C',
   },
@@ -219,7 +224,7 @@ const styles = StyleSheet.create(
     gap: 6,
     marginTop: spacing.xs,
     padding: spacing.xs + 2,
-    borderRadius: 8,
+    borderRadius: radius.md,
     backgroundColor: '#FEF2F2',
   },
   remarkText: {
@@ -242,7 +247,7 @@ const styles = StyleSheet.create(
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    height: platform.button.sm.height,
+    minHeight: platform.button.sm.minHeight,
     paddingVertical: 0,
     paddingHorizontal: platform.button.sm.paddingHorizontal,
     borderRadius: platform.button.sm.borderRadius,

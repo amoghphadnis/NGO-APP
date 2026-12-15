@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LEGAL_DOCUMENTS, LegalDocumentType } from '@/config/legal';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
+import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { withInterFontStyles } from '@/theme/interFont';
 
@@ -79,7 +80,7 @@ const styles = StyleSheet.create(
   },
   sectionCard: {
     backgroundColor: colors.card,
-    borderRadius: 16,
+    borderRadius: radius.md,
     marginBottom: spacing.md,
     padding: spacing.md,
     ...platform.elevation.card,

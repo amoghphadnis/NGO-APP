@@ -8,6 +8,8 @@ import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useFormEngineStore } from '@/store/useFormEngineStore';
 import { colors } from '@/theme/colors';
 import { spacing } from '@/theme/spacing';
+import { typography } from '@/theme/typography';
+import { radius } from '@/theme/radius';
 import { withInterFontStyles } from '@/theme/interFont';
 
 export default function RenewalPucGuidelinesSection({ navigation }: any) {
@@ -136,20 +138,20 @@ const styles = StyleSheet.create(
   withInterFontStyles({
   titleCard: {
     backgroundColor: colors.primary,
-    borderRadius: 12,
+    borderRadius: radius.md,
     padding: spacing.md,
     marginBottom: spacing.md,
     alignItems: 'center',
   },
   mainTitle: {
     color: '#ffffff',
-    fontSize: 18,
+    fontSize: typography.h2,
     fontWeight: '700',
     textAlign: 'center',
   },
   subTitle: {
     color: '#e0e7ff',
-    fontSize: 13,
+    fontSize: typography.caption,
     marginTop: 4,
     textAlign: 'center',
   },
@@ -157,7 +159,7 @@ const styles = StyleSheet.create(
     backgroundColor: '#fef3c7',
     borderColor: '#f59e0b',
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: radius.md,
     padding: spacing.md,
     flexDirection: 'row',
     marginBottom: spacing.md,
@@ -172,12 +174,12 @@ const styles = StyleSheet.create(
   yellowNoteTitle: {
     color: '#92400e',
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: typography.body,
     marginBottom: 2,
   },
   yellowNoteText: {
     color: '#78350f',
-    fontSize: 13,
+    fontSize: typography.caption,
     lineHeight: 18,
   },
   bulletItem: {
@@ -186,14 +188,14 @@ const styles = StyleSheet.create(
   },
   bulletDot: {
     color: colors.primary,
-    fontSize: 16,
+    fontSize: typography.h3,
     marginRight: 8,
     fontWeight: 'bold',
   },
   bulletText: {
     flex: 1,
     color: colors.textPrimary,
-    fontSize: 14,
+    fontSize: typography.body,
     lineHeight: 20,
   },
   docItem: {
@@ -204,14 +206,14 @@ const styles = StyleSheet.create(
   docItemText: {
     flex: 1,
     color: colors.textPrimary,
-    fontSize: 13.5,
+    fontSize: typography.caption,
     lineHeight: 19,
   },
   blueNote: {
     backgroundColor: '#e0f2fe',
     borderColor: '#38bdf8',
     borderWidth: 1,
-    borderRadius: 10,
+    borderRadius: radius.md,
     padding: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
@@ -220,7 +222,7 @@ const styles = StyleSheet.create(
   blueNoteText: {
     flex: 1,
     color: '#0369a1',
-    fontSize: 13.5,
+    fontSize: typography.caption,
     lineHeight: 18,
     fontWeight: '500',
   },
@@ -235,7 +237,7 @@ const styles = StyleSheet.create(
   checkboxLabel: {
     flex: 1,
     color: colors.textPrimary,
-    fontSize: 13.5,
+    fontSize: typography.caption,
     lineHeight: 19,
   },
 }));

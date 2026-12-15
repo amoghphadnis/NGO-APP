@@ -13,6 +13,7 @@ import { preparePayload, submitApplication } from '@/submission';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
+import { radius } from '@/theme/radius';
 import { isNewStudentForm, isPayanaForm, isProfessionalForm, isPUCForm } from '@/types/forms';
 import { confirmNoDuplicate, getContactNumber } from '@/utils/duplicateCheck';
 import { getTotalUploadSizeBytes, isTotalUploadSizeExceeded } from '@/utils/uploadSize';
@@ -224,7 +225,7 @@ export default function ReviewSection({ navigation }: any) {
           <Ionicons name={icon} size={20} color={colors.primary} style={styles.sectionIcon} />
           <Text style={styles.sectionTitle}>{title}</Text>
         </View>
-        <TouchableOpacity onPress={onEdit} style={styles.editButton}>
+        <TouchableOpacity onPress={onEdit} style={styles.editButton} hitSlop={platform.button.xs.hitSlop}>
           <Ionicons name="create" size={16} color={colors.primary} />
           <Text style={styles.editButtonText}>Edit</Text>
         </TouchableOpacity>
@@ -325,7 +326,7 @@ export default function ReviewSection({ navigation }: any) {
                 <Ionicons name="attach" size={20} color={colors.primary} style={styles.sectionIcon} />
                 <Text style={styles.sectionTitle}>Documents (9 Required)</Text>
               </View>
-              <TouchableOpacity onPress={() => navigation.navigate('documents')} style={styles.editButton}>
+              <TouchableOpacity onPress={() => navigation.navigate('documents')} style={styles.editButton} hitSlop={platform.button.xs.hitSlop}>
                 <Ionicons name="create" size={16} color={colors.primary} />
                 <Text style={styles.editButtonText}>Edit</Text>
               </TouchableOpacity>
@@ -352,7 +353,7 @@ export default function ReviewSection({ navigation }: any) {
                 <Ionicons name="attach" size={20} color={colors.primary} style={styles.sectionIcon} />
                 <Text style={styles.sectionTitle}>Documents (Optional)</Text>
               </View>
-              <TouchableOpacity onPress={() => navigation.navigate('documents')} style={styles.editButton}>
+              <TouchableOpacity onPress={() => navigation.navigate('documents')} style={styles.editButton} hitSlop={platform.button.xs.hitSlop}>
                 <Ionicons name="create" size={16} color={colors.primary} />
                 <Text style={styles.editButtonText}>Edit</Text>
               </TouchableOpacity>
@@ -464,7 +465,7 @@ export default function ReviewSection({ navigation }: any) {
                 <Ionicons name="attach" size={20} color={colors.primary} style={styles.sectionIcon} />
                 <Text style={styles.sectionTitle}>Documents (7 Mandatory)</Text>
               </View>
-              <TouchableOpacity onPress={() => navigation.navigate('documents')} style={styles.editButton}>
+              <TouchableOpacity onPress={() => navigation.navigate('documents')} style={styles.editButton} hitSlop={platform.button.xs.hitSlop}>
                 <Ionicons name="create" size={16} color={colors.primary} />
                 <Text style={styles.editButtonText}>Edit</Text>
               </TouchableOpacity>
@@ -558,17 +559,18 @@ const styles = StyleSheet.create(
   editButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: 8,
+    justifyContent: 'center',
+    minHeight: platform.button.xs.minHeight,
+    paddingHorizontal: platform.button.xs.paddingHorizontal,
+    borderRadius: platform.button.xs.borderRadius,
     backgroundColor: colors.background,
   },
   editButtonText: {
-    fontSize: platform.normalize.fontSize.caption,
-    lineHeight: platform.normalize.lineHeight.caption,
+    fontSize: platform.button.xs.fontSize,
+    lineHeight: platform.button.xs.lineHeight,
     color: colors.primary,
     marginLeft: spacing.xs,
-    fontWeight: '500',
+    fontWeight: platform.button.xs.fontWeight,
   },
   sectionContent: {
     paddingLeft: spacing.lg,
@@ -636,7 +638,7 @@ const styles = StyleSheet.create(
   checkbox: {
     width: 24,
     height: 24,
-    borderRadius: 6,
+    borderRadius: radius.xs,
     borderWidth: 2,
     borderColor: colors.border,
     marginRight: spacing.sm,
@@ -674,7 +676,7 @@ const styles = StyleSheet.create(
     alignItems: 'flex-start',
     padding: spacing.sm,
     backgroundColor: '#FEE2E2',
-    borderRadius: 12,
+    borderRadius: radius.md,
   },
   errorText: {
     flex: 1,
