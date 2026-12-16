@@ -3,6 +3,8 @@ interface NotificationCounts {
   pendingPayana: number;
   pendingProfessional: number;
   pendingSemiProfessional?: number;
+  pendingFormat1_1PUC?: number;
+  pendingFormat1_1Professional?: number;
   pendingHousePUC: number;
   pendingHousePayana: number;
   pendingHouseProfessional?: number;
@@ -12,6 +14,8 @@ interface NotificationCounts {
   pendingProfessionalRenewal?: number;
   pendingVisitPUC?: number;
   pendingVisitPayana?: number;
+  pendingVisitProfessional?: number;
+  pendingVisitSemiProfessional?: number;
 }
 
 export interface DashboardResponseDto {

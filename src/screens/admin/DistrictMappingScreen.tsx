@@ -26,6 +26,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { branchExecutiveMappingApi, MappingDropdownItem } from '@/api/admin/branchExecutiveMappingApi';
+import { volunteerDistrictMappingApi } from '@/api/admin/volunteerDistrictMappingApi';
 import AppFooter from '@/components/common/AppFooter';
 import EmptyState from '@/components/common/EmptyState';
 import AppTopBar from '@/components/layout/AppTopBar';
@@ -38,6 +39,8 @@ import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { safeGoBack } from '@/utils/navigateToDashboard';
 import { canAssignVolunteers } from '@/utils/roleUtils';
+
+type MappingMode = 'executive' | 'volunteer';
 
 interface ToastState {
   type: 'success' | 'error';
@@ -59,6 +62,7 @@ export default function DistrictMappingScreen() {
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
 
+  const [mappingMode, setMappingMode] = useState<MappingMode>('executive');
   const [userSelectedUserId, setUserSelectedUserId] = useState<number | null>(null);
   const [execSheetVisible, setExecSheetVisible] = useState(false);
   const [selectedDistricts, setSelectedDistricts] = useState<number[]>([]);
@@ -79,9 +83,18 @@ export default function DistrictMappingScreen() {
 
   // ── Queries ──────────────────────────────────────────────────────────────
 
+  const isVolunteerMode = mappingMode === 'volunteer';
+  const roleTitle = isVolunteerMode ? 'Volunteer' : 'Branch Executive';
+  const rolePlural = isVolunteerMode ? 'Volunteers' : 'Branch Executives';
+
   const formQuery = useQuery({
-    queryKey: branchExecutiveMappingApi.queryKeys.form,
-    queryFn: () => branchExecutiveMappingApi.getForm(),
+    queryKey: isVolunteerMode
+      ? volunteerDistrictMappingApi.queryKeys.setup
+      : branchExecutiveMappingApi.queryKeys.form,
+    queryFn: () =>
+      isVolunteerMode
+        ? volunteerDistrictMappingApi.getSetup()
+        : branchExecutiveMappingApi.getForm(),
     enabled: userCanAccess,
   });
 
@@ -120,8 +133,16 @@ export default function DistrictMappingScreen() {
   );
 
   const assignedQuery = useQuery({
-    queryKey: branchExecutiveMappingApi.queryKeys.assigned(selectedUserId ?? 0),
-    queryFn: () => branchExecutiveMappingApi.getAssigned(selectedUserId!),
+    queryKey: isVolunteerMode
+      ? volunteerDistrictMappingApi.queryKeys.assigned(selectedUserId ?? 0)
+      : branchExecutiveMappingApi.queryKeys.assigned(selectedUserId ?? 0),
+    queryFn: async () => {
+      if (isVolunteerMode) {
+        const res = await volunteerDistrictMappingApi.getAssigned(selectedUserId!);
+        return res.districtIds;
+      }
+      return branchExecutiveMappingApi.getAssigned(selectedUserId!);
+    },
     enabled: userCanAccess && selectedUserId !== null,
   });
 
@@ -151,9 +172,13 @@ export default function DistrictMappingScreen() {
 
   const assignMutation = useMutation({
     mutationFn: (vars: { userId: number; districtIds: number[] }) =>
-      branchExecutiveMappingApi.assign(vars.userId, vars.districtIds),
+      isVolunteerMode
+        ? volunteerDistrictMappingApi.assign(vars.userId, vars.districtIds)
+        : branchExecutiveMappingApi.assign(vars.userId, vars.districtIds),
     onSuccess: (res) => {
-      queryClient.invalidateQueries({ queryKey: ['branchExecutiveMapping'] });
+      queryClient.invalidateQueries({
+        queryKey: isVolunteerMode ? ['volunteerDistrictMapping'] : ['branchExecutiveMapping'],
+      });
       setDirty(false);
       setToast({
         type: 'success',
@@ -200,12 +225,21 @@ export default function DistrictMappingScreen() {
     setExecSheetVisible(false);
   };
 
+  const handleSwitchMode = (mode: MappingMode) => {
+    if (mode === mappingMode) return;
+    setMappingMode(mode);
+    setUserSelectedUserId(null);
+    setSelectedDistricts([]);
+    setDirty(false);
+    setToast(null);
+  };
+
   const handleSave = () => {
     if (selectedUserId === null) {
-      setToast({ type: 'error', message: 'Select a Branch Executive first.' });
+      setToast({ type: 'error', message: `Select a ${roleTitle} first.` });
       return;
     }
-    if (effectiveDistricts.length === 0) {
+    if (!isVolunteerMode && effectiveDistricts.length === 0) {
       setToast({ type: 'error', message: 'Select at least one district.' });
       return;
     }
@@ -226,7 +260,7 @@ export default function DistrictMappingScreen() {
 
   const canSubmit =
     selectedUserId !== null &&
-    effectiveDistricts.length > 0 &&
+    (isVolunteerMode || effectiveDistricts.length > 0) &&
     !assignedQuery.isLoading &&
     !assignMutation.isPending;
 
@@ -234,7 +268,7 @@ export default function DistrictMappingScreen() {
 
   if (!userCanAccess) {
     return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <AppTopBar onBackPress={() => safeGoBack(fallbackDashboard)} />
         <EmptyState
           icon="lock-closed-outline"
@@ -248,7 +282,7 @@ export default function DistrictMappingScreen() {
 
   if (formQuery.isLoading) {
     return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <AppTopBar onBackPress={() => safeGoBack(fallbackDashboard)} />
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
@@ -261,7 +295,7 @@ export default function DistrictMappingScreen() {
 
   if (formQuery.isError) {
     return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <AppTopBar onBackPress={() => safeGoBack(fallbackDashboard)} />
         <EmptyState
           icon="alert-circle-outline"
@@ -280,7 +314,7 @@ export default function DistrictMappingScreen() {
   // ── Main Render ──────────────────────────────────────────────────────────
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <AppTopBar onBackPress={() => safeGoBack(fallbackDashboard)} />
 
       {/* Page Title Header */}
@@ -290,12 +324,34 @@ export default function DistrictMappingScreen() {
         </View>
         <View style={styles.titleTextWrap}>
           <Text style={styles.headerTitle} numberOfLines={1}>
-            Branch Executive District Assignment
+            {roleTitle} District Assignment
           </Text>
           <Text style={styles.headerSubtitle}>
-            Select a Branch Executive and assign their districts
+            Select a {roleTitle} and assign their districts
           </Text>
         </View>
+      </View>
+
+      {/* Mode Switcher: Branch Executives / Volunteers */}
+      <View style={styles.modeBar}>
+        <TouchableOpacity
+          style={[styles.modeTab, !isVolunteerMode && styles.modeTabActive]}
+          onPress={() => handleSwitchMode('executive')}
+          activeOpacity={0.8}
+        >
+          <Text style={[styles.modeTabText, !isVolunteerMode && styles.modeTabTextActive]}>
+            Branch Executives
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.modeTab, isVolunteerMode && styles.modeTabActive]}
+          onPress={() => handleSwitchMode('volunteer')}
+          activeOpacity={0.8}
+        >
+          <Text style={[styles.modeTabText, isVolunteerMode && styles.modeTabTextActive]}>
+            Volunteers
+          </Text>
+        </TouchableOpacity>
       </View>
 
       {/* Inline Toast Banner */}
@@ -339,7 +395,7 @@ export default function DistrictMappingScreen() {
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionLabel}>
-              Select Branch Executive <Text style={styles.requiredMark}>*</Text>
+              Select {roleTitle} <Text style={styles.requiredMark}>*</Text>
             </Text>
           </View>
 
@@ -348,7 +404,7 @@ export default function DistrictMappingScreen() {
             onPress={() => setExecSheetVisible(true)}
             activeOpacity={0.8}
             accessibilityRole="button"
-            accessibilityLabel="Select Branch Executive"
+            accessibilityLabel={`Select ${roleTitle}`}
           >
             {selectedExecutive ? (
               <View style={styles.execAvatar}>
@@ -505,7 +561,7 @@ export default function DistrictMappingScreen() {
           <Text style={styles.footerSummaryText} numberOfLines={1}>
             {selectedExecutive
               ? `${selectedExecutive.Text} · ${effectiveDistricts.length} district${effectiveDistricts.length === 1 ? '' : 's'}`
-              : 'Select an executive to continue'}
+              : `Select a ${roleTitle.toLowerCase()} to continue`}
           </Text>
           {hasUnsavedChanges && (
             <View style={styles.unsavedPill}>
@@ -553,9 +609,9 @@ export default function DistrictMappingScreen() {
           <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
             <View style={styles.sheetHeader}>
               <View>
-                <Text style={styles.sheetTitle}>Select Branch Executive</Text>
+                <Text style={styles.sheetTitle}>Select {roleTitle}</Text>
                 <Text style={styles.sheetSubtitle}>
-                  {executives.length} executive{executives.length === 1 ? '' : 's'} available
+                  {executives.length} {rolePlural.toLowerCase()} available
                 </Text>
               </View>
               <TouchableOpacity
@@ -654,6 +710,38 @@ const styles = StyleSheet.create(
       fontSize: typography.small,
       color: colors.textSecondary,
       marginTop: 1,
+    },
+    modeBar: {
+      flexDirection: 'row',
+      backgroundColor: colors.card,
+      paddingHorizontal: spacing.md,
+      paddingBottom: spacing.sm,
+      gap: spacing.sm,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    modeTab: {
+      flex: 1,
+      minHeight: platform.button.sm.minHeight,
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.background,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: spacing.sm,
+    },
+    modeTabActive: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    modeTabText: {
+      fontSize: platform.normalize.fontSize.caption,
+      fontWeight: '600',
+      color: colors.textSecondary,
+    },
+    modeTabTextActive: {
+      color: '#FFFFFF',
     },
     toastBanner: {
       flexDirection: 'row',

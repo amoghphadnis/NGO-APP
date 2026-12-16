@@ -13,7 +13,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useDashboardQuery } from '@/hooks/api/useDashboardQuery';
-import type { DashboardResponseDto } from '@/types/dashboard';
 import AppFooter from '@/components/common/AppFooter';
 import EmptyState from '@/components/common/EmptyState';
 import AppTopBar from '@/components/layout/AppTopBar';
@@ -23,17 +22,8 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
-import { canViewApprovals } from '@/utils/roleUtils';
+import { buildNotificationItems, NotificationItem } from '@/utils/notificationItems';
 import { withInterFontStyles } from '@/theme/interFont';
-
-interface NotificationItem {
-  id: string;
-  icon: React.ComponentProps<typeof Ionicons>['name'];
-  title: string;
-  count: number;
-  route: string;
-  color: string;
-}
 
 const P_MANAGER_ROLES = ['Program Manager', 'Admin', 'Admin(CEO)'];
 
@@ -42,8 +32,6 @@ export default function NotificationsScreen() {
   const user = useAuthStore((state) => state.user);
 
   const isPManager = user ? P_MANAGER_ROLES.includes(user.Role) : false;
-  const isVolunteer = user?.Role === 'Volunteer';
-  const userCanViewApprovals = canViewApprovals(user?.Role);
 
   const {
     data,
@@ -53,143 +41,10 @@ export default function NotificationsScreen() {
     refetch: fetchNotifications,
   } = useDashboardQuery(isPManager ? 'pdashboard' : 'standard');
 
-  const notifications = useMemo(() => {
-    if (!data) return [];
-
-      const items: NotificationItem[] = [];
-
-      // Approval notifications — only roles with approval menus (web parity)
-      if (userCanViewApprovals) {
-        items.push(
-          {
-            id: 'pendingPUC',
-            icon: 'school-outline',
-            title: 'Pending PUC Approvals',
-            count: data.notifications?.pendingPUC ?? 0,
-            route: '/approval/puc',
-            color: colors.primary,
-          },
-          {
-            id: 'pendingPayana',
-            icon: 'bicycle-outline',
-            title: 'Pending Payana Approvals',
-            count: data.notifications?.pendingPayana ?? 0,
-            route: '/approval/payana',
-            color: colors.primary,
-          },
-          {
-            id: 'pendingProfessional',
-            icon: 'briefcase-outline',
-            title: 'Pending Professional Approvals',
-            count: data.notifications?.pendingProfessional ?? 0,
-            route: '/approval/professional',
-            color: colors.primary,
-          },
-          {
-            id: 'pendingSemiProfessional',
-            icon: 'book-outline',
-            title: 'Pending Semi Professional Approvals',
-            count: data.notifications?.pendingSemiProfessional ?? 0,
-            route: '/approval/semi-professional',
-            color: colors.primary,
-          },
-        );
-      }
-
-      // House-visit notifications — approvers go to approval grids,
-      // volunteers go to their student lists; other roles have no house-visit menu
-      if (userCanViewApprovals || isVolunteer) {
-        items.push(
-        {
-          id: 'pendingHousePUC',
-          icon: 'home-outline',
-          title: 'Pending PUC House Visits',
-          count: data.notifications?.pendingHousePUC ?? 0,
-          route: userCanViewApprovals ? '/approval/house-visit/puc' : '/volunteer/puc',
-          color: colors.warning,
-        },
-        {
-          id: 'pendingHousePayana',
-          icon: 'home-outline',
-          title: 'Pending Payana House Visits',
-          count: data.notifications?.pendingHousePayana ?? 0,
-          route: userCanViewApprovals ? '/approval/house-visit/payana' : '/volunteer/payana',
-          color: colors.warning,
-        },
-        {
-          id: 'pendingHouseProfessional',
-          icon: 'home-outline',
-          title: 'Pending Professional House Visits',
-          count: data.notifications?.pendingHouseProfessional ?? 0,
-          route: userCanViewApprovals ? '/approval/house-visit/professional' : '/volunteer/professional',
-          color: colors.warning,
-        },
-        {
-          id: 'pendingHouseSemiProfessional',
-          icon: 'home-outline',
-          title: 'Pending Semi Professional House Visits',
-          count: data.notifications?.pendingHouseSemiProfessional ?? 0,
-          route: userCanViewApprovals ? '/approval/house-visit/semi-professional' : '/volunteer/semi-professional',
-          color: colors.warning,
-        },
-        );
-      }
-
-      // Renewal-approval notifications — only roles with renewal-approval menus
-      if (userCanViewApprovals) {
-        items.push(
-          {
-            id: 'pendingPUCRenewal',
-            icon: 'refresh-outline',
-            title: 'Pending PUC Renewals',
-            count: data.notifications?.pendingPUCRenewal ?? 0,
-            route: '/approval/renewal-puc',
-            color: colors.warning,
-          },
-          {
-            id: 'pendingPayanaRenewal',
-            icon: 'refresh-outline',
-            title: 'Pending Payana Renewals',
-            count: data.notifications?.pendingPayanaRenewal ?? 0,
-            route: '/approval/renewal-payana',
-            color: colors.warning,
-          },
-          {
-            id: 'pendingProfessionalRenewal',
-            icon: 'refresh-outline',
-            title: 'Pending Professional Renewals',
-            count: data.notifications?.pendingProfessionalRenewal ?? 0,
-            route: '/approval/renewal-professional',
-            color: colors.warning,
-          },
-        );
-      }
-
-      // Visit-assignment notifications are Volunteer-specific
-      if (isVolunteer) {
-        const dashData = data as DashboardResponseDto;
-        items.push(
-          {
-            id: 'pendingVisitPUC',
-            icon: 'walk-outline',
-            title: 'Pending Visit Assignments (PUC)',
-            count: dashData.notifications?.pendingVisitPUC ?? 0,
-            route: '/volunteer/puc',
-            color: colors.error,
-          },
-          {
-            id: 'pendingVisitPayana',
-            icon: 'walk-outline',
-            title: 'Pending Visit Assignments (Payana)',
-            count: dashData.notifications?.pendingVisitPayana ?? 0,
-            route: '/volunteer/payana',
-            color: colors.error,
-          }
-        );
-      }
-
-    return items.filter((item) => item.count > 0);
-  }, [data, isVolunteer, userCanViewApprovals]);
+  const notifications = useMemo(
+    () => buildNotificationItems(data, user?.Role),
+    [data, user?.Role]
+  );
 
   const onRefresh = useCallback(() => {
     void fetchNotifications();
@@ -257,7 +112,8 @@ export default function NotificationsScreen() {
           keyExtractor={(item) => item.id}
           renderItem={renderNotification}
           ListEmptyComponent={renderEmpty}
-          ListFooterComponent={<AppFooter />}
+          ListFooterComponent={<AppFooter compact />}
+          ListFooterComponentStyle={styles.listFooter}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
           refreshControl={
@@ -307,8 +163,14 @@ const styles = StyleSheet.create(
     minWidth: 44,
   },
   listContent: {
+    flexGrow: 1,
     padding: spacing.md,
-    paddingBottom: spacing.xl,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
+    paddingTop: spacing.lg,
   },
   loadingContainer: {
     flex: 1,

@@ -210,8 +210,9 @@ export default function LoginScreen() {
                 Your data is secured with 256-bit encryption
               </Text>
             </View>
-
-            <AppFooter />
+          </View>
+          <View style={styles.footerWrap}>
+            <AppFooter compact />
           </View>
         </View>
       </ScrollView>
@@ -261,12 +262,17 @@ const styles = StyleSheet.create(
   },
   formSheet: {
     flex: 1,
+    justifyContent: 'space-between',
     backgroundColor: '#FFFFFF',
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
-    paddingBottom: spacing.lg,
+    paddingBottom: 0,
+  },
+  footerWrap: {
+    marginHorizontal: -spacing.lg,
+    marginTop: spacing.lg,
   },
   formInner: {
     width: '100%',

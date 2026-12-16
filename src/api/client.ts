@@ -119,6 +119,7 @@ const BEARER_REQUIRED_PATHS = [
   '/students/districts',
   '/students/areas',
   '/branch-executive-district-mapping',
+  '/volunteer-district-mapping',
   '/renewalpuc/list',
   '/renewalpuc/approve/',
   '/renewalpuc/reject/',

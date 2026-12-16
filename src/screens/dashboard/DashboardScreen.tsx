@@ -1,4 +1,5 @@
 import AppFooter from '@/components/common/AppFooter';
+import DashboardErrorCard from '@/components/common/DashboardErrorCard';
 import DashboardStatCard from '@/components/common/DashboardStatCard';
 import LogoutButton from '@/components/common/LogoutButton';
 import AppTopBar from '@/components/layout/AppTopBar';
@@ -13,7 +14,8 @@ import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { DashboardResponseDto } from '@/types/dashboard';
-import { canAssignVolunteers, canViewApprovals, formatRoleLabel } from '@/utils/roleUtils';
+import { getRoleNotificationTotal } from '@/utils/notificationItems';
+import { canAssignVolunteers, canViewApprovals, formatDisplayName, formatRoleLabel } from '@/utils/roleUtils';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useCallback } from 'react';
@@ -89,7 +91,7 @@ export default function DashboardScreen() {
     return dashboard?.notifications?.[field] ?? 0;
   };
 
-  const notificationCount = dashboard?.totalPending ?? 0;
+  const notificationCount = getRoleNotificationTotal(dashboard, user?.Role);
 
   const isVolunteer = user?.Role === 'Volunteer';
   const canOpenApprovals = canViewApprovals(user?.Role);
@@ -110,7 +112,7 @@ export default function DashboardScreen() {
   };
 
   const renderHeader = () => {
-    const userName = user?.UserName?.trim() || '—';
+    const userName = formatDisplayName(user?.UserName);
     const userInitials = getInitials(user?.UserName?.trim() || 'VP') || 'VP';
     const roleLabel = formatRoleLabel(user?.Role);
     const districtLabel = user?.District?.trim() || '—';
@@ -146,13 +148,10 @@ export default function DashboardScreen() {
       </View>
 
       {error && (
-        <View style={styles.errorCard}>
-          <Ionicons name="alert-circle-outline" size={20} color={colors.error} />
-          <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity onPress={() => void fetchDashboard()} style={styles.retryButton} activeOpacity={0.7} hitSlop={platform.button.xs.hitSlop}>
-            <Text style={styles.retryText}>Retry</Text>
-          </TouchableOpacity>
-        </View>
+        <DashboardErrorCard
+          message={error}
+          onRetry={() => void fetchDashboard()}
+        />
       )}
 
       {loading && !refreshing && (
@@ -196,12 +195,7 @@ export default function DashboardScreen() {
     );
   };
 
-  const renderFooter = () => (
-    <View style={styles.footerContainer}>
-      <AppFooter compact />
-      <Text style={styles.footerCopyright}>Copyright © Vidya Poshak 2026</Text>
-    </View>
-  );
+  const renderFooter = () => <AppFooter compact />;
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -222,6 +216,8 @@ export default function DashboardScreen() {
           renderItem={renderStatCard}
           numColumns={2}
           ListHeaderComponent={renderHeader}
+          ListFooterComponent={renderFooter}
+          ListFooterComponentStyle={styles.listFooter}
           columnWrapperStyle={styles.columnWrapper}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
@@ -235,9 +231,6 @@ export default function DashboardScreen() {
           }
           style={styles.flatList}
         />
-        
-        {/* Sticky Footer */}
-        {renderFooter()}
       </View>
 
       {/* Overlay Drawer */}
@@ -304,8 +297,14 @@ const styles = StyleSheet.create(
     position: 'relative',
   },
   listContent: {
+    flexGrow: 1,
     padding: spacing.md,
-    paddingBottom: spacing.xl,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
+    paddingTop: spacing.lg,
   },
   columnWrapper: {
     gap: spacing.sm,
@@ -446,36 +445,6 @@ const styles = StyleSheet.create(
     backgroundColor: colors.border,
     borderRadius: radius.md,
     opacity: 0.5,
-  },
-  errorCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FEF2F2',
-    borderWidth: 1,
-    borderColor: '#FECACA',
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.lg,
-    gap: spacing.sm,
-  },
-  errorText: {
-    flex: 1,
-    fontSize: platform.normalize.fontSize.body,
-    lineHeight: platform.normalize.lineHeight.body,
-    color: colors.error,
-  },
-  retryButton: {
-    minHeight: platform.button.xs.minHeight,
-    paddingHorizontal: platform.button.xs.paddingHorizontal,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.error,
-    borderRadius: platform.button.xs.borderRadius,
-  },
-  retryText: {
-    color: '#FFFFFF',
-    fontSize: platform.button.xs.fontSize,
-    fontWeight: platform.button.xs.fontWeight,
   },
   mainContent: {
     flex: 1,

@@ -400,11 +400,9 @@ export default function RegisterScreen() {
             />
             <Text style={styles.loginButtonText}>Login</Text>
           </TouchableOpacity>
-
-          <AppFooter />
-
-          {/* Footer */}
-          <Text style={styles.footer}>© Vidya Poshak 2026</Text>
+          </View>
+          <View style={styles.footerWrap}>
+            <AppFooter compact />
           </View>
         </View>
       </ScrollView>
@@ -468,8 +466,13 @@ const styles = StyleSheet.create(
     borderTopRightRadius: radius.md,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
+    paddingBottom: 0,
     minHeight: 200,
+    justifyContent: 'space-between',
+  },
+  footerWrap: {
+    marginHorizontal: -spacing.lg,
+    marginTop: spacing.lg,
   },
   formInner: {
     width: '100%',

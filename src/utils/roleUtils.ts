@@ -30,6 +30,16 @@ const ROLE_DISPLAY_LABELS: Record<string, string> = {
   'branch executives': 'Branch Executive',
 };
 
+/** Format a user display name in Title Case (e.g. "sham" -> "Sham"). */
+export function formatDisplayName(name?: string): string {
+  const trimmed = name?.trim();
+  if (!trimmed) return '—';
+  return trimmed
+    .split(/\s+/)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+    .join(' ');
+}
+
 /** Format a backend role string for UI display without altering API values. */
 export function formatRoleLabel(role?: string): string {
   const trimmed = role?.trim();

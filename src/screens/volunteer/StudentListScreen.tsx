@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
   RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -30,7 +29,6 @@ import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import {
-  District,
   StudentListQueryParams,
   StudentListViewModel,
   StudentType,
@@ -86,8 +84,6 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
   const [tab, setTab] = useState<VisitTab>('pending');
   const [searchText, setSearchText] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
-  const [selectedDistrictId, setSelectedDistrictId] = useState<number | undefined>();
-  const [showDistrictDropdown, setShowDistrictDropdown] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<StudentListViewModel | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -98,7 +94,6 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
 
   const queryParams: StudentListQueryParams = {
     ...(debouncedSearch && { search: debouncedSearch }),
-    ...(selectedDistrictId !== undefined && { districtId: selectedDistrictId }),
   };
 
   const {
@@ -132,47 +127,10 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
     refetchOnWindowFocus: false,
   });
 
-  const districtsQuery = useQuery({
-    queryKey:
-      studentType === 'professional'
-        ? professionalStudentApi.queryKeys.districts()
-        : studentType === 'payana'
-          ? payanaStudentApi.queryKeys.districts()
-          : studentType === 'semiProfessional'
-            ? semiProfessionalStudentApi.queryKeys.districts()
-            : pucStudentApi.queryKeys.districts(),
-    queryFn: () => {
-      if (studentType === 'professional') return professionalStudentApi.getDistricts();
-      if (studentType === 'payana') return payanaStudentApi.getDistricts();
-      if (studentType === 'semiProfessional') return semiProfessionalStudentApi.getDistricts();
-      return pucStudentApi.getDistricts();
-    },
-    staleTime: 10 * 60 * 1000,
-    refetchOnWindowFocus: false,
-  });
-
-  const districts: District[] = useMemo(
-    () => (districtsQuery.data?.length ? districtsQuery.data : data?.districts || []),
-    [districtsQuery.data, data?.districts]
+  const allStudents: StudentListViewModel[] = useMemo(
+    () => (data?.students ?? []).map((s) => mapToViewModel(s, studentType)),
+    [data?.students, studentType]
   );
-
-  // Temporary frontend safeguard: filter by selected district name (case-insensitive)
-  // until the backend /api/*-students/list endpoints honor ?districtId= for Volunteer requests.
-  const selectedDistrictName = useMemo(() => {
-    if (selectedDistrictId === undefined) return '';
-    return (
-      districts
-        .find((d) => d.districtID === selectedDistrictId)
-        ?.districtName?.trim()
-        .toLowerCase() ?? ''
-    );
-  }, [districts, selectedDistrictId]);
-
-  const allStudents: StudentListViewModel[] = useMemo(() => {
-    const mapped = (data?.students ?? []).map((s) => mapToViewModel(s, studentType));
-    if (!selectedDistrictName) return mapped;
-    return mapped.filter((s) => s.district.trim().toLowerCase() === selectedDistrictName);
-  }, [data?.students, studentType, selectedDistrictName]);
 
   const revisitStudents = useMemo(
     () => allStudents.filter((s) => isStudentRejected(s.approveStatus)),
@@ -254,11 +212,6 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
     }
   };
 
-  const handleDistrictSelect = (districtId: number | undefined) => {
-    setSelectedDistrictId(districtId);
-    setShowDistrictDropdown(false);
-  };
-
   const renderStudentCard = ({ item }: { item: StudentListViewModel }) => (
     <VolunteerStudentRow
       student={item}
@@ -279,24 +232,23 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
     <View style={styles.emptyContainer}>
       <Ionicons name="people-outline" size={48} color={colors.textSecondary} />
       <Text style={styles.emptyText}>
-        {searchText || selectedDistrictId !== undefined
-          ? 'No students found matching your filters'
+        {searchText
+          ? 'No students found matching your search'
           : activeTab === 'pending'
             ? 'No pending house visits'
             : activeTab === 'revisit'
               ? 'No students requiring revisit'
               : 'No visited students yet'}
       </Text>
-      {Boolean(searchText || selectedDistrictId !== undefined) && (
+      {Boolean(searchText) && (
         <TouchableOpacity
           style={styles.clearFiltersButton}
           onPress={() => {
             setSearchText('');
             setDebouncedSearch('');
-            setSelectedDistrictId(undefined);
           }}
         >
-          <Text style={styles.clearFiltersText}>Clear Filters</Text>
+          <Text style={styles.clearFiltersText}>Clear Search</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -327,7 +279,7 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
 
         <Text style={styles.pageHeading}>{title}</Text>
 
-        {/* Search & Filter Row */}
+        {/* Search Row */}
         <View style={styles.filterRow}>
           <View style={styles.searchContainer}>
             <Ionicons name="search" size={18} color={colors.textSecondary} style={styles.searchIcon} />
@@ -335,7 +287,7 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
               style={styles.searchInput}
               value={searchText}
               onChangeText={setSearchText}
-              placeholder="Enter student name"
+              placeholder="Search by student name"
               placeholderTextColor={colors.textSecondary}
               returnKeyType="search"
               onSubmitEditing={handleSearch}
@@ -344,71 +296,6 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
               <TouchableOpacity onPress={() => setSearchText('')} style={styles.clearButton}>
                 <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
               </TouchableOpacity>
-            )}
-          </View>
-
-          <View style={styles.dropdownContainer}>
-            <TouchableOpacity
-              style={styles.dropdownButton}
-              onPress={() => setShowDistrictDropdown(!showDistrictDropdown)}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.dropdownButtonText} numberOfLines={1}>
-                {selectedDistrictId
-                  ? districts.find((d) => d.districtID === selectedDistrictId)?.districtName || 'District'
-                  : 'All Districts'}
-              </Text>
-              <Ionicons
-                name={showDistrictDropdown ? 'chevron-up' : 'chevron-down'}
-                size={16}
-                color={colors.textPrimary}
-              />
-            </TouchableOpacity>
-
-            {showDistrictDropdown && districts.length > 0 && (
-              <View style={styles.dropdownMenu}>
-                <ScrollView
-                  style={styles.dropdownScroll}
-                  nestedScrollEnabled
-                  keyboardShouldPersistTaps="handled"
-                >
-                  <TouchableOpacity
-                    style={[
-                      styles.dropdownItem,
-                      selectedDistrictId === undefined && styles.dropdownItemActive,
-                    ]}
-                    onPress={() => handleDistrictSelect(undefined)}
-                  >
-                    <Text
-                      style={[
-                        styles.dropdownItemText,
-                        selectedDistrictId === undefined && styles.dropdownItemTextActive,
-                      ]}
-                    >
-                      All Districts
-                    </Text>
-                  </TouchableOpacity>
-                  {districts.map((district) => (
-                    <TouchableOpacity
-                      key={district.districtID}
-                      style={[
-                        styles.dropdownItem,
-                        selectedDistrictId === district.districtID && styles.dropdownItemActive,
-                      ]}
-                      onPress={() => handleDistrictSelect(district.districtID)}
-                    >
-                      <Text
-                        style={[
-                          styles.dropdownItemText,
-                          selectedDistrictId === district.districtID && styles.dropdownItemTextActive,
-                        ]}
-                      >
-                        {district.districtName}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </View>
             )}
           </View>
         </View>
@@ -543,61 +430,6 @@ const styles = StyleSheet.create(
   },
   clearButton: {
     padding: spacing.xs,
-  },
-  dropdownContainer: {
-    width: 144,
-    position: 'relative',
-  },
-  dropdownButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#FFFFFF',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: spacing.sm,
-    height: 44,
-  },
-  dropdownButtonText: {
-    fontSize: typography.body,
-    color: colors.textPrimary,
-    flex: 1,
-    marginRight: spacing.xs,
-  },
-  dropdownMenu: {
-    position: 'absolute',
-    top: 48,
-    left: 0,
-    right: 0,
-    backgroundColor: '#FFFFFF',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    ...platform.elevation.card,
-    maxHeight: 260,
-    overflow: 'hidden',
-    zIndex: 100,
-  },
-  dropdownScroll: {
-    maxHeight: 260,
-  },
-  dropdownItem: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.sm,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  dropdownItemActive: {
-    backgroundColor: colors.primary + '10',
-  },
-  dropdownItemText: {
-    fontSize: typography.body,
-    color: colors.textPrimary,
-  },
-  dropdownItemTextActive: {
-    color: colors.primary,
-    fontWeight: '500',
   },
   tabRow: {
     flexDirection: 'row',

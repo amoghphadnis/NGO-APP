@@ -1,4 +1,5 @@
 import AppFooter from '@/components/common/AppFooter';
+import DashboardErrorCard from '@/components/common/DashboardErrorCard';
 import DashboardStatCard from '@/components/common/DashboardStatCard';
 import LogoutButton, { confirmLogout } from '@/components/common/LogoutButton';
 import AppTopBar from '@/components/layout/AppTopBar';
@@ -12,7 +13,7 @@ import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { PDashboardResponseDto } from '@/types/dashboard';
-import { canAssignRoles, canAssignVolunteers, canManageSettings, canManageUsers, canViewApprovals, canViewDonors, formatRoleLabel, isAdminRole } from '@/utils/roleUtils';
+import { canAssignRoles, canAssignVolunteers, canManageSettings, canManageUsers, canViewApprovals, canViewDonors, formatDisplayName, formatRoleLabel, isAdminRole } from '@/utils/roleUtils';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
@@ -105,8 +106,8 @@ function DrawerSidebar({
     { icon: 'bicycle-outline',    label: 'Payana Student Approval',           badge: n?.pendingPayana ?? 0,                route: '/approval/payana' },
     { icon: 'briefcase-outline',  label: 'New Professional Approval',         badge: n?.pendingProfessional ?? 0,          route: '/approval/professional' },
     { icon: 'book-outline',       label: 'Semi Professional Approval',        badge: n?.pendingSemiProfessional ?? 0,      route: '/approval/semi-professional' },
-    { icon: 'document-outline',   label: 'Format 1.1 PUC Approval',           badge: 0,                                    route: '/approval/format11-puc' },
-    { icon: 'document-outline',   label: 'Format 1.1 Professional Approval',  badge: 0,                                    route: '/approval/format11-professional' },
+    { icon: 'document-outline',   label: 'Format 1.1 PUC Approval',           badge: n?.pendingFormat1_1PUC ?? 0,          route: '/approval/format11-puc' },
+    { icon: 'document-outline',   label: 'Format 1.1 Professional Approval',  badge: n?.pendingFormat1_1Professional ?? 0, route: '/approval/format11-professional' },
     { icon: 'home-outline',       label: 'PUC House Visit Approval',          badge: n?.pendingHousePUC ?? 0,              route: '/approval/house-visit/puc' },
     { icon: 'home-outline',       label: 'Payana House Visit Approval',       badge: n?.pendingHousePayana ?? 0,           route: '/approval/house-visit/payana' },
     { icon: 'home-outline',       label: 'Prof House Visit Approval',         badge: n?.pendingHouseProfessional ?? 0,     route: '/approval/house-visit/professional' },
@@ -154,7 +155,7 @@ function DrawerSidebar({
           </View>
           <View style={styles.drawerIdentity}>
             <Text style={styles.drawerName} numberOfLines={1}>
-              {user?.UserName ?? '—'}
+              {formatDisplayName(user?.UserName)}
             </Text>
             <Text style={styles.drawerMeta} numberOfLines={2}>
               {formatRoleLabel(user?.Role)} · Global View
@@ -278,6 +279,7 @@ function DrawerSidebar({
           </TouchableOpacity>
         </SafeAreaView>
       </Animated.View>
+      <AppFooter compact />
     </View>
   );
 }
@@ -369,7 +371,7 @@ export default function PDashboardScreen() {
               {formatRoleLabel(user?.Role)} Dashboard
             </Text>
             <Text style={styles.welcomeSub}>
-              Welcome, {user?.UserName ?? '—'}!  ·  Global View
+              Welcome, {formatDisplayName(user?.UserName)}!  ·  Global View
             </Text>
           </View>
           <LogoutButton onLogout={performLogout} />
@@ -377,13 +379,10 @@ export default function PDashboardScreen() {
       </View>
 
       {error && (
-        <View style={styles.errorCard}>
-          <Ionicons name="alert-circle-outline" size={20} color={colors.error} />
-          <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity onPress={() => void fetchDashboard()} style={styles.retryButton} activeOpacity={0.7} hitSlop={platform.button.xs.hitSlop}>
-            <Text style={styles.retryText}>Retry</Text>
-          </TouchableOpacity>
-        </View>
+        <DashboardErrorCard
+          message={error}
+          onRetry={() => void fetchDashboard()}
+        />
       )}
 
       {loading && !refreshing && (
@@ -401,9 +400,7 @@ export default function PDashboardScreen() {
   );
 
   const renderFooter = () => (
-    <View style={styles.footerContainer}>
-      {/* Admin / Admin(CEO): administration shortcuts below the pending stats,
-          matching the web admin dashboard which shows both. */}
+    <>
       {isAdmin && !loading && !error && (
         <View style={styles.adminSection}>
           <Text style={styles.sectionTitle}>Administration</Text>
@@ -416,9 +413,10 @@ export default function PDashboardScreen() {
           </View>
         </View>
       )}
-      <AppFooter compact />
-      <Text style={styles.footerCopyright}>Copyright © Vidya Poshak 2026</Text>
-    </View>
+      <View style={styles.footerWrap}>
+        <AppFooter compact />
+      </View>
+    </>
   );
 
   return (
@@ -438,6 +436,7 @@ export default function PDashboardScreen() {
           numColumns={2}
           ListHeaderComponent={renderHeader}
           ListFooterComponent={renderFooter}
+          ListFooterComponentStyle={styles.listFooter}
           columnWrapperStyle={styles.columnWrapper}
           contentContainerStyle={styles.listContent}
           showsVerticalScrollIndicator={false}
@@ -516,8 +515,17 @@ const styles = StyleSheet.create(
     justifyContent: 'center',
   },
   listContent: {
+    flexGrow: 1,
     padding: spacing.md,
-    paddingBottom: spacing.xl,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    paddingTop: spacing.lg,
+  },
+  footerWrap: {
+    marginHorizontal: -spacing.md,
+    paddingTop: spacing.lg,
   },
   columnWrapper: {
     gap: spacing.sm,
@@ -576,36 +584,6 @@ const styles = StyleSheet.create(
     backgroundColor: colors.border,
     borderRadius: radius.md,
     opacity: 0.5,
-  },
-  errorCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FEF2F2',
-    borderWidth: 1,
-    borderColor: '#FECACA',
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginBottom: spacing.lg,
-    gap: spacing.sm,
-  },
-  errorText: {
-    flex: 1,
-    fontSize: platform.normalize.fontSize.body,
-    lineHeight: platform.normalize.lineHeight.body,
-    color: colors.error,
-  },
-  retryButton: {
-    minHeight: platform.button.xs.minHeight,
-    paddingHorizontal: platform.button.xs.paddingHorizontal,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.error,
-    borderRadius: platform.button.xs.borderRadius,
-  },
-  retryText: {
-    color: '#FFFFFF',
-    fontSize: platform.button.xs.fontSize,
-    fontWeight: platform.button.xs.fontWeight,
   },
   mainContent: {
     flex: 1,
