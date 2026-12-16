@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 
-import { semiProfessionalEditApi } from '@/api/semiProfessionalEditApi';
+import { semiProfessionalEditApi } from '@/api/approval/semiProfessionalEditApi';
 import AppBottomSheetModal from '@/components/common/AppBottomSheetModal';
 import ModalSelectField from '@/components/common/ModalSelectField';
 import VPDatePickerField from '@/components/common/VPDatePickerField';

@@ -20,7 +20,7 @@ import {
   pucApprovalApi,
   resolveStudentMediaCandidates,
   resolveStudentMediaUrl,
-} from '@/api/pucApprovalApi';
+} from '@/api/approval/pucApprovalApi';
 
 // ── Mock the API client ──────────────────────────────────────────────────────
 

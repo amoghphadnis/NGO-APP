@@ -12,7 +12,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
 
-import { renewalPucApprovalApi } from '@/api/renewalPucApprovalApi';
+import { renewalPucApprovalApi } from '@/api/approval/renewalPucApprovalApi';
 import {
   normalizeApprovalStatus,
   parseNumericValue,

@@ -17,21 +17,21 @@ import { submitApplication } from '../submit';
 import { validatePayload } from '../validatePayload';
 
 // Mock the API modules
-jest.mock('@/api/professionalApi');
-jest.mock('@/api/pucApi');
-jest.mock('@/api/semiProfessionalApi');
-jest.mock('@/api/payanaApi');
-jest.mock('@/api/professionalFormat11Api');
-jest.mock('@/api/renewalPucApi');
-jest.mock('@/api/renewalProfessionalApi');
-jest.mock('@/api/renewalPayanaApi');
+jest.mock('@/api/forms/professionalApi');
+jest.mock('@/api/forms/pucApi');
+jest.mock('@/api/forms/semiProfessionalApi');
+jest.mock('@/api/forms/payanaApi');
+jest.mock('@/api/forms/professionalFormat11Api');
+jest.mock('@/api/forms/renewalPucApi');
+jest.mock('@/api/forms/renewalProfessionalApi');
+jest.mock('@/api/forms/renewalPayanaApi');
 
-import { createPayanaStudent } from '@/api/payanaApi';
-import { createPUCStudent } from '@/api/pucApi';
-import { createProfessionalFormat11Student } from '@/api/professionalFormat11Api';
-import { createRenewalPucStudent } from '@/api/renewalPucApi';
-import { createRenewalProfessionalStudent } from '@/api/renewalProfessionalApi';
-import { createRenewalPayanaStudent } from '@/api/renewalPayanaApi';
+import { createPayanaStudent } from '@/api/forms/payanaApi';
+import { createPUCStudent } from '@/api/forms/pucApi';
+import { createProfessionalFormat11Student } from '@/api/forms/professionalFormat11Api';
+import { createRenewalPucStudent } from '@/api/forms/renewalPucApi';
+import { createRenewalProfessionalStudent } from '@/api/forms/renewalProfessionalApi';
+import { createRenewalPayanaStudent } from '@/api/forms/renewalPayanaApi';
 
 function formDataKeys(payload: FormData): string[] {
   const anyFd = payload as any;

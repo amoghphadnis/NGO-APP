@@ -31,7 +31,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   format11PucApprovalApi,
   RawFormat11PucApprovalStudent,
-} from '@/api/format11PucApprovalApi';
+} from '@/api/approval/format11PucApprovalApi';
 import EditFormat11PucStudentModal from '@/components/approval/EditFormat11PucStudentModal';
 import Format11PucApprovalCard from '@/components/approval/Format11PucApprovalCard';
 import StudentDocumentsModal, {

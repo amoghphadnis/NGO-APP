@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 
-import { payanaEditApi } from '@/api/payanaEditApi';
+import { payanaEditApi } from '@/api/approval/payanaEditApi';
 import AppBottomSheetModal from '@/components/common/AppBottomSheetModal';
 import ModalSelectField from '@/components/common/ModalSelectField';
 import VPDatePickerField from '@/components/common/VPDatePickerField';

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -13,12 +14,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { houseVisitApi } from '@/api/houseVisitApi';
-import { houseVisitApprovalApis } from '@/api/houseVisitApprovalApi';
-import { payanaStudentApi } from '@/api/payanaStudentApi';
-import { professionalStudentApi } from '@/api/professionalStudentApi';
-import { pucStudentApi } from '@/api/pucStudentApi';
-import { semiProfessionalStudentApi } from '@/api/semiProfessionalStudentApi';
+import { houseVisitApi } from '@/api/forms/houseVisitApi';
+import { houseVisitApprovalApis } from '@/api/approval/houseVisitApprovalApi';
+import { payanaStudentApi } from '@/api/approval/payanaStudentApi';
+import { professionalStudentApi } from '@/api/approval/professionalStudentApi';
+import { pucStudentApi } from '@/api/approval/pucStudentApi';
+import { semiProfessionalStudentApi } from '@/api/approval/semiProfessionalStudentApi';
 import AppFooter from '@/components/common/AppFooter';
 import AppTopBar from '@/components/layout/AppTopBar';
 import StudentDetailModal from '@/components/student/StudentDetailModal';
@@ -366,41 +367,47 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
 
             {showDistrictDropdown && districts.length > 0 && (
               <View style={styles.dropdownMenu}>
-                <TouchableOpacity
-                  style={[
-                    styles.dropdownItem,
-                    selectedDistrictId === undefined && styles.dropdownItemActive,
-                  ]}
-                  onPress={() => handleDistrictSelect(undefined)}
+                <ScrollView
+                  style={styles.dropdownScroll}
+                  nestedScrollEnabled
+                  keyboardShouldPersistTaps="handled"
                 >
-                  <Text
-                    style={[
-                      styles.dropdownItemText,
-                      selectedDistrictId === undefined && styles.dropdownItemTextActive,
-                    ]}
-                  >
-                    All Districts
-                  </Text>
-                </TouchableOpacity>
-                {districts.map((district) => (
                   <TouchableOpacity
-                    key={district.districtID}
                     style={[
                       styles.dropdownItem,
-                      selectedDistrictId === district.districtID && styles.dropdownItemActive,
+                      selectedDistrictId === undefined && styles.dropdownItemActive,
                     ]}
-                    onPress={() => handleDistrictSelect(district.districtID)}
+                    onPress={() => handleDistrictSelect(undefined)}
                   >
                     <Text
                       style={[
                         styles.dropdownItemText,
-                        selectedDistrictId === district.districtID && styles.dropdownItemTextActive,
+                        selectedDistrictId === undefined && styles.dropdownItemTextActive,
                       ]}
                     >
-                      {district.districtName}
+                      All Districts
                     </Text>
                   </TouchableOpacity>
-                ))}
+                  {districts.map((district) => (
+                    <TouchableOpacity
+                      key={district.districtID}
+                      style={[
+                        styles.dropdownItem,
+                        selectedDistrictId === district.districtID && styles.dropdownItemActive,
+                      ]}
+                      onPress={() => handleDistrictSelect(district.districtID)}
+                    >
+                      <Text
+                        style={[
+                          styles.dropdownItemText,
+                          selectedDistrictId === district.districtID && styles.dropdownItemTextActive,
+                        ]}
+                      >
+                        {district.districtName}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
               </View>
             )}
           </View>
@@ -568,9 +575,12 @@ const styles = StyleSheet.create(
     borderWidth: 1,
     borderColor: colors.border,
     ...platform.elevation.card,
-    maxHeight: 200,
+    maxHeight: 260,
     overflow: 'hidden',
     zIndex: 100,
+  },
+  dropdownScroll: {
+    maxHeight: 260,
   },
   dropdownItem: {
     paddingHorizontal: spacing.sm,

@@ -1,6 +1,6 @@
 import { Alert } from 'react-native';
 
-import { checkDuplicate } from '@/api/applicationStatusApi';
+import { checkDuplicate } from '@/api/dashboard/applicationStatusApi';
 import { FormType } from '@/forms/shared/types';
 
 const PROGRAM_LABELS: Record<FormType, string> = {

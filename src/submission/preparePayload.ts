@@ -1,4 +1,4 @@
-import { MAX_TOTAL_UPLOAD_BYTES } from '@/constants/formOptions';
+import { MAX_TOTAL_UPLOAD_BYTES } from '@/config/formOptions';
 import { payanaMapper } from '@/forms/payana/mapper';
 import { professionalMapper } from '@/forms/professional/mapper';
 import { pucMapper } from '@/forms/puc/mapper';

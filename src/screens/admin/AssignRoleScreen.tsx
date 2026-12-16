@@ -25,7 +25,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { assignRoleApi } from '@/api/assignRoleApi';
+import { assignRoleApi } from '@/api/admin/assignRoleApi';
 import AppFooter from '@/components/common/AppFooter';
 import ModalSelectField from '@/components/common/ModalSelectField';
 import VPInputField from '@/components/common/VPInputField';

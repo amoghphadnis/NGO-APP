@@ -32,7 +32,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   professionalFormat11ApprovalApi,
   RawProfessionalFormat11ApprovalStudent,
-} from '@/api/professionalFormat11ApprovalApi';
+} from '@/api/approval/professionalFormat11ApprovalApi';
 import EditFormat11ProfessionalStudentModal from '@/components/approval/EditFormat11ProfessionalStudentModal';
 import Format11ProfessionalApprovalCard from '@/components/approval/Format11ProfessionalApprovalCard';
 import StudentDocumentsModal, {

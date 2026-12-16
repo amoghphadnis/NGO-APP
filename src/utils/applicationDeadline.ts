@@ -7,11 +7,11 @@
  * application form stays open.
  */
 
-import { applicationSettingsApi } from '@/api/applicationSettingsApi';
-import { getPayanaDropdowns } from '@/api/payanaApi';
-import { getProfessionalDropdowns } from '@/api/professionalApi';
-import { getPUCDropdowns } from '@/api/pucApi';
-import { getSemiProfessionalDropdowns } from '@/api/semiProfessionalApi';
+import { applicationSettingsApi } from '@/api/admin/applicationSettingsApi';
+import { getPayanaDropdowns } from '@/api/forms/payanaApi';
+import { getProfessionalDropdowns } from '@/api/forms/professionalApi';
+import { getPUCDropdowns } from '@/api/forms/pucApi';
+import { getSemiProfessionalDropdowns } from '@/api/forms/semiProfessionalApi';
 import type { HomeFormType } from '@/config/homeSections';
 
 export type ProgramKey = 'professional' | 'puc' | 'semiProfessional' | 'payana' | 'newStudent';

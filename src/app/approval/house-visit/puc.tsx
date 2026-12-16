@@ -1,4 +1,4 @@
-import { pucHouseVisitApprovalApi } from '@/api/houseVisitApprovalApi';
+import { pucHouseVisitApprovalApi } from '@/api/approval/houseVisitApprovalApi';
 import HouseVisitApprovalListScreen from '@/screens/approval/HouseVisitApprovalListScreen';
 
 export default function PucHouseVisitApprovalScreen() {

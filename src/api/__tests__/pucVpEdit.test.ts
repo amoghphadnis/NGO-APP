@@ -7,7 +7,7 @@
  * 3. POST /edit-vp-student/puc/{id}/update (multipart FormData partial text + 7 files)
  */
 
-import { pucVpEditApi } from '@/api/pucVpEditApi';
+import { pucVpEditApi } from '@/api/approval/pucVpEditApi';
 
 jest.mock('@/api/client', () => ({
   __esModule: true,

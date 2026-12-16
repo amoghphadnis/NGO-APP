@@ -23,7 +23,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Donor, donorApi } from '@/api/donorApi';
+import { Donor, donorApi } from '@/api/admin/donorApi';
 import AppFooter from '@/components/common/AppFooter';
 import VPInputField from '@/components/common/VPInputField';
 import AppTopBar from '@/components/layout/AppTopBar';

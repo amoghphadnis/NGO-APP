@@ -24,7 +24,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { semiProfessionalCoursesApi } from '@/api/semiProfessionalCoursesApi';
+import { semiProfessionalCoursesApi } from '@/api/admin/semiProfessionalCoursesApi';
 import AppFooter from '@/components/common/AppFooter';
 import VPInputField from '@/components/common/VPInputField';
 import AppTopBar from '@/components/layout/AppTopBar';

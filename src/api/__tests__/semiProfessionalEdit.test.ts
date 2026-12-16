@@ -7,7 +7,7 @@
  * 3. POST /semi-professional-students/{id}/update (multipart FormData partial text + *Path files)
  */
 
-import { semiProfessionalEditApi } from '@/api/semiProfessionalEditApi';
+import { semiProfessionalEditApi } from '@/api/approval/semiProfessionalEditApi';
 
 jest.mock('@/api/client', () => ({
   __esModule: true,

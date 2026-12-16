@@ -9,7 +9,7 @@
  * - DELETE /semi-professional-courses/delete/{id}
  */
 
-import { semiProfessionalCoursesApi } from '@/api/semiProfessionalCoursesApi';
+import { semiProfessionalCoursesApi } from '@/api/admin/semiProfessionalCoursesApi';
 
 jest.mock('@/api/client', () => ({
   __esModule: true,

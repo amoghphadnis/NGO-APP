@@ -1,4 +1,4 @@
-import { semiProfessionalHouseVisitApprovalApi } from '@/api/houseVisitApprovalApi';
+import { semiProfessionalHouseVisitApprovalApi } from '@/api/approval/houseVisitApprovalApi';
 import HouseVisitApprovalListScreen from '@/screens/approval/HouseVisitApprovalListScreen';
 
 export default function SemiProfessionalHouseVisitApprovalScreen() {

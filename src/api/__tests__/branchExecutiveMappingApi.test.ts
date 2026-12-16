@@ -7,7 +7,7 @@
  * - GET  /branch-executive-district-mapping/assigned-districts/{userId}
  */
 
-import { branchExecutiveMappingApi } from '@/api/branchExecutiveMappingApi';
+import { branchExecutiveMappingApi } from '@/api/admin/branchExecutiveMappingApi';
 
 jest.mock('@/api/client', () => ({
   __esModule: true,

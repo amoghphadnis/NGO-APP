@@ -1,4 +1,4 @@
-import { MAX_TOTAL_UPLOAD_BYTES } from '@/constants/formOptions';
+import { MAX_TOTAL_UPLOAD_BYTES } from '@/config/formOptions';
 
 /**
  * Sums the byte size of every attached file in a form's `documents` section.

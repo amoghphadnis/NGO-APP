@@ -72,3 +72,38 @@ Meanwhile, `GET /api/puc-students/districts` and `GET /api/semi-professional-stu
 - [ ] Combining `?districtId=<id>&search=<name>` applies both filters simultaneously.
 - [ ] Admin users continue to see and filter all students across all districts.
 - [ ] Once deployed and verified, the temporary client-side filter in `src/screens/volunteer/StudentListScreen.tsx` can be removed.
+
+---
+
+## 2. Dashboard Pending Approval Counts Do Not Match Approval Grid `/list` Endpoints
+
+### Summary
+For **Program Manager** (and other global-view roles), the pending counts returned by `GET /api/welcome-dashboard/admin-notifications` do not match the actual pending records returned by the corresponding approval grid `/list` endpoints.
+
+### Affected Endpoints
+1. **Dashboard:** `GET /api/welcome-dashboard/admin-notifications` (`notifications.pendingPUC`, `notifications.pendingSemiProfessional`, etc.)
+2. **PUC Approval Grid:**
+   - `GET /api/student-approval-grid/list`
+   - `GET /api/student-approval-grid/import-grid`
+3. **Semi Professional Approval Grid:**
+   - `GET /api/semi-professional-student-approval/list`
+   - `GET /api/semi-professional-student-approval/import-grid`
+
+### Observed Behavior (Verified Against Live API)
+Logged in as Program Manager (`sudha@gmail.com`):
+
+| Program | Dashboard (`admin-notifications`) | Approval List (`.../list`) | Imported Grid (`.../import-grid`) |
+| :--- | :--- | :--- | :--- |
+| **PUC** | `pendingPUC`: **6** | **5** pending (`''`), 9 Approved, 2 Rejected (16 total) | **380** pending (`''`), 5 Approved (385 total) |
+| **Semi Professional** | `pendingSemiProfessional`: **19** | **10** pending (`null`), 4 Approved (14 total) | **27** pending (`null`), 2 Rejected (29 total) |
+
+* The frontend renders `notifications.pendingPUC` (`6`) and `notifications.pendingSemiProfessional` (`19`) verbatim on the dashboard (`PublicDashboardScreen.tsx`), and renders the `/list` rows verbatim on the approval screens (`PucApprovalListScreen.tsx`, `SemiProfessionalApprovalScreen.tsx`) with no extra client-side filtering on initial load.
+* The dashboard count query is including records (e.g., inactive/deleted rows, a different academic year, or a mismatched `WHERE` condition) that the `/list` endpoints exclude.
+
+### Expected Backend Behavior
+1. Align the `pendingPUC`, `pendingSemiProfessional` (and any sibling program counts) in `GET /api/welcome-dashboard/admin-notifications` (and `/api/welcome-dashboard/notifications` if applicable) with the exact `WHERE` clause / active-record filters used by each program's `/list` endpoint.
+
+### Verification Checklist for Backend
+- [ ] `notifications.pendingPUC` from `GET /api/welcome-dashboard/admin-notifications` equals the count of pending records in `GET /api/student-approval-grid/list`.
+- [ ] `notifications.pendingSemiProfessional` from `GET /api/welcome-dashboard/admin-notifications` equals the count of pending records in `GET /api/semi-professional-student-approval/list`.
+- [ ] Same parity verified for Payana, New Professional, House Visit, and Renewal pending counts.

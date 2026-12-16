@@ -23,7 +23,7 @@ import {
   professionalVolunteerAssignmentApi,
   pucVolunteerAssignmentApi,
   semiProfessionalVolunteerAssignmentApi,
-} from '../volunteerAssignmentApi';
+} from '../admin/volunteerAssignmentApi';
 
 const mockGet = api.get as jest.MockedFunction<typeof api.get>;
 const mockPost = api.post as jest.MockedFunction<typeof api.post>;

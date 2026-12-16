@@ -12,7 +12,7 @@ import {
   View,
 } from 'react-native';
 
-import { professionalVpEditApi } from '@/api/professionalVpEditApi';
+import { professionalVpEditApi } from '@/api/approval/professionalVpEditApi';
 import AppBottomSheetModal from '@/components/common/AppBottomSheetModal';
 import ModalSelectField from '@/components/common/ModalSelectField';
 import VPDatePickerField from '@/components/common/VPDatePickerField';

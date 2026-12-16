@@ -8,14 +8,14 @@
  * - Query key shapes for React Query
  */
 
-import { professionalApprovalApi } from '@/api/professionalApprovalApi';
-import { semiProfessionalApprovalApi } from '@/api/semiProfessionalApprovalApi';
-import { payanaApprovalApi } from '@/api/payanaApprovalApi';
-import { payanaEditApi } from '@/api/payanaEditApi';
-import { format11PucApprovalApi } from '@/api/format11PucApprovalApi';
-import { pucEditApi } from '@/api/pucEditApi';
-import { professionalFormat11ApprovalApi } from '@/api/professionalFormat11ApprovalApi';
-import { professionalVpEditApi } from '@/api/professionalVpEditApi';
+import { professionalApprovalApi } from '@/api/approval/professionalApprovalApi';
+import { semiProfessionalApprovalApi } from '@/api/approval/semiProfessionalApprovalApi';
+import { payanaApprovalApi } from '@/api/approval/payanaApprovalApi';
+import { payanaEditApi } from '@/api/approval/payanaEditApi';
+import { format11PucApprovalApi } from '@/api/approval/format11PucApprovalApi';
+import { pucEditApi } from '@/api/approval/pucEditApi';
+import { professionalFormat11ApprovalApi } from '@/api/approval/professionalFormat11ApprovalApi';
+import { professionalVpEditApi } from '@/api/approval/professionalVpEditApi';
 
 jest.mock('@/api/client', () => {
   const mockGet = jest.fn();

@@ -14,7 +14,8 @@ interface DashboardStatCardProps {
   subtitle?: string;
   count?: number;
   loading?: boolean;
-  onPress: () => void;
+  readOnly?: boolean;
+  onPress?: () => void;
 }
 
 /** 2-column dashboard metric/action card with top icon well and aligned chevron. */
@@ -24,9 +25,11 @@ export default function DashboardStatCard({
   subtitle,
   count,
   loading = false,
+  readOnly = false,
   onPress,
 }: DashboardStatCardProps) {
   const hasCount = count !== undefined;
+  const isInteractive = !readOnly && typeof onPress === 'function';
   const isHighlighted = !hasCount || loading || count > 0;
   const resolvedSubtitle =
     subtitle ??
@@ -38,16 +41,8 @@ export default function DashboardStatCard({
           : 'All caught up'
       : undefined);
 
-  return (
-    <TouchableOpacity
-      style={styles.card}
-      onPress={onPress}
-      activeOpacity={0.75}
-      accessibilityRole="button"
-      accessibilityLabel={
-        hasCount ? `${title}, ${loading ? 'loading' : count} ${resolvedSubtitle ?? ''}` : title
-      }
-    >
+  const content = (
+    <>
       <View style={styles.topRow}>
         <View style={[styles.iconWell, isHighlighted ? styles.iconWellActive : styles.iconWellMuted]}>
           <Ionicons
@@ -56,7 +51,13 @@ export default function DashboardStatCard({
             color={isHighlighted ? colors.primary : colors.textSecondary}
           />
         </View>
-        <Ionicons name="chevron-forward" size={16} color={colors.textSubtitle} />
+        {isInteractive ? (
+          <Ionicons name="chevron-forward" size={16} color={colors.textSubtitle} />
+        ) : (
+          <View style={styles.readOnlyBadge}>
+            <Text style={styles.readOnlyText}>Read only</Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.body}>
@@ -77,6 +78,30 @@ export default function DashboardStatCard({
           </Text>
         ) : null}
       </View>
+    </>
+  );
+
+  const label = hasCount
+    ? `${title}, ${loading ? 'loading' : count} ${resolvedSubtitle ?? ''}${isInteractive ? '' : ', read only'}`
+    : `${title}${isInteractive ? '' : ', read only'}`;
+
+  if (!isInteractive) {
+    return (
+      <View style={styles.card} accessibilityRole="text" accessibilityLabel={label}>
+        {content}
+      </View>
+    );
+  }
+
+  return (
+    <TouchableOpacity
+      style={styles.card}
+      onPress={onPress}
+      activeOpacity={0.75}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
+      {content}
     </TouchableOpacity>
   );
 }
@@ -147,5 +172,17 @@ const styles = StyleSheet.create(
     lineHeight: platform.normalize.lineHeight.small,
     color: colors.textSecondary,
     marginTop: 2,
+  },
+  readOnlyBadge: {
+    backgroundColor: '#F3F4F6',
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.xs + 2,
+    paddingVertical: 2,
+  },
+  readOnlyText: {
+    fontSize: platform.normalize.fontSize.micro,
+    lineHeight: platform.normalize.lineHeight.micro,
+    color: colors.textSecondary,
+    fontWeight: '500',
   },
 }));

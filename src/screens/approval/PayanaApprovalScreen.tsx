@@ -29,7 +29,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { payanaApprovalApi } from '@/api/payanaApprovalApi';
+import { payanaApprovalApi } from '@/api/approval/payanaApprovalApi';
 import EditPayanaStudentModal from '@/components/approval/EditPayanaStudentModal';
 import PayanaApprovalCard, { PayanaCardRecord } from '@/components/approval/PayanaApprovalCard';
 import StudentDocumentsModal, { StudentDocumentItem } from '@/components/approval/StudentDocumentsModal';

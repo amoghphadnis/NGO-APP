@@ -5,17 +5,17 @@ import {
   fetchApplicationDeadlines,
   deadlineKeyFor,
 } from '@/utils/applicationDeadline';
-import { applicationSettingsApi } from '@/api/applicationSettingsApi';
-import { getProfessionalDropdowns } from '@/api/professionalApi';
-import { getPUCDropdowns } from '@/api/pucApi';
-import { getSemiProfessionalDropdowns } from '@/api/semiProfessionalApi';
-import { getPayanaDropdowns } from '@/api/payanaApi';
+import { applicationSettingsApi } from '@/api/admin/applicationSettingsApi';
+import { getProfessionalDropdowns } from '@/api/forms/professionalApi';
+import { getPUCDropdowns } from '@/api/forms/pucApi';
+import { getSemiProfessionalDropdowns } from '@/api/forms/semiProfessionalApi';
+import { getPayanaDropdowns } from '@/api/forms/payanaApi';
 
-jest.mock('@/api/applicationSettingsApi');
-jest.mock('@/api/professionalApi');
-jest.mock('@/api/pucApi');
-jest.mock('@/api/semiProfessionalApi');
-jest.mock('@/api/payanaApi');
+jest.mock('@/api/admin/applicationSettingsApi');
+jest.mock('@/api/forms/professionalApi');
+jest.mock('@/api/forms/pucApi');
+jest.mock('@/api/forms/semiProfessionalApi');
+jest.mock('@/api/forms/payanaApi');
 
 describe('applicationDeadline utils', () => {
   beforeEach(() => {

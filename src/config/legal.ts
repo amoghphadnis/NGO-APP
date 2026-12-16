@@ -1,4 +1,4 @@
-import { PRIVACY_CONTENT, TERMS_CONTENT } from '@/constants/legalContent';
+import { PRIVACY_CONTENT, TERMS_CONTENT } from '@/config/legalContent';
 
 export type LegalDocumentType = 'privacy' | 'terms';
 

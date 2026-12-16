@@ -1,4 +1,4 @@
-import { payanaHouseVisitApprovalApi } from '@/api/houseVisitApprovalApi';
+import { payanaHouseVisitApprovalApi } from '@/api/approval/houseVisitApprovalApi';
 import HouseVisitApprovalListScreen from '@/screens/approval/HouseVisitApprovalListScreen';
 
 export default function PayanaHouseVisitApprovalScreen() {

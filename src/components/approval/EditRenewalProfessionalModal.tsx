@@ -5,7 +5,7 @@ import { Alert } from 'react-native';
 import {
   renewalProfessionalEditApi,
   RenewalProfessionalUpdateRequest,
-} from '@/api/renewalProfessionalEditApi';
+} from '@/api/approval/renewalProfessionalEditApi';
 import {
   RenewalDocUploadRow,
   RenewalEditModalSheet,

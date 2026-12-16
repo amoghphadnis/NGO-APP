@@ -27,7 +27,7 @@ import {
   StudentTrackingCategory,
   TrackedStudentRow,
   studentTrackingApi,
-} from '@/api/studentTrackingApi';
+} from '@/api/admin/studentTrackingApi';
 import AppFooter from '@/components/common/AppFooter';
 import ModalSelectField from '@/components/common/ModalSelectField';
 import AppTopBar from '@/components/layout/AppTopBar';

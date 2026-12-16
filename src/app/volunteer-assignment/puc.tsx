@@ -3,7 +3,7 @@
  * Route: /volunteer-assignment/puc
  */
 
-import { pucVolunteerAssignmentApi } from '@/api/volunteerAssignmentApi';
+import { pucVolunteerAssignmentApi } from '@/api/admin/volunteerAssignmentApi';
 import VolunteerAssignmentScreen from '@/screens/volunteer/VolunteerAssignmentScreen';
 
 export default function VolunteerAssignmentPUCScreen() {

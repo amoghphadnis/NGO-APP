@@ -1,6 +1,6 @@
 import api, { ApiError } from '@/api/client';
-import { createPayanaStudent } from '@/api/payanaApi';
-import { createRenewalPayanaStudent, getPayanaRenewalDropdowns } from '@/api/renewalPayanaApi';
+import { createPayanaStudent } from '@/api/forms/payanaApi';
+import { createRenewalPayanaStudent, getPayanaRenewalDropdowns } from '@/api/forms/renewalPayanaApi';
 import { appendFileToFormData } from '@/submission/attachFiles';
 
 jest.mock('@/api/client', () => {

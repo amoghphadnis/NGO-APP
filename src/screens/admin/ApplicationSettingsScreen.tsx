@@ -27,7 +27,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
     applicationSettingsApi,
     ApplicationSetting,
-} from '@/api/applicationSettingsApi';
+} from '@/api/admin/applicationSettingsApi';
 import AppFooter from '@/components/common/AppFooter';
 import VPInputField from '@/components/common/VPInputField';
 import AppTopBar from '@/components/layout/AppTopBar';

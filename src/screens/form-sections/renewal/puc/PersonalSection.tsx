@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { getRenewalPucDropdowns } from '@/api/renewalPucApi';
+import { getRenewalPucDropdowns } from '@/api/forms/renewalPucApi';
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import ModalSelectField, { Option } from '@/components/common/ModalSelectField';
