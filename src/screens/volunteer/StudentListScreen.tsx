@@ -377,8 +377,8 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
             />
           )}
         </View>
-        <AppFooter compact />
       </View>
+      <AppFooter compact />
     </SafeAreaView>
   );
 }
@@ -391,7 +391,8 @@ const styles = StyleSheet.create(
   },
   body: {
     flex: 1,
-    padding: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
   },
   pageHeading: {
     fontSize: typography.h1,
