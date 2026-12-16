@@ -149,7 +149,7 @@ export default function AssignRoleScreen() {
 
   if (!userCanAssign) {
     return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
         <View style={styles.centerContainer}>
           <Ionicons name="lock-closed-outline" size={48} color={colors.textSecondary} />
@@ -164,7 +164,7 @@ export default function AssignRoleScreen() {
 
   if (usersQuery.isLoading || rolesQuery.isLoading) {
     return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
         <View style={styles.centerContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
@@ -177,7 +177,7 @@ export default function AssignRoleScreen() {
 
   if (usersQuery.isError || rolesQuery.isError) {
     return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
         <View style={styles.centerContainer}>
           <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
@@ -196,7 +196,7 @@ export default function AssignRoleScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
       <View style={styles.header}>
         <View style={styles.headerRow}>

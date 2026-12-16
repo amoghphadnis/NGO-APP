@@ -192,7 +192,7 @@ export default function StudentTrackingScreen() {
 
   if (!userIsAdmin) {
     return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
         <View style={styles.centerContainer}>
           <Ionicons name="lock-closed-outline" size={48} color={colors.textSecondary} />
@@ -206,7 +206,7 @@ export default function StudentTrackingScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <AppTopBar onBackPress={() => safeGoBack('/pdashboard')} />
       <View style={styles.header}>
         <View style={styles.headerRow}>

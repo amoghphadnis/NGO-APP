@@ -291,7 +291,8 @@ const styles = StyleSheet.create(
     flex: 1,
   },
   content: {
-    paddingBottom: spacing.xl,
+    flexGrow: 1,
+    paddingBottom: 0,
   },
 
   // Hero

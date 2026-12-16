@@ -14,8 +14,9 @@ import VPInputField from "./VPInputField";
 
 import { colors } from "@/theme/colors";
 import { withInterFontStyles } from "@/theme/interFont";
+import { platform } from "@/theme/platform";
+import { radius } from "@/theme/radius";
 import { spacing } from "@/theme/spacing";
-import { platform } from "@/theme/platform"; 
 
 export type Option<T extends string | number> = {
   label: string;
@@ -91,6 +92,7 @@ export default function ModalSelectField<T extends string | number>({
         visible={visible}
         animationType="fade"
         statusBarTranslucent
+        onRequestClose={() => setVisible(false)}
       >
         <TouchableOpacity
           activeOpacity={1}
@@ -101,30 +103,50 @@ export default function ModalSelectField<T extends string | number>({
             activeOpacity={1}
             style={styles.modalContainer}
           >
-            <Text style={styles.modalTitle}>
-              {modalTitle || label}
-            </Text>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>
+                {modalTitle || label}
+              </Text>
+              <TouchableOpacity
+                onPress={() => setVisible(false)}
+                hitSlop={8}
+                accessibilityRole="button"
+                accessibilityLabel="Close"
+              >
+                <Ionicons name="close" size={20} color={colors.textSecondary} />
+              </TouchableOpacity>
+            </View>
 
             <ScrollView style={styles.optionsList} nestedScrollEnabled>
-              {options.map((option) => {
-                const isSelected =
-                  option.value === value;
+              {options.map((option, idx) => {
+                const isSelected = option.value === value;
+                const isLast = idx === options.length - 1;
 
                 return (
                   <TouchableOpacity
                     key={option.value}
-                    style={styles.optionRow}
-                    onPress={() =>
-                      handleSelect(option.value)
-                    }
+                    style={[
+                      styles.optionRow,
+                      isSelected && styles.optionRowSelected,
+                      isLast && styles.optionRowLast,
+                    ]}
+                    onPress={() => handleSelect(option.value)}
+                    activeOpacity={0.7}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
                   >
-                    <Text style={styles.optionText}>
+                    <Text
+                      style={[
+                        styles.optionText,
+                        isSelected && styles.optionTextSelected,
+                      ]}
+                    >
                       {option.label}
                     </Text>
 
                     {isSelected && (
                       <Ionicons
-                        name="checkmark"
+                        name="checkmark-circle"
                         size={20}
                         color={colors.primary}
                       />
@@ -147,16 +169,20 @@ const styles = StyleSheet.create(
   },
     modalOverlay: {
       flex: 1,
-      backgroundColor: "rgba(0,0,0,0.35)",
+      backgroundColor: "rgba(0,0,0,0.4)",
       justifyContent: "center",
       alignItems: "center",
-      padding: spacing.form.screenHorizontal,
+      padding: spacing.md,
     },
     modalContainer: {
       width: "100%",
+      maxWidth: 440,
+      maxHeight: "82%",
       backgroundColor: colors.card,
-      borderRadius: spacing.form.borderRadius,
-      padding: spacing.form.cardPadding,
+      borderRadius: radius.lg,
+      paddingTop: spacing.md,
+      paddingBottom: spacing.sm,
+      paddingHorizontal: spacing.md,
       ...Platform.select({
         ios: {
           shadowColor: "#000",
@@ -169,29 +195,54 @@ const styles = StyleSheet.create(
         },
       }),
     },
+    modalHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: spacing.sm,
+      paddingBottom: spacing.sm,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+    },
     modalTitle: {
+      flex: 1,
       fontSize: platform.normalize.fontSize.h2,
       lineHeight: platform.normalize.lineHeight.h2,
       color: colors.textPrimary,
-      marginBottom: spacing.form.fieldSpacing,
       fontWeight: "600",
+      marginRight: spacing.sm,
     },
     optionsList: {
-      maxHeight: 420,
+      maxHeight: 520,
       flexGrow: 0,
     },
     optionRow: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
-      paddingVertical: platform.input.paddingVertical,
-      paddingHorizontal: platform.input.paddingHorizontal,
-      borderBottomWidth: 1,
+      minHeight: 48,
+      paddingVertical: spacing.sm + 4,
+      paddingHorizontal: spacing.sm + 2,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.border,
+      borderRadius: radius.sm,
+    },
+    optionRowSelected: {
+      backgroundColor: colors.brandTint,
+      borderBottomColor: "transparent",
+    },
+    optionRowLast: {
+      borderBottomWidth: 0,
     },
     optionText: {
-      fontSize: platform.normalize.fontSize.body,
-      lineHeight: platform.normalize.lineHeight.body,
+      flex: 1,
+      fontSize: platform.normalize.fontSize.h3,
+      lineHeight: platform.normalize.lineHeight.h3,
       color: colors.textPrimary,
+      marginRight: spacing.sm,
+    },
+    optionTextSelected: {
+      color: colors.primary,
+      fontWeight: "600",
     },
 }));

@@ -31,10 +31,26 @@ function mapApiError(error: unknown): never {
   );
 }
 
+function normalizeDashboardResponse(raw: any): DashboardResponseDto {
+  const notifications = (raw?.data ?? raw?.notifications ?? {}) as DashboardResponseDto['notifications'];
+  const totalPending =
+    typeof raw?.totalPending === 'number'
+      ? raw.totalPending
+      : Object.values(notifications).reduce<number>(
+          (sum, val) => sum + (typeof val === 'number' ? val : 0),
+          0
+        );
+  return {
+    success: true,
+    notifications,
+    totalPending,
+  };
+}
+
 export const dashboardApi = {
   async getDashboard(): Promise<DashboardResponseDto> {
     try {
-      const response = await api.get('/welcome-dashboard/notifications');
+      const response = await api.get('/welcome-dashboard/dashboard');
       const data = response.data;
       if (!data || data.success === false) {
         throw new DashboardError(
@@ -42,7 +58,7 @@ export const dashboardApi = {
           data?.message || 'Session expired. Please login again.'
         );
       }
-      return data as DashboardResponseDto;
+      return normalizeDashboardResponse(data);
     } catch (error) {
       if (error instanceof DashboardError) throw error;
       return mapApiError(error);
@@ -51,7 +67,7 @@ export const dashboardApi = {
 
   async getPDashboard(): Promise<PDashboardResponseDto> {
     try {
-      const response = await api.get('/welcome-dashboard/admin-notifications');
+      const response = await api.get('/welcome-dashboard/pdashboard');
       const data = response.data;
       if (!data || data.success === false) {
         throw new DashboardError(
@@ -59,7 +75,7 @@ export const dashboardApi = {
           data?.message || 'Session expired. Please login again.'
         );
       }
-      return data as PDashboardResponseDto;
+      return normalizeDashboardResponse(data);
     } catch (error) {
       if (error instanceof DashboardError) throw error;
       return mapApiError(error);

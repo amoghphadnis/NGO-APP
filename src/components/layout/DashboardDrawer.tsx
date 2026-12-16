@@ -23,7 +23,8 @@ import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { DashboardResponseDto } from '@/types/dashboard';
-import { canApproveReject, canAssignVolunteers, formatRoleLabel } from '@/utils/roleUtils';
+import { getRoleNotificationTotal } from '@/utils/notificationItems';
+import { canApproveReject, canAssignVolunteers, formatDisplayName, formatRoleLabel } from '@/utils/roleUtils';
 import { withInterFontStyles } from '@/theme/interFont';
 
 const DRAWER_WIDTH = 280;
@@ -85,8 +86,8 @@ export default function DashboardDrawer({
         { icon: 'bicycle-outline', label: 'Payana Student Approval', badge: n?.pendingPayana ?? 0, route: '/approval/payana' },
         { icon: 'briefcase-outline', label: 'New Professional Approval', badge: n?.pendingProfessional ?? 0, route: '/approval/professional' },
         { icon: 'book-outline', label: 'Semi Professional Approval', badge: n?.pendingSemiProfessional ?? 0, route: '/approval/semi-professional' },
-        { icon: 'document-outline', label: 'Format 1.1 PUC Approval', badge: 0, route: '/approval/format11-puc' },
-        { icon: 'document-outline', label: 'Format 1.1 Professional Approval', badge: 0, route: '/approval/format11-professional' },
+        { icon: 'document-outline', label: 'Format 1.1 PUC Approval', badge: n?.pendingFormat1_1PUC ?? 0, route: '/approval/format11-puc' },
+        { icon: 'document-outline', label: 'Format 1.1 Professional Approval', badge: n?.pendingFormat1_1Professional ?? 0, route: '/approval/format11-professional' },
         { icon: 'home-outline', label: 'PUC House Visit Approval', badge: n?.pendingHousePUC ?? 0, route: '/approval/house-visit/puc' },
         { icon: 'home-outline', label: 'Payana House Visit Approval', badge: n?.pendingHousePayana ?? 0, route: '/approval/house-visit/payana' },
         { icon: 'home-outline', label: 'Prof House Visit Approval', badge: n?.pendingHouseProfessional ?? 0, route: '/approval/house-visit/professional' },
@@ -143,7 +144,7 @@ export default function DashboardDrawer({
           </View>
           <View style={styles.drawerIdentity}>
             <Text style={styles.drawerName} numberOfLines={1}>
-              {user?.UserName ?? '—'}
+              {formatDisplayName(user?.UserName)}
             </Text>
             <Text style={styles.drawerMeta} numberOfLines={2}>
               {formatRoleLabel(user?.Role)}
@@ -271,6 +272,7 @@ export function useDashboardDrawer(options?: {
   const router = useRouter();
   const logout = useAuthStore((s) => s.logout);
   const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  const user = useAuthStore((s) => s.user);
 
   const [open, setOpen] = useState(false);
   const [slideAnim] = useState(() => new Animated.Value(-DRAWER_WIDTH));
@@ -340,7 +342,7 @@ export function useDashboardDrawer(options?: {
     handleNavigate,
     handleLogout,
     dashboard: resolvedDashboard,
-    totalPending: resolvedDashboard?.totalPending ?? 0,
+    totalPending: getRoleNotificationTotal(resolvedDashboard, user?.Role),
   };
 }
 
