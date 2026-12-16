@@ -8,7 +8,7 @@
  * - POST /assign-role/update ({ Id, SelectedRoles })
  */
 
-import { assignRoleApi } from '@/api/assignRoleApi';
+import { assignRoleApi } from '@/api/admin/assignRoleApi';
 
 jest.mock('@/api/client', () => ({
   __esModule: true,

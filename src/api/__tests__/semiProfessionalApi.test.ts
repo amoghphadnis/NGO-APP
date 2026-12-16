@@ -2,7 +2,7 @@ import api from '../client';
 import {
   createSemiProfessionalStudent,
   getSemiProfessionalDropdowns,
-} from '../semiProfessionalApi';
+} from '../forms/semiProfessionalApi';
 import { normalizeSemiProfessionalDropdowns } from '../transformers/normalizeSemiProfDropdowns';
 import { semiProfessionalMapper } from '@/forms/semiProfessional/mapper';
 import { SemiProfessionalFormValues } from '@/validation/semiProfessionalSchemas';

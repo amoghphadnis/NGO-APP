@@ -14,7 +14,7 @@ import React, { useMemo, useState } from 'react';
 
 import {
   renewalPayanaApprovalApi,
-} from '@/api/renewalPayanaApprovalApi';
+} from '@/api/approval/renewalPayanaApprovalApi';
 import {
   normalizeApprovalStatus,
   parseNumericValue,

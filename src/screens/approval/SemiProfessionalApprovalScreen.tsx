@@ -28,7 +28,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { semiProfessionalApprovalApi } from '@/api/semiProfessionalApprovalApi';
+import { semiProfessionalApprovalApi } from '@/api/approval/semiProfessionalApprovalApi';
 import EditSemiProfessionalStudentModal from '@/components/approval/EditSemiProfessionalStudentModal';
 import SemiProfessionalApprovalCard, {
   SemiProfessionalCardRecord,

@@ -12,7 +12,7 @@ import {
   normalizeOverviewCounts,
   normalizeTrackedStudent,
   studentTrackingApi,
-} from '@/api/studentTrackingApi';
+} from '@/api/admin/studentTrackingApi';
 
 jest.mock('@/api/client', () => ({
   __esModule: true,

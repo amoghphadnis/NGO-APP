@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { MAX_TOTAL_UPLOAD_BYTES } from '@/constants/formOptions';
+import { MAX_TOTAL_UPLOAD_BYTES } from '@/config/formOptions';
 import { colors } from '@/theme/colors';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';

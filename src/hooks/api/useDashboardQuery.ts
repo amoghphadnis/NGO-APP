@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 
-import { dashboardApi } from '@/api/dashboardApi';
+import { dashboardApi } from '@/api/dashboard/dashboardApi';
 import { useAuthStore } from '@/store/useAuthStore';
 import { DashboardError, DashboardErrorCode, DashboardResponseDto } from '@/types/dashboard';
 

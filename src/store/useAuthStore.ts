@@ -1,4 +1,4 @@
-import { authApi, LoginRequest } from '@/api/authApi';
+import { authApi, LoginRequest } from '@/api/auth/authApi';
 import { syncPushToken, unregisterPushToken } from '@/services/pushNotifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';

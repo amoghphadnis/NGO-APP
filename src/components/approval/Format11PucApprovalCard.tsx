@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { RawFormat11PucApprovalStudent } from '@/api/format11PucApprovalApi';
+import { RawFormat11PucApprovalStudent } from '@/api/approval/format11PucApprovalApi';
 import {
   formatCurrency,
   formatDisplayDate,

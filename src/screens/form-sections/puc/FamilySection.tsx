@@ -4,14 +4,14 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert, StyleSheet } from 'react-native';
 
-import { getPUCDropdowns } from '@/api/pucApi';
+import { getPUCDropdowns } from '@/api/forms/pucApi';
 import DecimalInputField from '@/components/common/DecimalInputField';
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';
 import VPInputField from '@/components/common/VPInputField';
 import FormScreenLayout from '@/components/layout/FormScreenLayout';
 import { useStepValidity } from '@/hooks/useStepValidity';
-import { PUC_HOUSE_TYPE_OPTIONS, PUC_REFERENCE_SOURCE_OPTIONS } from '@/constants/formOptions';
+import { PUC_HOUSE_TYPE_OPTIONS, PUC_REFERENCE_SOURCE_OPTIONS } from '@/config/formOptions';
 import { isPUCForm } from '@/types/forms';
 import { formatNumericValue, parseIntegerInput } from '@/utils/decimalInput';
 import { PucFormat11FamilyFormValues, pucFormat11FamilySchema } from '@/validation/pucFormat11Schemas';

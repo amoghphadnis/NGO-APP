@@ -15,16 +15,16 @@ jest.mock('@/api/client', () => ({
 }));
 
 import api from '@/api/client';
-import { renewalPayanaApprovalApi } from '@/api/renewalPayanaApprovalApi';
-import { renewalPayanaEditApi } from '@/api/renewalPayanaEditApi';
+import { renewalPayanaApprovalApi } from '@/api/approval/renewalPayanaApprovalApi';
+import { renewalPayanaEditApi } from '@/api/approval/renewalPayanaEditApi';
 import {
   createRenewalProfessionalStudent,
   getRenewalProfessionalDropdowns,
-} from '@/api/renewalProfessionalApi';
-import { renewalProfessionalApprovalApi } from '@/api/renewalProfessionalApprovalApi';
-import { renewalProfessionalEditApi } from '@/api/renewalProfessionalEditApi';
-import { renewalPucApprovalApi } from '@/api/renewalPucApprovalApi';
-import { renewalPucEditApi } from '@/api/renewalPucEditApi';
+} from '@/api/forms/renewalProfessionalApi';
+import { renewalProfessionalApprovalApi } from '@/api/approval/renewalProfessionalApprovalApi';
+import { renewalProfessionalEditApi } from '@/api/approval/renewalProfessionalEditApi';
+import { renewalPucApprovalApi } from '@/api/approval/renewalPucApprovalApi';
+import { renewalPucEditApi } from '@/api/approval/renewalPucEditApi';
 
 const mockGet = api.get as jest.MockedFunction<typeof api.get>;
 const mockPost = api.post as jest.MockedFunction<typeof api.post>;

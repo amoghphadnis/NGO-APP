@@ -20,7 +20,7 @@ import {
   professionalHouseVisitApprovalApi,
   payanaHouseVisitApprovalApi,
   semiProfessionalHouseVisitApprovalApi,
-} from '@/api/houseVisitApprovalApi';
+} from '@/api/approval/houseVisitApprovalApi';
 
 jest.mock('@/api/client', () => {
   const mockGet = jest.fn();

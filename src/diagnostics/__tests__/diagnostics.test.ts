@@ -27,10 +27,10 @@ jest.mock('expo-constants', () => ({
 }));
 
 // Mock the API modules so submitApplication can be tested without real network calls.
-jest.mock('@/api/professionalApi');
-jest.mock('@/api/pucApi');
-jest.mock('@/api/semiProfessionalApi');
-jest.mock('@/api/payanaApi');
+jest.mock('@/api/forms/professionalApi');
+jest.mock('@/api/forms/pucApi');
+jest.mock('@/api/forms/semiProfessionalApi');
+jest.mock('@/api/forms/payanaApi');
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -433,7 +433,7 @@ describe('SubmissionId on thrown error', () => {
   it('should attach submissionId to the thrown error when API rejects', async () => {
     // Use the already-mocked professionalApi from the submission test setup.
     // We import submit dynamically to avoid module cache issues.
-    const { createProfessionalStudent } = require('@/api/professionalApi');
+    const { createProfessionalStudent } = require('@/api/forms/professionalApi');
     (createProfessionalStudent as jest.Mock).mockRejectedValue(new Error('Network error'));
 
     const { submitApplication } = require('../../submission/submit');

@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 
-import { professionalEditApi } from '@/api/professionalEditApi';
+import { professionalEditApi } from '@/api/approval/professionalEditApi';
 import AppBottomSheetModal from '@/components/common/AppBottomSheetModal';
 import ModalSelectField from '@/components/common/ModalSelectField';
 import VPDatePickerField from '@/components/common/VPDatePickerField';

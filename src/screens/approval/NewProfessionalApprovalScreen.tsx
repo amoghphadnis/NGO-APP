@@ -27,7 +27,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { professionalApprovalApi } from '@/api/professionalApprovalApi';
+import { professionalApprovalApi } from '@/api/approval/professionalApprovalApi';
 import EditProfessionalStudentModal from '@/components/approval/EditProfessionalStudentModal';
 import ProfessionalApprovalCard from '@/components/approval/ProfessionalApprovalCard';
 import StudentDocumentsModal, {

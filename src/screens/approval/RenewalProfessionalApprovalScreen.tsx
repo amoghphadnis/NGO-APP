@@ -11,7 +11,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import React, { useMemo, useState } from 'react';
 
-import { renewalProfessionalApprovalApi } from '@/api/renewalProfessionalApprovalApi';
+import { renewalProfessionalApprovalApi } from '@/api/approval/renewalProfessionalApprovalApi';
 import {
   normalizeApprovalStatus,
   parseNumericValue,

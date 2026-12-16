@@ -18,7 +18,7 @@ import {
   getHouseVisitPrefix,
   houseVisitApi,
   normalizeHouseVisitSource,
-} from '@/api/houseVisitApi';
+} from '@/api/forms/houseVisitApi';
 import { DocumentFile } from '@/types/documents';
 import { VolunteerApprovalStatus } from '@/types/houseVisit';
 

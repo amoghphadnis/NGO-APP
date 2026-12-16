@@ -27,7 +27,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { pucApprovalApi } from '@/api/pucApprovalApi';
+import { pucApprovalApi } from '@/api/approval/pucApprovalApi';
 import EditPucStudentModal from '@/components/approval/EditPucStudentModal';
 import PucApprovalCard from '@/components/approval/PucApprovalCard';
 import StudentDocumentsModal, {

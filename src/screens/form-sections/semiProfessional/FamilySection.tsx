@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert } from 'react-native';
 
-import { getSemiProfessionalDropdowns } from '@/api/semiProfessionalApi';
+import { getSemiProfessionalDropdowns } from '@/api/forms/semiProfessionalApi';
 import DecimalInputField from '@/components/common/DecimalInputField';
 import FormCard from '@/components/common/FormCard';
 import FormSectionHeader from '@/components/common/FormSectionHeader';

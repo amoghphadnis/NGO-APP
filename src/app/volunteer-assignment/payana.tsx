@@ -3,7 +3,7 @@
  * Route: /volunteer-assignment/payana
  */
 
-import { payanaVolunteerAssignmentApi } from '@/api/volunteerAssignmentApi';
+import { payanaVolunteerAssignmentApi } from '@/api/admin/volunteerAssignmentApi';
 import VolunteerAssignmentScreen from '@/screens/volunteer/VolunteerAssignmentScreen';
 
 export default function VolunteerAssignmentPayanaScreen() {

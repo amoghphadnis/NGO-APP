@@ -29,7 +29,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import {
   ManagedUser,
   userManagementApi,
-} from '@/api/userManagementApi';
+} from '@/api/admin/userManagementApi';
 import AppFooter from '@/components/common/AppFooter';
 import VPInputField from '@/components/common/VPInputField';
 import AppTopBar from '@/components/layout/AppTopBar';

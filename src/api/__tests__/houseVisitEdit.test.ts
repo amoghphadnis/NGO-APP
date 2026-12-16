@@ -26,7 +26,7 @@ import {
   professionalHouseVisitEditApi,
   payanaHouseVisitEditApi,
   semiProfessionalHouseVisitEditApi,
-} from '@/api/houseVisitEditApi';
+} from '@/api/approval/houseVisitEditApi';
 import { HouseVisitUpdateRequest } from '@/types/houseVisitEdit';
 import { DocumentFile } from '@/types/documents';
 

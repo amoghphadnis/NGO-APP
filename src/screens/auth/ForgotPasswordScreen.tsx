@@ -12,7 +12,7 @@ import {
     View,
 } from 'react-native';
 
-import { registrationApi } from '@/api/registrationApi';
+import { registrationApi } from '@/api/auth/registrationApi';
 import AppFooter from '@/components/common/AppFooter';
 import VPInputField from '@/components/common/VPInputField';
 import { colors } from '@/theme/colors';

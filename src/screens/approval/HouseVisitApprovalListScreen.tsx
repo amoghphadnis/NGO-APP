@@ -33,7 +33,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { HouseVisitApprovalApi } from '@/api/houseVisitApprovalApi';
+import { HouseVisitApprovalApi } from '@/api/approval/houseVisitApprovalApi';
 import HouseVisitApprovalCard from '@/components/approval/HouseVisitApprovalCard';
 import StudentDocumentsModal, {
   buildHouseVisitDocuments,

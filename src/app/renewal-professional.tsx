@@ -1,5 +1,5 @@
 import RequireAuthentication from '@/components/auth/RequireAuthentication';
-import FormRenderer from '@/components/FormRenderer';
+import FormRenderer from '@/components/form/FormRenderer';
 import { useRouter } from 'expo-router';
 
 export default function RenewalProfessionalScreen() {

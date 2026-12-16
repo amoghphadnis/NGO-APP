@@ -4,7 +4,7 @@
  * submissions are blocked before hitting the backend's request limit.
  */
 
-import { MAX_TOTAL_UPLOAD_BYTES } from '@/constants/formOptions';
+import { MAX_TOTAL_UPLOAD_BYTES } from '@/config/formOptions';
 import { preparePayload } from '@/submission/preparePayload';
 import { formatBytes, getTotalUploadSizeBytes, isTotalUploadSizeExceeded } from '../uploadSize';
 

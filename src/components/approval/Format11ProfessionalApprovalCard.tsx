@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import { Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { RawProfessionalFormat11ApprovalStudent } from '@/api/professionalFormat11ApprovalApi';
+import { RawProfessionalFormat11ApprovalStudent } from '@/api/approval/professionalFormat11ApprovalApi';
 import AccordionToggleRow from '@/components/approval/AccordionToggleRow';
 import {
   formatCurrency,

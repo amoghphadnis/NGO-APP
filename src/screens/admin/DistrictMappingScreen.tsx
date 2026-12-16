@@ -25,7 +25,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { branchExecutiveMappingApi, MappingDropdownItem } from '@/api/branchExecutiveMappingApi';
+import { branchExecutiveMappingApi, MappingDropdownItem } from '@/api/admin/branchExecutiveMappingApi';
 import AppFooter from '@/components/common/AppFooter';
 import EmptyState from '@/components/common/EmptyState';
 import AppTopBar from '@/components/layout/AppTopBar';

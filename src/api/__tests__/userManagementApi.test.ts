@@ -12,7 +12,7 @@
  *   DELETE /employeeslist/delete/{id}
  */
 
-import { userManagementApi } from '@/api/userManagementApi';
+import { userManagementApi } from '@/api/admin/userManagementApi';
 
 jest.mock('@/api/client', () => ({
   __esModule: true,

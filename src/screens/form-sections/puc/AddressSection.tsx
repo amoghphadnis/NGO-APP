@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 
-import { getPUCDropdowns } from '@/api/pucApi';
+import { getPUCDropdowns } from '@/api/forms/pucApi';
 import { colors } from '@/theme/colors';
 import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
