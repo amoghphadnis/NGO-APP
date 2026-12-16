@@ -2,7 +2,7 @@
   "expo": {
     "name": "Vidya Poshak",
     "slug": "VidyaPoshak",
-    "version": "1.1.12",
+    "version": "1.1.13",
     "orientation": "portrait",
     "icon": "./assets/Logo.png",
     "scheme": "VPApp",
@@ -17,7 +17,7 @@
     },
     "android": {
       "package": "com.vidyaposhak.app",
-      "versionCode": 16,
+      "versionCode": 17,
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.VIBRATE",
