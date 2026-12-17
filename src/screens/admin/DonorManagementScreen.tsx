@@ -189,6 +189,8 @@ export default function DonorManagementScreen() {
         keyExtractor={(item) => item.DonorID.toString()}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
+        ListFooterComponent={<AppFooter />}
+        ListFooterComponentStyle={styles.listFooter}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
         }
@@ -210,8 +212,6 @@ export default function DonorManagementScreen() {
           queryClient.invalidateQueries({ queryKey: ['donors'] });
         }}
       />
-
-      <AppFooter />
     </SafeAreaView>
   );
 }
@@ -367,7 +367,13 @@ const styles = StyleSheet.create(
     alignItems: 'center',
   },
   listContent: {
+    flexGrow: 1,
     padding: spacing.md,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
   },
   card: {
     backgroundColor: colors.card,

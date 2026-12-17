@@ -203,6 +203,8 @@ export default function SemiProfessionalCoursesScreen() {
         keyExtractor={(item) => item.CourseId.toString()}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
+        ListFooterComponent={<AppFooter />}
+        ListFooterComponentStyle={styles.listFooter}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
         }
@@ -224,8 +226,6 @@ export default function SemiProfessionalCoursesScreen() {
           queryClient.invalidateQueries({ queryKey: ['semiProfessionalCourses'] });
         }}
       />
-
-      <AppFooter />
     </SafeAreaView>
   );
 }
@@ -350,7 +350,13 @@ const styles = StyleSheet.create(
     alignItems: 'center',
   },
   listContent: {
+    flexGrow: 1,
     padding: spacing.md,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
   },
   card: {
     backgroundColor: colors.card,

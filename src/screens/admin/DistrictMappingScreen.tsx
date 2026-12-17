@@ -23,7 +23,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { branchExecutiveMappingApi, MappingDropdownItem } from '@/api/admin/branchExecutiveMappingApi';
 import { volunteerDistrictMappingApi } from '@/api/admin/volunteerDistrictMappingApi';
@@ -59,6 +59,7 @@ function getInitials(name: string): string {
 }
 
 export default function DistrictMappingScreen() {
+  const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const user = useAuthStore((s) => s.user);
 
@@ -556,7 +557,12 @@ export default function DistrictMappingScreen() {
       </ScrollView>
 
       {/* Sticky Footer CTA */}
-      <View style={styles.stickyFooter}>
+      <View
+        style={[
+          styles.stickyFooter,
+          { paddingBottom: Math.max(insets.bottom, spacing.md) },
+        ]}
+      >
         <View style={styles.footerMetaRow}>
           <Text style={styles.footerSummaryText} numberOfLines={1}>
             {selectedExecutive
@@ -591,8 +597,6 @@ export default function DistrictMappingScreen() {
           )}
         </TouchableOpacity>
       </View>
-
-      <AppFooter compact />
 
       {/* Branch Executive Picker Bottom Sheet */}
       <Modal

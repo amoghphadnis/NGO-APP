@@ -264,7 +264,7 @@ export default function Format11PucApprovalScreen() {
 
   if (!userCanApprove) {
     return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <AppTopBar
           variant="menu"
           showBack
@@ -294,7 +294,7 @@ export default function Format11PucApprovalScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <AppTopBar
         variant="menu"
         showBack
@@ -422,18 +422,22 @@ export default function Format11PucApprovalScreen() {
               colors={[colors.primary]}
             />
           }
+          ListFooterComponentStyle={styles.listFooter}
           ListFooterComponent={
-            hasMore ? (
-              <TouchableOpacity
-                style={styles.loadMoreBtn}
-                onPress={handleLoadMore}
-                activeOpacity={0.75}
-              >
-                <Text style={styles.loadMoreText}>
-                  Load more ({filteredAndSorted.length - visibleCount} remaining)
-                </Text>
-              </TouchableOpacity>
-            ) : undefined
+            <>
+              {hasMore && (
+                <TouchableOpacity
+                  style={styles.loadMoreBtn}
+                  onPress={handleLoadMore}
+                  activeOpacity={0.75}
+                >
+                  <Text style={styles.loadMoreText}>
+                    Load more ({filteredAndSorted.length - visibleCount} remaining)
+                  </Text>
+                </TouchableOpacity>
+              )}
+              <AppFooter />
+            </>
           }
           ListEmptyComponent={
             <EmptyState
@@ -569,8 +573,6 @@ export default function Format11PucApprovalScreen() {
         }}
       />
 
-      <AppFooter compact />
-
       <DashboardDrawer
         open={drawer.open}
         slideAnim={drawer.slideAnim}
@@ -679,8 +681,13 @@ const styles = StyleSheet.create(
     color: colors.card,
   },
   listContent: {
+    flexGrow: 1,
     padding: spacing.md,
-    paddingBottom: spacing.xl,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
   },
   loadMoreBtn: {
     alignSelf: 'center',

@@ -175,6 +175,8 @@ export default function MyApplicationsScreen() {
         }
         renderItem={renderRow}
         contentContainerStyle={styles.list}
+        ListFooterComponent={<AppFooter />}
+        ListFooterComponentStyle={styles.listFooter}
         ListEmptyComponent={
           <EmptyState
             showLogo
@@ -187,7 +189,6 @@ export default function MyApplicationsScreen() {
           />
         }
       />
-      <AppFooter />
     </SafeAreaView>
   );
 }
@@ -267,8 +268,13 @@ const styles = StyleSheet.create(
   },
   list: {
     padding: spacing.md,
+    paddingBottom: 0,
     gap: spacing.md,
     flexGrow: 1,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
   },
   card: {
     backgroundColor: colors.card,

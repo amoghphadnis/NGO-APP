@@ -47,11 +47,13 @@ export function navigateToLanding(): void {
  * Safely navigates back if there is a history stack; otherwise replaces with a fallback route.
  * Prevents "The action 'GO_BACK' was not handled by any navigator" error on direct/refreshed visits.
  */
-export function safeGoBack(fallbackRoute: string = '/pdashboard'): void {
+export function safeGoBack(fallbackRoute?: string): void {
   if (router.canGoBack()) {
     router.back();
   } else {
-    router.replace(fallbackRoute as any);
+    const target =
+      fallbackRoute ?? getDashboardRoute(useAuthStore.getState().user?.Role);
+    router.replace(target as any);
   }
 }
 

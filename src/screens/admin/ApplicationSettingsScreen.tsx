@@ -153,6 +153,8 @@ export default function ApplicationSettingsScreen() {
         keyExtractor={(item) => item.FormType || item.Id.toString()}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
+        ListFooterComponent={<AppFooter />}
+        ListFooterComponentStyle={styles.listFooter}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
         }
@@ -173,8 +175,6 @@ export default function ApplicationSettingsScreen() {
           queryClient.invalidateQueries({ queryKey: ['applicationSettings'] });
         }}
       />
-
-      <AppFooter />
     </SafeAreaView>
   );
 }
@@ -292,7 +292,13 @@ const styles = StyleSheet.create(
     marginTop: 2,
   },
   listContent: {
+    flexGrow: 1,
     padding: spacing.md,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
   },
   card: {
     backgroundColor: colors.card,

@@ -330,7 +330,7 @@ export default function SemiProfessionalApprovalScreen() {
 
   if (!userCanApprove) {
     return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <AppTopBar
           variant="menu"
           showBack
@@ -360,7 +360,7 @@ export default function SemiProfessionalApprovalScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <AppTopBar
         variant="menu"
         showBack
@@ -530,18 +530,22 @@ export default function SemiProfessionalApprovalScreen() {
               colors={[colors.primary]}
             />
           }
+          ListFooterComponentStyle={styles.listFooter}
           ListFooterComponent={
-            hasMore ? (
-              <TouchableOpacity
-                style={styles.loadMoreBtn}
-                onPress={handleLoadMore}
-                activeOpacity={0.75}
-              >
-                <Text style={styles.loadMoreText}>
-                  Load more ({filteredAndSorted.length - visibleCount} remaining)
-                </Text>
-              </TouchableOpacity>
-            ) : undefined
+            <>
+              {hasMore && (
+                <TouchableOpacity
+                  style={styles.loadMoreBtn}
+                  onPress={handleLoadMore}
+                  activeOpacity={0.75}
+                >
+                  <Text style={styles.loadMoreText}>
+                    Load more ({filteredAndSorted.length - visibleCount} remaining)
+                  </Text>
+                </TouchableOpacity>
+              )}
+              <AppFooter />
+            </>
           }
           ListEmptyComponent={
             <EmptyState
@@ -675,8 +679,6 @@ export default function SemiProfessionalApprovalScreen() {
           Alert.alert('Success', message);
         }}
       />
-
-      <AppFooter compact />
 
       <DashboardDrawer
         open={drawer.open}
@@ -813,8 +815,13 @@ const styles = StyleSheet.create(
     color: colors.card,
   },
   listContent: {
+    flexGrow: 1,
     padding: spacing.md,
-    paddingBottom: spacing.xl,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
   },
   loadMoreBtn: {
     alignSelf: 'center',

@@ -308,6 +308,8 @@ export default function UserManagementScreen() {
         keyExtractor={(item) => item.Id.toString()}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
+        ListFooterComponent={<AppFooter />}
+        ListFooterComponentStyle={styles.listFooter}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
         }
@@ -330,8 +332,6 @@ export default function UserManagementScreen() {
           invalidateUsers();
         }}
       />
-
-      <AppFooter />
     </SafeAreaView>
   );
 }
@@ -497,7 +497,13 @@ const styles = StyleSheet.create(
     color: colors.card,
   },
   listContent: {
+    flexGrow: 1,
     padding: spacing.md,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
   },
   card: {
     backgroundColor: colors.card,

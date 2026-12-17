@@ -25,7 +25,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { houseVisitApi, normalizeHouseVisitSource } from '@/api/forms/houseVisitApi';
 import { HouseVisitEditApi, houseVisitEditApis } from '@/api/approval/houseVisitEditApi';
-import AppFooter from '@/components/common/AppFooter';
 import BrandLogo from '@/components/common/BrandLogo';
 import ConfirmActionButton from '@/components/common/ConfirmActionButton';
 import ModalSelectField from '@/components/common/ModalSelectField';
@@ -1393,8 +1392,6 @@ export default function HouseVisitFormScreen() {
                 </View>
               </>
             )}
-
-            <AppFooter />
           </>
         )}
       </ScrollView>

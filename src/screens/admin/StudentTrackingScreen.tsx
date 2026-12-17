@@ -314,33 +314,35 @@ export default function StudentTrackingScreen() {
               <Text style={styles.emptyText}>No matching students found</Text>
             </View>
           }
+          ListFooterComponentStyle={styles.listFooter}
           ListFooterComponent={
-            totalPages > 1 ? (
-              <View style={styles.paginationRow}>
-                <TouchableOpacity
-                  style={[styles.pageBtn, safePage <= 1 && styles.pageBtnDisabled]}
-                  onPress={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={safePage <= 1}
-                >
-                  <Text style={styles.pageBtnText}>Previous</Text>
-                </TouchableOpacity>
-                <Text style={styles.pageIndicator}>
-                  Page {safePage} of {totalPages}
-                </Text>
-                <TouchableOpacity
-                  style={[styles.pageBtn, safePage >= totalPages && styles.pageBtnDisabled]}
-                  onPress={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={safePage >= totalPages}
-                >
-                  <Text style={styles.pageBtnText}>Next</Text>
-                </TouchableOpacity>
-              </View>
-            ) : undefined
+            <>
+              {totalPages > 1 && (
+                <View style={styles.paginationRow}>
+                  <TouchableOpacity
+                    style={[styles.pageBtn, safePage <= 1 && styles.pageBtnDisabled]}
+                    onPress={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={safePage <= 1}
+                  >
+                    <Text style={styles.pageBtnText}>Previous</Text>
+                  </TouchableOpacity>
+                  <Text style={styles.pageIndicator}>
+                    Page {safePage} of {totalPages}
+                  </Text>
+                  <TouchableOpacity
+                    style={[styles.pageBtn, safePage >= totalPages && styles.pageBtnDisabled]}
+                    onPress={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={safePage >= totalPages}
+                  >
+                    <Text style={styles.pageBtnText}>Next</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+              <AppFooter />
+            </>
           }
         />
       )}
-
-      <AppFooter />
     </SafeAreaView>
   );
 }
@@ -441,7 +443,13 @@ const styles = StyleSheet.create(
     color: colors.textSecondary,
   },
   listContent: {
+    flexGrow: 1,
     padding: spacing.md,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
   },
   card: {
     backgroundColor: colors.card,

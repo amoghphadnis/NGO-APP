@@ -154,7 +154,7 @@ export default function RenewalApprovalListShell<TItem>({
 
   if (!userCanApprove) {
     return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <AppTopBar
           variant="menu"
           showBack
@@ -184,7 +184,7 @@ export default function RenewalApprovalListShell<TItem>({
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <AppTopBar
         variant="menu"
         showBack
@@ -318,16 +318,20 @@ export default function RenewalApprovalListShell<TItem>({
               colors={[colors.primary]}
             />
           }
+          ListFooterComponentStyle={styles.listFooter}
           ListFooterComponent={
-            hasMore ? (
-              <TouchableOpacity
-                style={styles.loadMoreBtn}
-                onPress={onLoadMore}
-                activeOpacity={0.75}
-              >
-                <Text style={styles.loadMoreText}>Load more ({remainingCount} remaining)</Text>
-              </TouchableOpacity>
-            ) : undefined
+            <>
+              {hasMore && (
+                <TouchableOpacity
+                  style={styles.loadMoreBtn}
+                  onPress={onLoadMore}
+                  activeOpacity={0.75}
+                >
+                  <Text style={styles.loadMoreText}>Load more ({remainingCount} remaining)</Text>
+                </TouchableOpacity>
+              )}
+              <AppFooter />
+            </>
           }
           ListEmptyComponent={<EmptyState icon="document-text-outline" title={emptyText} />}
         />
@@ -437,8 +441,6 @@ export default function RenewalApprovalListShell<TItem>({
       </Modal>
 
       {extraModals}
-
-      <AppFooter compact />
 
       <DashboardDrawer
         open={drawer.open}
@@ -575,8 +577,13 @@ const styles = StyleSheet.create(
     color: colors.card,
   },
   listContent: {
+    flexGrow: 1,
     padding: spacing.md,
-    paddingBottom: spacing.xl,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
   },
   loadMoreBtn: {
     alignSelf: 'center',

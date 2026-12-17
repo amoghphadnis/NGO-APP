@@ -3,13 +3,17 @@ import { useRouter } from 'expo-router';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 import BrandLogo from '@/components/common/BrandLogo';
+import { useDashboardQuery } from '@/hooks/api/useDashboardQuery';
+import { useAuthStore } from '@/store/useAuthStore';
 import { colors } from '@/theme/colors';
 import { withInterFontStyles } from '@/theme/interFont';
 import { platform } from '@/theme/platform';
 import { radius } from '@/theme/radius';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
-import { safeGoBack } from '@/utils/navigateToDashboard';
+import { getDashboardRoute, safeGoBack } from '@/utils/navigateToDashboard';
+import { getRoleNotificationTotal } from '@/utils/notificationItems';
+import { canManageUsers } from '@/utils/roleUtils';
 
 interface AppTopBarProps {
   /** 'menu' shows the drawer icon (dashboards); 'back' shows a back arrow. Default 'back'. */
@@ -31,12 +35,26 @@ export default function AppTopBar({
   onMenuPress,
   onBackPress,
   hideBell = false,
-  badgeCount = 0,
+  badgeCount,
 }: AppTopBarProps) {
   const router = useRouter();
+  const isLoggedIn = useAuthStore((s) => s.isLoggedIn);
+  const user = useAuthStore((s) => s.user);
+  const shouldFetchNotifications = !hideBell && badgeCount === undefined && isLoggedIn;
+  const dashboardVariant = canManageUsers(user?.Role) ? 'pdashboard' : 'standard';
+  const notificationsQuery = useDashboardQuery(dashboardVariant, {
+    enabled: shouldFetchNotifications,
+    redirectOnSessionError: false,
+  });
+  const resolvedBadgeCount =
+    badgeCount ??
+    (shouldFetchNotifications
+      ? getRoleNotificationTotal(notificationsQuery.data, user?.Role)
+      : 0);
+
   const handleBack =
     onBackPress ??
-    (() => safeGoBack(variant === 'menu' ? '/' : '/pdashboard'));
+    (() => safeGoBack(variant === 'menu' ? '/' : getDashboardRoute(user?.Role)));
 
   return (
     <View style={styles.topBar}>
@@ -101,10 +119,10 @@ export default function AppTopBar({
         >
           <View style={styles.bellWrapper}>
             <Ionicons name="notifications-outline" size={24} color="#FFFFFF" />
-            {badgeCount > 0 && (
+            {resolvedBadgeCount > 0 && (
               <View style={styles.badge}>
                 <Text style={styles.badgeText}>
-                  {badgeCount > 99 ? '99+' : String(badgeCount)}
+                  {resolvedBadgeCount > 99 ? '99+' : String(resolvedBadgeCount)}
                 </Text>
               </View>
             )}
