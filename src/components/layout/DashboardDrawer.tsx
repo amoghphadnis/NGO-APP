@@ -24,7 +24,7 @@ import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { DashboardResponseDto } from '@/types/dashboard';
 import { getRoleNotificationTotal } from '@/utils/notificationItems';
-import { canApproveReject, canAssignVolunteers, formatDisplayName, formatRoleLabel } from '@/utils/roleUtils';
+import { canApproveReject, canAssignVolunteers, canManageUsers, formatDisplayName, formatRoleLabel } from '@/utils/roleUtils';
 import { withInterFontStyles } from '@/theme/interFont';
 
 const DRAWER_WIDTH = 280;
@@ -279,7 +279,8 @@ export function useDashboardDrawer(options?: {
   const [backdropAnim] = useState(() => new Animated.Value(0));
 
   const shouldFetch = Boolean(options?.fetchNotifications && options?.dashboard === undefined && isLoggedIn);
-  const notificationsQuery = useDashboardQuery('standard', {
+  const dashboardVariant = canManageUsers(user?.Role) ? 'pdashboard' : 'standard';
+  const notificationsQuery = useDashboardQuery(dashboardVariant, {
     enabled: shouldFetch,
     redirectOnSessionError: false,
   });

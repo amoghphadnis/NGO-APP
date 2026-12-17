@@ -23,7 +23,7 @@ export function buildNotificationItems(
 ): NotificationItem[] {
   if (!data) return [];
 
-  const isVolunteer = role === 'Volunteer';
+  const isVolunteer = role?.trim().toLowerCase() === 'volunteer';
   const userCanViewApprovals = canViewApprovals(role);
   const items: NotificationItem[] = [];
 
@@ -59,6 +59,22 @@ export function buildNotificationItems(
         title: 'Pending Semi Professional Approvals',
         count: data.notifications?.pendingSemiProfessional ?? 0,
         route: '/approval/semi-professional',
+        color: colors.primary,
+      },
+      {
+        id: 'pendingFormat1_1PUC',
+        icon: 'document-outline',
+        title: 'Pending Format 1.1 PUC Approvals',
+        count: data.notifications?.pendingFormat1_1PUC ?? 0,
+        route: '/approval/format11-puc',
+        color: colors.primary,
+      },
+      {
+        id: 'pendingFormat1_1Professional',
+        icon: 'document-outline',
+        title: 'Pending Format 1.1 Professional Approvals',
+        count: data.notifications?.pendingFormat1_1Professional ?? 0,
+        route: '/approval/format11-professional',
         color: colors.primary,
       }
     );
