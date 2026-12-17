@@ -1,3 +1,5 @@
+import { userManagementApi } from '@/api/admin/userManagementApi';
+import AppButton from '@/components/common/Button';
 import AppFooter from '@/components/common/AppFooter';
 import DashboardErrorCard from '@/components/common/DashboardErrorCard';
 import DashboardStatCard from '@/components/common/DashboardStatCard';
@@ -15,6 +17,7 @@ import { radius } from '@/theme/radius';
 import { PDashboardResponseDto } from '@/types/dashboard';
 import { canAssignRoles, canAssignVolunteers, canManageSettings, canManageUsers, canViewApprovals, canViewDonors, formatDisplayName, formatRoleLabel, isAdminRole } from '@/utils/roleUtils';
 import { Ionicons } from '@expo/vector-icons';
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import {
@@ -63,6 +66,12 @@ interface DrawerNavItem {
   badge: number;
   route: string;
 }
+
+const AVATAR_PALETTE = [
+  { bg: '#EEF2FF', text: '#3730A3' },
+  { bg: '#DCFCE7', text: '#166534' },
+  { bg: '#FEE2E2', text: '#991B1B' },
+] as const;
 
 function getInitials(name: string): string {
   return name
@@ -335,12 +344,23 @@ export default function PDashboardScreen() {
     setTimeout(performLogout, 260);
   }, [closeDrawer, performLogout]);
 
-  const onRefresh = useCallback(() => {
-    void fetchDashboard();
-  }, [fetchDashboard]);
-
   const isAdmin = isAdminRole(user?.Role);
   const canOpenApprovals = canViewApprovals(user?.Role);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
+
+  const pendingUsersQuery = useQuery({
+    queryKey: ['userManagement', 'pending'],
+    queryFn: () => userManagementApi.getPendingUsers(),
+    enabled: isAdmin,
+  });
+  const pendingUsersCount = pendingUsersQuery.data?.length ?? 0;
+
+  const onRefresh = useCallback(() => {
+    void fetchDashboard();
+    if (isAdmin) {
+      void pendingUsersQuery.refetch();
+    }
+  }, [fetchDashboard, isAdmin, pendingUsersQuery]);
 
   const getCountForCard = (field: StatCardConfig['field']): number => {
     return dashboard?.notifications?.[field] ?? 0;
@@ -377,6 +397,69 @@ export default function PDashboardScreen() {
           <LogoutButton onLogout={performLogout} />
         </View>
       </View>
+
+      {isAdmin && !bannerDismissed && pendingUsersCount > 0 && (
+        <View style={styles.pendingUsersCard}>
+          <View style={styles.pendingUsersHeader}>
+            <View style={styles.pendingUsersIconWell}>
+              <Ionicons name="person-add-outline" size={20} color="#B45309" />
+            </View>
+            <View style={styles.pendingUsersTitleBlock}>
+              <Text style={styles.pendingUsersTitle}>
+                {pendingUsersCount} {pendingUsersCount === 1 ? 'registration' : 'registrations'} pending
+              </Text>
+              <Text style={styles.pendingUsersSubtitle}>
+                Please approve or reject new user requests
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => setBannerDismissed(true)}
+              style={styles.pendingUsersClose}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              accessibilityRole="button"
+              accessibilityLabel="Dismiss pending registrations card"
+            >
+              <Ionicons name="close" size={18} color={colors.textSecondary} />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.pendingUsersAvatarsRow}>
+            <View style={styles.pendingUsersAvatarStack}>
+              {(pendingUsersQuery.data ?? []).slice(0, 3).map((u, idx) => {
+                const palette = AVATAR_PALETTE[idx % AVATAR_PALETTE.length];
+                return (
+                  <View
+                    key={u.Id ?? idx}
+                    style={[
+                      styles.pendingUsersAvatar,
+                      { backgroundColor: palette.bg, marginLeft: idx > 0 ? -8 : 0 },
+                    ]}
+                  >
+                    <Text style={[styles.pendingUsersAvatarText, { color: palette.text }]}>
+                      {getInitials(u.Name || '?') || '?'}
+                    </Text>
+                  </View>
+                );
+              })}
+            </View>
+            <Text style={styles.pendingUsersMoreText} numberOfLines={1}>
+              {pendingUsersCount > 3
+                ? `+${pendingUsersCount - 3} more awaiting review`
+                : (pendingUsersQuery.data ?? [])
+                    .slice(0, 2)
+                    .map((u) => u.Name?.trim())
+                    .filter(Boolean)
+                    .join(', ')}
+            </Text>
+          </View>
+
+          <AppButton
+            title="Review Requests"
+            size="md"
+            onPress={() => (router.push as any)('/admin/users')}
+          />
+        </View>
+      )}
 
       {error && (
         <DashboardErrorCard
@@ -528,6 +611,79 @@ const styles = StyleSheet.create(
   columnWrapper: {
     gap: spacing.sm,
     marginBottom: spacing.sm,
+  },
+  pendingUsersCard: {
+    backgroundColor: colors.card,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    gap: spacing.sm + 4,
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.07, shadowRadius: 6 },
+      android: { elevation: 2 },
+    }),
+  },
+  pendingUsersHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm + 2,
+  },
+  pendingUsersIconWell: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    backgroundColor: '#FEF3C7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pendingUsersTitleBlock: {
+    flex: 1,
+    minWidth: 0,
+  },
+  pendingUsersTitle: {
+    fontSize: platform.normalize.fontSize.h3,
+    lineHeight: platform.normalize.lineHeight.h3,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  pendingUsersSubtitle: {
+    fontSize: platform.normalize.fontSize.small,
+    lineHeight: platform.normalize.lineHeight.small,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  pendingUsersClose: {
+    padding: 2,
+  },
+  pendingUsersAvatarsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  pendingUsersAvatarStack: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  pendingUsersAvatar: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.full,
+    borderWidth: 2,
+    borderColor: colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pendingUsersAvatarText: {
+    fontSize: typography.micro,
+    fontWeight: '700',
+  },
+  pendingUsersMoreText: {
+    flex: 1,
+    fontSize: platform.normalize.fontSize.small,
+    lineHeight: platform.normalize.lineHeight.small,
+    color: colors.textSecondary,
   },
   welcomeCard: {
     backgroundColor: colors.card,

@@ -23,15 +23,14 @@ import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
 import { buildNotificationItems, NotificationItem } from '@/utils/notificationItems';
+import { canManageUsers } from '@/utils/roleUtils';
 import { withInterFontStyles } from '@/theme/interFont';
-
-const P_MANAGER_ROLES = ['Program Manager', 'Admin', 'Admin(CEO)'];
 
 export default function NotificationsScreen() {
   const router = useRouter();
   const user = useAuthStore((state) => state.user);
 
-  const isPManager = user ? P_MANAGER_ROLES.includes(user.Role) : false;
+  const isPManager = canManageUsers(user?.Role);
 
   const {
     data,
