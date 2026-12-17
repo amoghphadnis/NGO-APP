@@ -372,13 +372,14 @@ export default function StudentListScreen({ studentType, title }: StudentListScr
                 />
               }
               contentContainerStyle={styles.listContent}
+              ListFooterComponent={<AppFooter />}
+              ListFooterComponentStyle={styles.listFooter}
               ListEmptyComponent={renderEmpty}
               showsVerticalScrollIndicator={false}
             />
           )}
         </View>
       </View>
-      <AppFooter compact />
     </SafeAreaView>
   );
 }
@@ -481,7 +482,11 @@ const styles = StyleSheet.create(
   },
   listContent: {
     flexGrow: 1,
-    paddingBottom: spacing.md,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
   },
   skeletonList: {
     gap: spacing.sm,

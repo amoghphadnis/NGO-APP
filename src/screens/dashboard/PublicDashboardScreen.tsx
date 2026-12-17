@@ -521,11 +521,9 @@ const styles = StyleSheet.create(
   },
   listFooter: {
     marginTop: 'auto',
-    paddingTop: spacing.lg,
   },
   footerWrap: {
     marginHorizontal: -spacing.md,
-    paddingTop: spacing.lg,
   },
   columnWrapper: {
     gap: spacing.sm,

@@ -170,7 +170,6 @@ const styles = StyleSheet.create(
   listFooter: {
     marginTop: 'auto',
     marginHorizontal: -spacing.md,
-    paddingTop: spacing.lg,
   },
   loadingContainer: {
     flex: 1,

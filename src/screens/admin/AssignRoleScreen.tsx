@@ -306,6 +306,9 @@ export default function AssignRoleScreen() {
             )}
           </TouchableOpacity>
         </View>
+        <View style={styles.listFooter}>
+          <AppFooter />
+        </View>
       </ScrollView>
 
       <Modal
@@ -360,8 +363,6 @@ export default function AssignRoleScreen() {
           </TouchableOpacity>
         </TouchableOpacity>
       </Modal>
-
-      <AppFooter />
     </SafeAreaView>
   );
 }
@@ -406,7 +407,13 @@ const styles = StyleSheet.create(
     marginTop: 2,
   },
   content: {
+    flexGrow: 1,
     padding: spacing.md,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
   },
   card: {
     backgroundColor: colors.card,

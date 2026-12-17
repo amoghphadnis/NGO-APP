@@ -1,4 +1,3 @@
-import AppFooter from '@/components/common/AppFooter';
 import ConfirmActionButton from '@/components/common/ConfirmActionButton';
 import StickyActionFooter from '@/components/common/StickyActionFooter';
 import AppTopBar from '@/components/layout/AppTopBar';
@@ -161,7 +160,6 @@ export default function FormScreenLayout({
         keyboardShouldPersistTaps="handled"
       >
         {children}
-        <AppFooter />
       </ScrollView>
 
       {/* Sticky Footer - Fixed at bottom */}

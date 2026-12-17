@@ -95,12 +95,12 @@ export const styles = StyleSheet.create(
       backgroundColor: colors.background,
       borderRadius: radius.md,
       padding: 4,
-      gap: 4,
+      gap: 2,
     },
     statusTab: {
-      flex: 1,
+      flexGrow: 1,
       paddingVertical: 8,
-      paddingHorizontal: 4,
+      paddingHorizontal: 6,
       borderRadius: radius.md,
       alignItems: 'center',
       justifyContent: 'center',
@@ -172,9 +172,14 @@ export const styles = StyleSheet.create(
       flex: 1,
     },
     listContent: {
+      flexGrow: 1,
       padding: spacing.md,
-      paddingBottom: spacing.xl,
+      paddingBottom: 0,
       gap: spacing.sm + 4,
+    },
+    listFooter: {
+      marginTop: 'auto',
+      marginHorizontal: -spacing.md,
     },
     listContentEmpty: {
       flexGrow: 1,

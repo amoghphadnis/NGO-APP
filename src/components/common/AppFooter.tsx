@@ -13,19 +13,17 @@ interface AppFooterProps {
   compact?: boolean;
 }
 
-export default function AppFooter({ compact = false }: AppFooterProps) {
+export const APP_FOOTER_LIST_STYLE = {
+  marginTop: 'auto' as const,
+};
+
+export default function AppFooter({ compact: _compact = true }: AppFooterProps) {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const bottomPad = Math.max(insets.bottom, compact ? spacing.xs : spacing.sm);
+  const bottomPad = Math.max(insets.bottom, spacing.xs);
 
   return (
-    <View
-      style={[
-        styles.container,
-        compact && styles.compactContainer,
-        { paddingBottom: bottomPad },
-      ]}
-    >
+    <View style={[styles.container, { paddingBottom: bottomPad }]}>
       <View style={styles.links}>
         <TouchableOpacity
           accessibilityRole="link"
@@ -57,13 +55,9 @@ const styles = StyleSheet.create(
       alignItems: 'center',
       borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.border,
-      marginTop: spacing.sm,
-      paddingTop: spacing.sm + spacing.xs,
-      paddingHorizontal: spacing.md,
-    },
-    compactContainer: {
       marginTop: spacing.xs,
-      paddingTop: spacing.sm,
+      paddingTop: spacing.xs,
+      paddingHorizontal: spacing.md,
     },
     links: {
       alignItems: 'center',

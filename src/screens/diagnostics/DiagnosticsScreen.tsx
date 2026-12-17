@@ -1,5 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -15,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import AppFooter from '@/components/common/AppFooter';
+import AppTopBar from '@/components/layout/AppTopBar';
 import { clearEvents, loadEvents, exportDiagnostics } from '@/diagnostics';
 import { getAppVersion, getBuildNumber, getSessionId, flushNow } from '@/diagnostics';
 import { DiagnosticEvent } from '@/diagnostics/diagnosticTypes';
@@ -23,7 +23,6 @@ import { platform } from '@/theme/platform';
 import { spacing } from '@/theme/spacing';
 import { typography } from '@/theme/typography';
 import { radius } from '@/theme/radius';
-import { safeGoBack } from '@/utils/navigateToDashboard';
 import { withInterFontStyles } from '@/theme/interFont';
 
 const LEVEL_COLORS: Record<string, string> = {
@@ -44,7 +43,6 @@ function formatTime(iso: string): string {
 }
 
 export default function DiagnosticsScreen() {
-  const router = useRouter();
   const [events, setEvents] = useState<DiagnosticEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -134,13 +132,9 @@ export default function DiagnosticsScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.topBar}>
-        <TouchableOpacity onPress={() => safeGoBack('/pdashboard')} style={styles.backButton} activeOpacity={0.7}>
-          <Ionicons name="arrow-back" size={22} color="#FFFFFF" />
-        </TouchableOpacity>
-        <Text style={styles.topBarTitle}>Diagnostics</Text>
-        <View style={styles.placeholder} />
-      </View>
+      <AppTopBar />
+
+      <Text style={styles.pageHeading}>Diagnostics</Text>
 
       <View style={styles.infoCard}>
         <View style={styles.infoRow}>
@@ -197,6 +191,8 @@ export default function DiagnosticsScreen() {
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
           contentContainerStyle={styles.listContent}
+          ListFooterComponent={<AppFooter />}
+          ListFooterComponentStyle={styles.listFooter}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -213,8 +209,6 @@ export default function DiagnosticsScreen() {
           }
         />
       )}
-
-      <AppFooter />
     </SafeAreaView>
   );
 }
@@ -225,31 +219,13 @@ const styles = StyleSheet.create(
     flex: 1,
     backgroundColor: colors.background,
   },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.primary,
+  pageHeading: {
+    fontSize: platform.normalize.fontSize.h2,
+    lineHeight: platform.normalize.lineHeight.h2,
+    fontWeight: '700',
+    color: colors.textPrimary,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    minHeight: 52,
-    gap: spacing.sm,
-  },
-  backButton: {
-    minWidth: 44,
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  topBarTitle: {
-    fontSize: platform.normalize.fontSize.h3,
-    lineHeight: platform.normalize.lineHeight.h3,
-    color: '#FFFFFF',
-    fontWeight: '600',
-    flex: 1,
-    textAlign: 'center',
-  },
-  placeholder: {
-    minWidth: 44,
+    paddingTop: spacing.md,
   },
   infoCard: {
     backgroundColor: colors.card,
@@ -320,8 +296,13 @@ const styles = StyleSheet.create(
     justifyContent: 'center',
   },
   listContent: {
+    flexGrow: 1,
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.xl,
+    paddingBottom: 0,
+  },
+  listFooter: {
+    marginTop: 'auto',
+    marginHorizontal: -spacing.md,
   },
   eventRow: {
     backgroundColor: colors.card,

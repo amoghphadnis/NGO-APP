@@ -621,6 +621,8 @@ export default function VolunteerAssignmentScreen({
             styles.listContent,
             filteredStudents.length === 0 && styles.listContentEmpty,
           ]}
+          ListFooterComponent={<AppFooter />}
+          ListFooterComponentStyle={styles.listFooter}
           ListEmptyComponent={
             studentsQuery.isLoading
               ? undefined
@@ -648,8 +650,6 @@ export default function VolunteerAssignmentScreen({
           }
           showsVerticalScrollIndicator={false}
         />
-
-        <AppFooter compact />
       </View>
 
       {/* District Picker Bottom Sheet */}
